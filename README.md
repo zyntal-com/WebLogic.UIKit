@@ -16,6 +16,14 @@ The whole list is in [docs/components.md](docs/components.md), and [the guide](d
 
 **Documentation and live demo: https://zyntal-com.github.io/WebLogic.UIKit/**
 
+![Uplink in dark: live network traffic and a map of the shop's network](docs/images/uplink-dark.jpg)
+
+<p align="center"><em>Uplink: network</em></p>
+
+| ![Linocut in light: smart home widgets](docs/images/linocut-light.jpg) | ![Glasshouse in dark: charts](docs/images/glasshouse-dark.jpg) |
+|:---:|:---:|
+| Linocut: smart home | Glasshouse: charts |
+
 ## Try it
 
 Download `demo/index.html` and open it in a browser: everything is in that one file. Point at an example to copy its code.
