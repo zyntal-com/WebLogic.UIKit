@@ -1,0 +1,44 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Table from JSON</h1><div class="wui-row"><button class="wui-button wui-line wui-icon-plus" type="button" data-grid-demo="arrive">New order arrives</button></div></div>
+<p class="wui-muted">The columns are described by the head; the rows are a list in the page, or in a file. New rows can arrive while somebody is looking.</p>
+<div class="wui-stack">
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Deliveries today</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="json-orders" data-wui="grid" data-live="demo.orders" data-page-size="5" data-sizes="5 10 25" data-paging="more">
+      <caption class="wui-sr">Deliveries today</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Order</th><th scope="col" data-field="customer">Customer</th><th scope="col" data-field="status" data-type="badge" data-format="open:info:Open, packed:warning:Packed, sent:success:Sent">Status</th><th scope="col" data-field="amount" data-type="money" data-format="DKK">Amount</th><th scope="col" data-field="due" data-type="date" data-format="time">Due</th></tr></thead>
+      <script type="application/json">[
+        {"id":3101,"customer":"Lund Møbler","status":"packed","amount":12400,"due":"2026-12-28T08:00"},
+        {"id":3102,"customer":"Fjord Outdoor","status":"open","amount":3980.5,"due":"2026-12-28T09:30"},
+        {"id":3103,"customer":"Café Nord","status":"sent","amount":860,"due":"2026-12-28T10:00"},
+        {"id":3104,"customer":"Birk & Søn","status":"open","amount":21150,"due":"2026-12-28T11:15"},
+        {"id":3105,"customer":"Delta Print","status":"sent","amount":540,"due":"2026-12-28T12:00"},
+        {"id":3106,"customer":"Skovgaard","status":"open","amount":7320,"due":"2026-12-28T13:45"},
+        {"id":3107,"customer":"Havnens Fisk","status":"packed","amount":1990,"due":"2026-12-28T14:00"},
+        {"id":3108,"customer":"Nordlys Energi","status":"open","amount":15600,"due":"2026-12-28T15:30"}
+      ]</script>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>100,000 rows</h2><button class="wui-button wui-small wui-soft" type="button" data-grid-demo="big">Load them</button></div>
+  <div class="wui-card-body">
+    <p class="wui-muted" data-grid-demo-time role="status">Only the page that is shown is drawn, however many rows there are.</p>
+    <div data-grid-demo-place></div>
+    <template data-grid-demo-big><table class="wui-table" data-wui="grid" data-src="/grid/big" data-select data-page-size="10">
+      <caption class="wui-sr">100,000 readings</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Reading</th><th scope="col" data-field="station">Station</th><th scope="col" data-field="value" data-type="number" data-format="1">Value</th><th scope="col" data-field="at" data-type="date" data-format="datetime">Measured</th></tr></thead>
+    </table></template>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Endless list</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" data-wui="grid" data-src="/grid/people" data-paging="scroll" data-page-size="12" data-sizes="none" data-empty="Nobody works here yet">
+      <caption class="wui-sr">People</caption>
+      <thead><tr><th scope="col" data-field="name" data-type="avatar" data-title>Name</th><th scope="col" data-field="city">City</th><th scope="col" data-field="since" data-type="date">Since</th></tr></thead>
+    </table>
+  </div>
+</section>
+</div>

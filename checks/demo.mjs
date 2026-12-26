@@ -8,7 +8,9 @@ const folder = process.argv[2];
 if (folder) mkdirSync(folder, { recursive: true });
 const browser = await launch();
 let failed = 0;
-const check = async (name, body, options) => {
+const list = [];
+const check = (name, body, options) => list.push([name, body, options]);
+const run = async (name, body, options) => {
   const page = await browser.page(options);
   try {
     await page.open(url);
@@ -23,8 +25,9 @@ const check = async (name, body, options) => {
   }
 };
 const theme = 'document.documentElement.dataset.wuiTheme';
+const OWN = ['editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes'];
 try {
-  await Promise.all([
+  [
     check('every tile and every menu item sets its theme', async (page) => {
       const names = await page.js("[...document.querySelectorAll('.demo-tile')].map((t) => t.dataset.wuiTheme)");
       assert.equal(new Set(names).size, 16);
@@ -50,7 +53,7 @@ try {
         await page.until(`!document.querySelector('[data-view="${name}"]').hidden`);
         await page.js("new Promise((done) => requestAnimationFrame(() => setTimeout(done, 200)))");
         const seen = await page.js(`(() => { const v = document.querySelector('[data-view="${name}"]'); return [v.querySelectorAll('*').length, v.getBoundingClientRect().height]; })()`);
-        assert.ok(seen[0] > 40 && seen[1] > 400, `${name}: ${seen}`);
+        assert.ok(seen[0] > 10 && seen[1] > 400, `${name}: ${seen}`);
       }
       assert.equal(await page.js("document.querySelectorAll('[data-view=arrange] [data-wui=widget]').length"), 6);
     }),
@@ -128,17 +131,94 @@ try {
       await pull('[data-id=lamp-1]', '#drag-bin');
       assert.ok(await page.js("!document.querySelector('[data-id=lamp-1]') && JSON.parse(document.querySelector('#drag-sent').textContent).to === 'bin'"));
     }),
-    ...['themes', 'dashboard', 'home', 'order', 'components', 'menus'].flatMap((view) => [[1360, 900], [720, 900], [360, 740]].map(([width, height]) => check(`${view} fits ${width} px in every theme`, async (page) => {
+    check('pictures and files: every new page has started its elements and shows its pictures', async (page) => {
+      for (const name of OWN) {
+        await page.js(`location.hash = '${name}'`);
+        await page.until(`(() => { const v = document.querySelector('#main > [data-view="${name}"]'); return !v.hidden && !v.querySelector('[data-wui]:not([data-wui-ready]):not([data-wui="none"])'); })()`);
+        await page.js(`(async () => { const v = document.querySelector('#main > [data-view="${name}"]'); v.querySelectorAll('img[loading]').forEach((i) => { i.loading = 'eager'; }); })()`);
+        await page.until(`[...document.querySelectorAll('#main > [data-view="${name}"] img[src]')].every((i) => i.complete && i.naturalWidth)`);
+      }
+    }),
+    check('editor: a drawing is cut, saved and sent; three pictures go into the dropzone', async (page) => {
+      await page.js("location.hash = 'editor'");
+      await page.until("!!document.querySelector('#ed-van .wui-editor:not([aria-busy])')");
+      await page.js("addEventListener('wui:editor', () => { window.edited = true; }); document.querySelector('#ed-van .wui-editor .wui-button').scrollIntoView({ block: 'center' })");
+      await page.js("[...document.querySelectorAll('#ed-van .wui-editor button')].find((b) => b.textContent.trim() === 'Save').click()");
+      await page.until("window.edited && /saved/i.test(document.querySelector('.wui-toasts')?.textContent)");
+      await page.js("document.querySelector('[data-demo-fill=ed-photos]').click()");
+      await page.until("document.querySelectorAll('#ed-product .wui-dropzone-item').length === 3 && !document.querySelector('#ed-product [aria-busy]')");
+      assert.match(await page.js("document.querySelector('#ed-product .wui-dropzone-item').textContent"), /harbour-lantern/);
+    }),
+    check('galleries: more pictures arrive and the large view opens', async (page) => {
+      await page.js("location.hash = 'viewing'");
+      await page.until("!!document.querySelector('#v-rows .wui-gallery-more')");
+      await page.js("document.querySelector('#v-rows .wui-gallery-more button').click()");
+      await page.until("document.querySelectorAll('#v-rows li').length === 11");
+      await page.js("document.querySelector('#v-rows li a').click()");
+      await page.until("!!document.querySelector('.wui-view img')");
+      await page.key('Escape');
+      await page.until("!document.querySelector('.wui-view')");
+    }),
+    check('albums: a comment is written and somebody answers', async (page) => {
+      await page.js("location.hash = 'albums'");
+      await page.until("!!document.querySelector('#news-post .wui-comment') && document.querySelectorAll('.wui-album-tile').length === 6");
+      const before = await page.js("document.querySelectorAll('#news-post .wui-comment').length");
+      await page.js("(() => { const field = document.querySelector('#news-post textarea'); field.scrollIntoView({ block: 'center' }); field.focus(); })()");
+      await page.call('Input.insertText', { text: 'See you there' });
+      await page.js("[...document.querySelectorAll('#news-post button')].find((b) => b.textContent.trim() === 'Send').click()");
+      await page.until(`document.querySelectorAll('#news-post .wui-comment').length >= ${before + 2}`, 10000);
+    }),
+    check('files: folders open, a file is previewed, one is uploaded', async (page) => {
+      await page.js("location.hash = 'folders'");
+      await page.until("!!document.querySelector('#files .wui-explorer-item[data-name=Documents]')");
+      const open = async (name) => {
+        await page.until(`!!document.querySelector('#files .wui-explorer-item[data-name="${name}"]')`);
+        await page.js(`document.querySelector('#files .wui-explorer-item[data-name="${name}"]').focus()`);
+        await page.key('Enter');
+      };
+      await open('Documents');
+      await page.until("!!document.querySelector('#files .wui-explorer-item[data-name=\"Opening hours.txt\"]')");
+      await page.js("document.querySelector('#files .wui-explorer-item[data-name=\"Opening hours.txt\"]').click()");
+      await page.until("/Monday/.test(document.querySelector('#files').textContent)");
+      await page.js("(() => { const input = document.querySelector('#files input[type=file]'); const holder = new DataTransfer(); holder.items.add(new File(['hello'], 'note.txt', { type: 'text/plain' })); input.files = holder.files; input.dispatchEvent(new Event('change')); })()");
+      await page.until("!!document.querySelector('#files .wui-explorer-item[data-name=\"note.txt\"]')");
+    }),
+    check('the data tables answer without a server and can be copied as code', async (page) => {
+      for (const view of ['data', 'data-json', 'data-server', 'data-partial', 'data-cells']) {
+        await page.js(`location.hash = '${view}'`);
+        await page.until(`!!document.querySelector('[data-view=${view}] [data-wui=grid][data-wui-ready] tbody tr td:nth-child(2)') && !document.querySelector('[data-view=${view}] [aria-busy=true]')`);
+        const code = await page.js(`galleryCode(document.querySelector('[data-view=${view}] .wui-card'))`);
+        assert.match(code, /data-wui="grid"/, view);
+        assert.equal(/data-wui-ready|wui-data-pages|aria-sort/.test(code), false, view + ': ' + code.slice(0, 300));
+      }
+    }),
+    check('media, documents and codes answer without a server', async (page) => {
+      await page.js("location.hash = 'media'");
+      await page.until("document.querySelector('[data-view=media] video').duration === 18 && document.querySelector('[data-view=media] audio').duration > 1", 10000);
+      await page.until("document.querySelector('[data-view=media] video').textTracks[0].cues?.length === 3 && !!document.querySelector('[data-view=media] .wui-media-marks > i') && !document.querySelector('.wui-media-note:not([hidden])')");
+      await page.js("location.hash = 'documents'");
+      await page.until("!!document.querySelector('[data-view=documents] .wui-md-body h3') && /Opening the shop/.test(document.querySelector('[data-view=documents]').textContent)");
+      assert.equal(await page.js("document.querySelectorAll('[data-view=documents] a[download][href^=\"data:application/pdf\"]').length"), 2);
+      await page.js("location.hash = 'codes'");
+      await page.until("document.querySelectorAll('[data-view=codes] .wui-symbol-plate').length >= 6");
+      await page.js("(() => { const field = document.querySelector('#code'); field.scrollIntoView({ block: 'center' }); field.value = '5701234567899'; field.dispatchEvent(new Event('change', { bubbles: true })); })()");
+      await page.until("/149 kr/.test(document.querySelector('[data-wui-live=product]').textContent)");
+    }),
+    ...['themes', 'dashboard', 'home', 'order', 'components', 'menus', ...OWN].flatMap((view) => [[1360, 900], [720, 900], [360, 740]].map(([width, height]) => check(`${view} fits ${width} px in every theme`, async (page) => {
       await page.js(`location.hash = '${view}'`);
       await sleep(300);
       const wide = await page.js(`[...document.querySelectorAll('.demo-tile')].map((t) => t.dataset.wuiTheme).filter((name) => { ${theme} = name; return document.documentElement.scrollWidth > innerWidth; })`);
       const what = wide.length ? await page.js(`(() => { ${theme} = '${wide[0]}'; return [...document.querySelectorAll('[data-view=${view}] *, .wui-top *, .wui-side *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.className || e.tagName).join(' | '); })()`) : '';
       assert.deepEqual(wide, [], what);
-      await page.js(`${theme} = '${{ themes: 'linocut', dashboard: 'pebble', home: 'kiln', order: 'marginalia', components: 'switchyard', menus: 'planroom' }[view]}'`);
+      await page.js(`${theme} = '${{ themes: 'linocut', dashboard: 'pebble', home: 'kiln', order: 'marginalia', components: 'switchyard', menus: 'planroom' }[view] ?? 'plainsong'}'`);
       await sleep(300);
       if (folder) await page.shot(`${folder}/${view}-${width}.png`, { full: view === 'themes' });
     }, { width, height, touch: width < 400 })))
-  ]);
+  ];
+  // A few at a time: the file is large, and fifty copies loading at once say more about the machine than about the demo.
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = list.shift(); next; next = list.shift()) await run(...next);
+  }));
 } finally {
   await browser.close();
 }

@@ -1,0 +1,639 @@
+@use "../core/mixins" as *;
+
+// Documents: a PDF's card and viewer, Markdown as a page and its editor, and the signature pad.
+@mixin rules {
+  // ── PDF ──
+  .wui-pdf {
+    @include box;
+
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .wui-pdf-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
+    padding: space(3) space(4);
+  }
+
+  .wui-pdf-sign {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(var(--wui-control) * 1.1);
+    height: calc(var(--wui-control) * 1.25);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+
+    &::before {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  .wui-pdf-name {
+    display: flex;
+    flex: 1 1 10em;
+    flex-direction: column;
+    min-width: 0;
+
+    > a {
+      color: var(--wui-ink);
+      font-weight: var(--wui-label-weight);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .wui-pdf-do {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .wui-button {
+      text-decoration: none;
+    }
+
+    > .wui-line {
+      color: var(--wui-ink);
+    }
+
+    > .wui-button:not(.wui-line) {
+      color: var(--wui-on-tone);
+    }
+  }
+
+  @container (width < 26rem) {
+    .wui-pdf-do {
+      flex: 1 0 100%;
+
+      > * {
+        flex: 1;
+      }
+    }
+  }
+
+  .wui .wui-pdf-why {
+    margin: 0;
+    padding: 0 space(4) space(3);
+    font-size: 0.875em;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .wui-pdf-view {
+    display: block;
+    width: 100%;
+    height: var(--wui-pdf-height, min(32rem, 70vh));
+    border: 0;
+    border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    background: var(--wui-page);
+  }
+
+  // ── Markdown ──
+  .wui-md {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .wui-md-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(5);
+
+    @container (width >= 46rem) {
+      grid-template-columns: 14rem minmax(0, 1fr);
+
+      > .wui-md-toc {
+        position: sticky;
+        top: calc(var(--wui-control) * 2);
+        align-self: start;
+        max-height: 80vh;
+        overflow: auto;
+      }
+    }
+  }
+
+  .wui-md-toc {
+    font-size: 0.9375em;
+
+    summary {
+      min-height: var(--wui-tool);
+      color: var(--wui-muted);
+      font-weight: var(--wui-label-weight);
+      letter-spacing: var(--wui-label-track);
+      text-transform: var(--wui-label-case);
+      cursor: pointer;
+    }
+
+    ul {
+      margin: space(1) 0 0;
+      padding: 0;
+      border-inline-start: 2px solid var(--wui-line);
+      list-style: none;
+    }
+
+    a {
+      display: block;
+      padding: space(1) space(3);
+      color: var(--wui-muted);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--wui-tone-text);
+        background: var(--wui-hover);
+      }
+    }
+
+    [data-level="2"] a {
+      padding-inline-start: space(6);
+    }
+
+    [data-level="3"] a,
+    [data-level="4"] a {
+      padding-inline-start: space(9);
+    }
+  }
+
+  .wui-md-body {
+    min-width: 0;
+    max-width: 46rem;
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    :where(h1, h2, h3, h4, h5, h6) {
+      margin-block: 1.4em 0.5em;
+      scroll-margin-block-start: calc(var(--wui-control) * 2);
+    }
+
+    > h1:first-child,
+    > h2:first-child,
+    > h3:first-child {
+      margin-block-start: 0;
+    }
+
+    li {
+      margin-block: space(1);
+
+      > :is(ul, ol) {
+        margin-block: space(1) 0;
+      }
+    }
+
+    :where(ul, ol) {
+      padding-inline-start: 1.5em;
+    }
+
+    .wui-md-task {
+      list-style: none;
+
+      > .wui-box,
+      > p:first-child > .wui-box {
+        display: inline-grid;
+        margin: 0;
+        margin-inline: -1.5em 0.4em;
+        vertical-align: -0.22em;
+        opacity: 1;
+        pointer-events: none;
+      }
+    }
+
+    blockquote {
+      margin-inline: 0;
+      padding: space(2) space(4);
+      border-inline-start: 4px solid var(--wui-tone-edge);
+      border-radius: var(--wui-round-small);
+      background: var(--wui-tone-soft);
+      color: var(--wui-ink);
+
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    :not(pre) > code {
+      padding: 0.1em 0.35em;
+      border-radius: var(--wui-round-small);
+      background: var(--wui-hover);
+    }
+
+    pre {
+      margin: 0;
+      padding: space(3) space(4);
+      overflow: auto;
+      border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      border-radius: var(--wui-round-field);
+      background: var(--wui-page);
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: normal;
+      line-height: 1.55;
+    }
+
+    .wui-table-wrap {
+      margin-block-end: space(4);
+
+      td,
+      th {
+        height: auto;
+        overflow-wrap: normal;
+      }
+
+      [data-align="center"] {
+        text-align: center;
+      }
+
+      [data-align="end"] {
+        text-align: end;
+      }
+    }
+
+    img {
+      border-radius: var(--wui-round-field);
+    }
+  }
+
+  .wui-md-missing {
+    padding: 0.1em 0.5em;
+    border: 1px dashed var(--wui-field-line);
+    border-radius: var(--wui-round-small);
+    color: var(--wui-muted);
+  }
+
+  .wui-md-code {
+    position: relative;
+    margin-block-end: space(4);
+
+    > .wui-md-copy {
+      position: absolute;
+      inset-block-start: space(1.5);
+      inset-inline: auto space(1.5);
+      background-color: var(--wui-surface);
+    }
+
+    // Code runs left to right, so the button stays on the right.
+    &:dir(rtl) > .wui-md-copy {
+      inset-inline: space(1.5) auto;
+    }
+
+    > pre {
+      padding-inline-end: calc(var(--wui-tool) + #{space(4)});
+    }
+  }
+
+  // ── Editor ──
+  .wui-md-editor {
+    @include box;
+
+    overflow: hidden;
+    container-type: inline-size;
+
+    &:focus-within {
+      border-color: var(--wui-tone);
+    }
+
+    &:has([aria-invalid="true"]) {
+      border-color: var(--wui-danger);
+    }
+  }
+
+  .wui-md-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    padding: space(1.5) space(2);
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-md-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+
+    > .wui-tool {
+      flex: none;
+      font-size: 1.05rem;
+    }
+
+    > .wui-tool:disabled {
+      opacity: 0.4;
+    }
+
+    // Narrow: one row that is swept sideways, not three rows of buttons above a small field.
+    @container (width < 34rem) {
+      flex: 1 0 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+  }
+
+  .wui-md-gap {
+    align-self: stretch;
+    margin: space(1) space(1);
+    border-inline-start: 1px solid var(--wui-line);
+  }
+
+  // Two or three words, one of them pressed: how the editor is seen, and how one signs.
+  .wui-md-modes,
+  .wui-signature-modes {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    border-radius: var(--wui-round-button);
+
+    > button {
+      display: inline-flex;
+      gap: space(1.5);
+      align-items: center;
+      justify-content: center;
+      min-height: var(--wui-tool);
+      padding: 0 space(3);
+      border: 0;
+      border-radius: calc(var(--wui-round-button) - 2px);
+      background: none;
+      color: var(--wui-muted);
+      font: inherit;
+      font-size: 0.875em;
+      font-weight: var(--wui-button-weight);
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: var(--wui-hover);
+        color: var(--wui-ink);
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--wui-tone-soft);
+        color: var(--wui-tone-text);
+      }
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.55;
+      }
+    }
+  }
+
+  .wui-md-panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > textarea.wui-md-area,
+    > textarea {
+      width: 100%;
+      min-height: 18rem;
+      max-height: 40rem;
+      margin: 0;
+      padding: space(4);
+      border: 0;
+      border-radius: 0;
+      background: var(--wui-field);
+      box-shadow: none;
+      color: var(--wui-ink);
+      font: 0.9375em / 1.6 ui-monospace, "Cascadia Code", Consolas, monospace;
+      resize: vertical;
+
+      &:focus-visible {
+        outline-offset: calc(var(--wui-focus) * -1);
+      }
+    }
+
+    > .wui-md-preview {
+      max-height: 40rem;
+      padding: space(4) space(5);
+      overflow: auto;
+
+      .wui-md-columns {
+        grid-template-columns: minmax(0, 1fr);
+
+        > .wui-md-toc {
+          position: static;
+        }
+      }
+    }
+  }
+
+  // "Both" is two panes where there is room, and only the text where there is not.
+  .wui-md-editor {
+    &[data-view="write"] .wui-md-preview,
+    &[data-view="preview"] .wui-md-panes > textarea,
+    &[data-view="both"] .wui-md-preview {
+      display: none;
+    }
+
+    &:not([data-view="both"]) [data-mode="both"] {
+      display: none;
+    }
+
+    &[data-view="both"] [data-mode="both"] {
+      display: none;
+    }
+
+    @container (width >= 40rem) {
+      .wui-md-modes > [data-mode="both"] {
+        display: inline-flex;
+      }
+
+      &[data-view="both"] {
+        .wui-md-panes {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .wui-md-preview {
+          display: block;
+          border-inline-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+        }
+      }
+    }
+
+    @container (width < 40rem) {
+      &[data-view="both"] [data-mode="write"] {
+        background: var(--wui-tone-soft);
+        color: var(--wui-tone-text);
+      }
+    }
+  }
+
+  // ── Signature ──
+  .wui-signature {
+    position: relative;
+    display: grid;
+    gap: space(2);
+    max-width: 36rem;
+  }
+
+  .wui-signature-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+
+    > span {
+      display: inline-flex;
+      gap: space(1);
+    }
+  }
+
+  .wui-signature-pad,
+  .wui-signature-typed {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 2;
+    width: 100%;
+    border: 0 solid var(--wui-field-line);
+    border-width: max(1px, var(--wui-box-line));
+    border-radius: var(--wui-round-field);
+    background: var(--wui-field);
+    box-shadow: var(--wui-field-depth);
+    color: var(--wui-ink);
+
+    &[hidden] {
+      display: none;
+    }
+
+    // The line to sign on.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 74% 8% auto;
+      border-block-start: 1px dashed var(--wui-field-line);
+      pointer-events: none;
+    }
+  }
+
+  .wui-signature-pad {
+    touch-action: none; // a finger draws; the page does not move under it
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      direction: ltr;
+    }
+  }
+
+  .wui-signature-hint {
+    position: absolute;
+    inset: 77% 8% auto;
+    display: none;
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .wui-signature[data-empty] .wui-signature-hint {
+    display: block;
+  }
+
+  .wui-signature-typed {
+    display: grid;
+    place-items: center;
+    padding: 0 space(4) 6%;
+    overflow: hidden;
+    font-family: "Segoe Script", "Snell Roundhand", "Dancing Script", cursive;
+    font-size: clamp(1.5rem, 8vw, 2.75rem);
+    font-style: italic;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .wui-signature[data-empty] .wui-signature-typed {
+    color: var(--wui-muted);
+    font-size: 1.25rem;
+  }
+
+  .wui-signature > .wui-signature-value {
+    position: absolute;
+    inset: auto auto 0 50%;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .wui-signature:has([aria-invalid="true"]) :is(.wui-signature-pad, .wui-signature-typed) {
+    border-color: var(--wui-danger);
+    border-width: 2px;
+  }
+
+  .wui-signature[data-locked] .wui-signature-pad {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  @media (pointer: coarse) {
+    .wui-md-tools > .wui-tool {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .wui-md-modes > button,
+    .wui-signature-modes > button,
+    .wui-signature-bar .wui-button {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-md-modes > [aria-pressed="true"],
+    .wui-signature-modes > [aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .wui-signature-pad > svg {
+      stroke: CanvasText;
+    }
+  }
+
+  @media print {
+    .wui-md-bar,
+    .wui-md-copy,
+    .wui-md-toc,
+    .wui-pdf-do,
+    .wui-pdf-view,
+    .wui-signature-bar {
+      display: none;
+    }
+  }
+}

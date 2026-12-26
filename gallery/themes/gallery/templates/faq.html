@@ -1,0 +1,102 @@
+{layout:layouts/main}
+<div class="wui-stack wui-sift" id="faq">
+<header class="wui-card wui-banner">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Help</p>
+    <h1>Questions we are often asked</h1>
+    <p class="wui-lede">Orders, delivery, repairs and how to keep wood looking well.</p>
+    <div class="wui-find"><div class="wui-adorn wui-icon-search"><input class="wui-input" type="search" aria-label="Search the questions" placeholder="Search the questions" data-wui="filter" data-of="faq-list" data-items="details"></div></div>
+  </div>
+</header>
+<div class="wui-row wui-chips wui-middle" role="radiogroup" aria-label="Show">
+  <label class="wui-chip"><input type="radio" name="faq-show" class="wui-sift-any" checked>All questions</label>
+  <label class="wui-chip"><input type="radio" name="faq-show" class="wui-sift-1">Orders</label>
+  <label class="wui-chip"><input type="radio" name="faq-show" class="wui-sift-2">Delivery</label>
+  <label class="wui-chip"><input type="radio" name="faq-show" class="wui-sift-3">Returns</label>
+  <label class="wui-chip"><input type="radio" name="faq-show" class="wui-sift-4">Care</label>
+</div>
+<div class="wui-beside">
+<div class="wui-stack">
+<div class="wui-stack" id="faq-list">
+<section class="wui-card wui-faq" data-sift="1" data-filter-group aria-labelledby="faq-1">
+  <div class="wui-card-head"><h2 class="wui-icon-bag" id="faq-1">Orders and payment</h2></div>
+  <div class="wui-accordion">
+    <details open><summary>Can I change an order after I have paid?</summary><div><p>Yes, until we start cutting. Write to us with the order number and what should change. If the price goes down, the difference goes back the way you paid.</p></div></details>
+<details data-words="invoice money"><summary>Which ways can I pay?</summary><div><p>Card, bank transfer, or cash and card at the counter. Orders over 5,000 kr. can be paid in two halves: one when you order and one when it is ready.</p></div></details>
+<details><summary>Where is my receipt?</summary><div><p>It is sent to your e-mail the moment you pay. You also find it under <em>Your orders</em>.</p></div></details>
+  </div>
+</section>
+<section class="wui-card wui-faq" data-sift="2" data-filter-group aria-labelledby="faq-2">
+  <div class="wui-card-head"><h2 class="wui-icon-truck" id="faq-2">Delivery and collection</h2></div>
+  <div class="wui-accordion">
+    <details data-words="shipping time"><summary>How long does delivery take?</summary><div><p>What is on the shelf leaves within two working days. Things we make for you take three to six weeks, and we tell you the week when you order.</p></div></details>
+<details><summary>Do you carry it up the stairs?</summary><div><p>Our van does, to any floor, for tables, benches and chairs. Tell us if the stairs turn sharply so we can bring the legs off.</p></div></details>
+<details data-words="pick up shop"><summary>Can I collect it myself?</summary><div><p>Of course. The door on the quay is open Tuesday to Saturday. We help you to the car and lend you blankets.</p></div></details>
+  </div>
+</section>
+<section class="wui-card wui-faq" data-sift="3" data-filter-group aria-labelledby="faq-3">
+  <div class="wui-card-head"><h2 class="wui-icon-refresh" id="faq-3">Returns and repairs</h2></div>
+  <div class="wui-accordion">
+    <details data-words="refund money back"><summary>Can I return something?</summary><div><p>Within 30 days, unused, with the receipt. Pieces made to your own measurements cannot be returned, but we will put right whatever is wrong with them.</p></div></details>
+<details data-words="guarantee warranty fix"><summary>Something broke. Do you repair it?</summary><div><p>Yes, also after many years. Send two photographs and we answer with a price and a date. Loose joints on our own chairs are tightened for nothing.</p></div></details>
+  </div>
+</section>
+<section class="wui-card wui-faq" data-sift="4" data-filter-group aria-labelledby="faq-4">
+  <div class="wui-card-head"><h2 class="wui-icon-leaf" id="faq-4">Care and materials</h2></div>
+  <div class="wui-accordion">
+    <details data-words="oak clean table"><summary>How do I look after oiled wood?</summary><div><p>A damp cloth, then a dry one. Oil it once a year. <a href="/article">Read how we do it</a>.</p></div></details>
+<details data-words="stain mark water"><summary>There is a white ring from a mug.</summary><div><p>Put a drop of oil on it and rub along the grain with the soft side of a sponge. Wipe, wait a night, and repeat if you can still see it.</p></div></details>
+<details><summary>Where does the wood come from?</summary><div><p>Oak from managed forests within a day's drive, and old floors and lofts when we can get them. Ask and we show you which is which.</p></div></details>
+  </div>
+</section>
+</div>
+<section class="wui-card wui-helpful">
+  <div class="wui-card-body">
+    <div class="wui-row wui-spread" role="radiogroup" aria-labelledby="faq-helpful-ask">
+      <h2 class="wui-h3" id="faq-helpful-ask">Did this help?</h2>
+      <div class="wui-row"><label class="wui-chip"><input type="radio" name="faq-helpful" value="yes" data-wui-send="/help/feedback">Yes, thank you</label><label class="wui-chip"><input type="radio" name="faq-helpful" value="no" data-wui-send="/help/feedback">Not quite</label></div>
+    </div>
+    <p class="wui-helpful-yes" role="status">Good. That is all we needed to know.</p>
+    <form class="wui-helpful-no" method="post" action="/help/message">
+      {csrf}
+      <div class="wui-field"><label class="wui-label" for="faq-helpful-text">What were you looking for?</label><textarea class="wui-input" id="faq-helpful-text" name="text" rows="3" required></textarea></div>
+      <div class="wui-row"><button class="wui-button" type="submit">Send</button></div>
+    </form>
+  </div>
+</section>
+</div>
+<aside class="wui-aside wui-stack" aria-label="More help">
+  <section class="wui-card">
+    <div class="wui-card-body wui-stack">
+      <div class="wui-avatars" aria-hidden="true"><span class="wui-avatar"><img src="{asset:reading-maren.svg}" alt=""></span><span class="wui-avatar"><img src="{asset:reading-jonas.svg}" alt=""></span><span class="wui-avatar"><img src="{asset:reading-ida.svg}" alt=""></span></div>
+      <div><h2 class="wui-h3">Still wondering?</h2><p class="wui-muted">A person in the workshop answers, usually the same day.</p></div>
+      <dl class="wui-facts">
+        <div><dt>Tuesday to Friday</dt><dd>9 to 17</dd></div>
+        <div><dt>Saturday</dt><dd>10 to 14</dd></div>
+        <div><dt>E-mail</dt><dd>hello@example.com</dd></div>
+      </dl>
+      <button class="wui-button wui-icon-mail" type="button" commandfor="faq-write" command="show-modal">Write to us</button>
+    </div>
+  </section>
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Longer reading</h2></div>
+    <ul class="wui-links">
+      <li><a class="wui-icon-book" href="/article">How a table is made</a></li>
+      <li><a class="wui-icon-leaf" href="/articles">Care guides</a></li>
+      <li><a class="wui-icon-history" href="/changelog">What is new</a></li>
+    </ul>
+  </section>
+</aside>
+</div>
+<dialog class="wui-dialog wui-divided" id="faq-write" aria-labelledby="faq-write-title">
+  <form method="post" action="/help/message">
+    {csrf}
+    <div class="wui-dialog-head"><h2 id="faq-write-title">Write to us</h2><button class="wui-close" type="button" commandfor="faq-write" command="close" aria-label="Close"></button></div>
+    <div class="wui-dialog-body wui-stack">
+      <div class="wui-field"><label class="wui-label" for="faq-write-mail">Your e-mail</label><input class="wui-input" id="faq-write-mail" type="email" name="email" autocomplete="email" required></div>
+      <div class="wui-field"><label class="wui-label" for="faq-write-text">What can we do?</label><textarea class="wui-input" id="faq-write-text" name="text" rows="4" required></textarea></div>
+    </div>
+    <div class="wui-dialog-foot"><button class="wui-button wui-plain wui-neutral" type="button" commandfor="faq-write" command="close">Not now</button><button class="wui-button" type="submit">Send</button></div>
+  </form>
+</dialog>
+</div>

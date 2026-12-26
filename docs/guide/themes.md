@@ -40,6 +40,10 @@ The gallery's page `/sheet` shows them together.
 
 ## Part of a page
 
+**Larger sizes and narrow screens.** Grids, tiles and cards measure their smallest width in `em`, so at `l` and `xl` there
+are fewer in a row instead of squeezed ones; give your own `--wui-min` in `em` for the same. A word is only cut when it is
+longer than its own box. A device tile too narrow for icon and name side by side puts the icon above the name.
+
 The theme and size also work on any element:
 
 ```html

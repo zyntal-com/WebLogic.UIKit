@@ -7,10 +7,11 @@ import { join } from 'node:path';
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((path) => path && existsSync(path));
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function launch() {
+/** apart: pages that are open at the same time get profiles of their own (for checks that run side by side). */
+export async function launch({ apart = false } = {}) {
   if (!CHROME) throw new Error('No Chrome or Edge found; set CHROME_PATH.'); // a missing browser is a failure, not a pass
   const profile = mkdtempSync(join(tmpdir(), 'wui-'));
-  const process_ = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const process_ = spawn(CHROME, ['--headless=new', '--mute-audio', '--hide-scrollbars', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(50);
   await sleep(100);
@@ -19,6 +20,7 @@ export async function launch() {
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   const waiting = new Map();
   const pages = new Map();
+  const free = [];
   let next = 0;
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
@@ -35,11 +37,16 @@ export async function launch() {
 
   return {
     async page({ width = 1280, height = 900, script = true, scale = 1, touch = false } = {}) {
-      const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+      // With apart, pages that are open at the same time never share a cookie, a store or a channel. A
+      // closed page's profile is used again, emptied first, so its cache stays and the site is not asked for everything anew.
+      const reused = apart ? free.pop() : null;
+      const { browserContextId, visited } = reused ?? { ...apart && await send('Target.createBrowserContext', { disposeOnDetach: true }), visited: new Set() };
+      const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
       const call = (method, params) => send(method, params, sessionId);
       const complaints = [];
       pages.set(sessionId, ({ method, params }) => {
+        if (method === 'Page.frameNavigated' && /^https?:/.test(params.frame.url)) visited.add(new URL(params.frame.url).origin);
         if (method === 'Runtime.exceptionThrown') complaints.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
         if (method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(params.type)) complaints.push(params.args.map((a) => a.value ?? a.description).join(' '));
         if (method === 'Log.entryAdded' && ['error', 'warning'].includes(params.entry.level)) complaints.push(`${params.entry.text} ${params.entry.url || ''}`);
@@ -49,6 +56,10 @@ export async function launch() {
       if (touch) await call('Emulation.setTouchEmulationEnabled', { enabled: true });
       await call('Emulation.setFocusEmulationEnabled', { enabled: true });
       if (!script) await call('Emulation.setScriptExecutionDisabled', { value: true });
+      if (reused) {
+        for (const origin of visited) await call('Storage.clearDataForOrigin', { origin, storageTypes: 'local_storage,indexeddb,cache_storage,service_workers' });
+        await send('Storage.clearCookies', { browserContextId });
+      }
       const js = async (expression) => {
         const { result, exceptionDetails } = await call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
         if (exceptionDetails) throw new Error(`${expression.slice(0, 120)}: ${exceptionDetails.exception?.description || exceptionDetails.text}`);
@@ -96,7 +107,11 @@ export async function launch() {
           const { data } = await call('Page.captureScreenshot', { captureBeyondViewport: full, clip: size ? { x: 0, y: 0, width: size.width, height: size.height, scale: 1 } : undefined });
           writeFileSync(file, Buffer.from(data, 'base64'));
         },
-        close: () => send('Target.closeTarget', { targetId })
+        async close() {
+          await send('Target.closeTarget', { targetId }); // no leaving question is asked, unlike a navigation
+          pages.delete(sessionId);
+          if (apart) free.push({ browserContextId, visited });
+        }
       };
       return page;
     },

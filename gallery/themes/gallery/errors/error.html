@@ -1,0 +1,12 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel">
+<img class="wui-full-picture" src="{asset:screen-generic.svg}" width="480" height="320" alt="A warning triangle">
+<p class="wui-full-code">Error {model:status_code}</p>
+<h1>Something went wrong</h1>
+<p class="wui-lead">{model:reason}</p>
+<p class="wui-muted">Go back and try again. If it keeps happening, tell us what you were doing.</p>
+{if:model:trace_id}<p class="wui-muted wui-full-note">If you write to us, quote <code>{model:trace_id}</code></p>{/if}
+<div class="wui-full-actions"><button class="wui-button wui-line wui-large wui-icon-left" type="button" data-screen-back hidden>Go back</button><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a></div>
+</div>
+</main>

@@ -1,0 +1,1145 @@
+@use "../core/mixins" as *;
+
+// data-wui="explorer": files and folders. Its own width decides what fits, not the window's.
+@mixin rules {
+  .wui-explorer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: var(--wui-explorer-height, 36rem);
+    min-height: 22rem;
+    min-width: 0;
+    overflow: hidden;
+    container: wui-explorer / inline-size;
+    @include box;
+
+    > :not(.wui-explorer-part) {
+      display: none;
+    }
+  }
+
+  // ── Bars ──
+  .wui-explorer-bar,
+  .wui-explorer-tools,
+  .wui-explorer-selection,
+  .wui-explorer-foot {
+    display: flex;
+    flex: none;
+    gap: space(2);
+    align-items: center;
+    min-width: 0;
+    padding: space(2) space(3);
+  }
+
+  .wui-explorer-bar {
+    padding-block-end: 0;
+  }
+
+  .wui-explorer-tools {
+    justify-content: space-between;
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-explorer .wui-tool[aria-pressed="true"] {
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+  }
+
+  .wui-explorer .wui-tool:disabled {
+    opacity: 0.35;
+  }
+
+  .wui-explorer :is(.wui-icon-left, .wui-icon-right):dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .wui-explorer-drawer {
+    display: none;
+  }
+
+  .wui-explorer-path {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    > ol {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 3px;
+      list-style: none;
+      white-space: nowrap;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+
+      & + li::before {
+        content: "/";
+        padding-inline: 0.15em;
+        color: var(--wui-muted);
+      }
+    }
+
+    button {
+      min-height: var(--wui-tool);
+      padding: 0.15em 0.45em;
+      border: 0;
+      border-radius: var(--wui-round-small);
+      background: none;
+      color: var(--wui-muted);
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-hover);
+        color: var(--wui-ink);
+      }
+
+      &[aria-current] {
+        color: var(--wui-ink);
+        font-family: var(--wui-font-head);
+        font-weight: var(--wui-head-weight);
+        font-size: 1.1em;
+      }
+    }
+  }
+
+  .wui-explorer-make,
+  .wui-explorer-looks,
+  .wui-explorer-acts {
+    display: flex;
+    gap: space(1.5);
+    align-items: center;
+  }
+
+  .wui-explorer .wui-button > i {
+    display: inline-flex;
+  }
+
+  .wui-explorer-search {
+    display: flex;
+    flex: 0 1 18em;
+    align-items: center;
+    min-width: 6rem;
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset-inline-start: 0.65em;
+      color: var(--wui-muted);
+      pointer-events: none;
+    }
+
+    > .wui-input {
+      min-height: var(--wui-control);
+      padding-inline-start: 2.2em;
+    }
+  }
+
+  .wui-explorer-sort.wui-input {
+    width: auto;
+  }
+
+  .wui-explorer-zoom.wui-range {
+    width: 6rem;
+  }
+
+  .wui-explorer-switch {
+    display: flex;
+    gap: 1px;
+  }
+
+  .wui-explorer-selection {
+    --wui-tone: var(--wui-accent);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-tone-edge);
+
+    > strong {
+      flex: 1;
+      white-space: nowrap;
+    }
+  }
+
+  .wui-explorer-acts {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  // Takes the tools' place, so nothing below jumps.
+  .wui-explorer-tools:has(+ .wui-explorer-selection:not([hidden])) {
+    display: none;
+  }
+
+  .wui-explorer-selection {
+    min-height: calc(var(--wui-control) + #{space(4)});
+  }
+
+  .wui-explorer-tools {
+    min-height: calc(var(--wui-control) + #{space(4)});
+  }
+
+  .wui-explorer-foot {
+    padding-block: space(1.5);
+    border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    color: var(--wui-muted);
+    font-size: 0.875em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ── The three columns ──
+  .wui-explorer-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr) 18rem;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+  }
+
+  .wui-explorer[data-preview-off] .wui-explorer-body {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+
+  .wui-explorer-side,
+  .wui-explorer-pane {
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: color-mix(in oklab, var(--wui-page) 55%, var(--wui-surface));
+  }
+
+  .wui-explorer-side {
+    padding: space(2);
+    border-inline-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-explorer-pane {
+    padding: space(4);
+    border-inline-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+
+    h3 {
+      margin: space(3) 0 space(2);
+      font-size: 1.05em;
+    }
+
+    p {
+      margin-block-end: space(2);
+    }
+
+    img.wui-explorer-picture {
+      cursor: zoom-in;
+    }
+  }
+
+  .wui-explorer[data-preview-off] .wui-explorer-pane,
+  .wui-explorer-shade {
+    display: none;
+  }
+
+  .wui-explorer-main {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+
+    &[aria-busy="true"]::after {
+      content: "";
+      position: absolute;
+      inset: space(3) space(3) auto auto;
+      width: 1.25em;
+      height: 1.25em;
+      border: 2px solid var(--wui-tone);
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: wui-turn 900ms linear infinite;
+    }
+  }
+
+  .wui-explorer-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  // ── Tree ──
+  .wui-dirs,
+  .wui-dirs ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-dirs ul {
+    padding-inline-start: 0.9rem;
+  }
+
+  .wui-dirs [role="treeitem"] {
+    outline: none;
+
+    &:focus-visible > .wui-dirs-row {
+      @include focus-ring;
+      outline-offset: -2px;
+    }
+
+    &[aria-selected="true"] > .wui-dirs-row {
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+      font-weight: var(--wui-label-weight);
+    }
+
+    &:not([aria-expanded]) > .wui-dirs-row > .wui-dirs-toggle {
+      visibility: hidden;
+    }
+
+    &[aria-expanded="false"] > .wui-dirs-row > .wui-dirs-toggle::before {
+      rotate: -90deg;
+
+      &:dir(rtl) {
+        rotate: 90deg;
+      }
+    }
+  }
+
+  .wui-dirs [aria-expanded="false"]:dir(rtl) > .wui-dirs-row > .wui-dirs-toggle::before {
+    rotate: 90deg;
+  }
+
+  .wui-dirs-row {
+    display: flex;
+    align-items: center;
+    min-height: max(1.75rem, calc(var(--wui-control) * 0.82));
+    border-radius: var(--wui-round-small);
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &[data-over] {
+      background: var(--wui-tone-soft-hover);
+      outline: 2px dashed var(--wui-tone);
+      outline-offset: -2px;
+    }
+  }
+
+  .wui-dirs-toggle {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.6rem;
+    align-self: stretch;
+
+    &::before {
+      @include motion(rotate);
+    }
+  }
+
+  .wui-dirs-name {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    min-width: 0;
+    padding-inline-end: space(2);
+
+    &::before {
+      color: var(--wui-tone-text);
+    }
+
+    > bdi {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // ── Items ──
+  .wui-explorer-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--wui-thumb-size, 8.5em), 100%), 1fr));
+    gap: space(2);
+    align-content: start;
+    padding: space(3);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .wui-explorer-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+    min-width: 0;
+    padding: space(2);
+    border: 1px solid transparent;
+    border-radius: var(--wui-round-field);
+    cursor: default;
+    -webkit-touch-callout: none;
+    @include motion(background-color, border-color);
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -2px;
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+    }
+
+    &[data-over] {
+      border: 1px dashed var(--wui-tone);
+      background: var(--wui-tone-soft-hover);
+    }
+
+    &[data-cut] > :not(.wui-explorer-mark) {
+      opacity: 0.45;
+    }
+  }
+
+  .wui-explorer-thumb {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--wui-round-small);
+
+    > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+  }
+
+  .wui-explorer-pictured > .wui-explorer-thumb {
+    background: var(--wui-page);
+    box-shadow: inset 0 0 0 1px var(--wui-line);
+
+    > img {
+      border-radius: inherit;
+      outline: 1px solid color-mix(in oklab, var(--wui-ink) 12%, transparent);
+      outline-offset: -1px;
+    }
+  }
+
+  .wui-explorer-name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 0.9375em;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .wui-explorer-small {
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    text-align: center;
+  }
+
+  .wui-explorer-when,
+  .wui-explorer-kind,
+  .wui-explorer-size,
+  .wui-explorer-heads {
+    display: none;
+  }
+
+  .wui-explorer-mark {
+    position: absolute;
+    inset-block-start: space(1.5);
+    inset-inline-start: space(1.5);
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--wui-field-line);
+    border-radius: 50%;
+    background: var(--wui-surface);
+    color: transparent;
+    cursor: pointer;
+    opacity: 0;
+
+    &::before {
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+  }
+
+  .wui-explorer-item:is(:hover, :focus-visible) > .wui-explorer-mark,
+  .wui-explorer[data-selecting] .wui-explorer-mark {
+    opacity: 1;
+  }
+
+  .wui-explorer-item[aria-selected="true"] > .wui-explorer-mark {
+    border-color: var(--wui-tone);
+    background: var(--wui-tone);
+    color: var(--wui-on-tone);
+    opacity: 1;
+  }
+
+  // ── As a list ──
+  .wui-explorer[data-view="list"] {
+    .wui-explorer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: space(1) space(2);
+    }
+
+    .wui-explorer-heads {
+      position: sticky;
+      z-index: 1;
+      inset-block-start: 0;
+      display: grid;
+      flex: none;
+      padding: 0 space(2);
+      border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      background: var(--wui-surface);
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .wui-explorer-item,
+    .wui-explorer-heads {
+      grid-template-columns: var(--wui-explorer-columns, 2.25rem minmax(0, 1fr) 7rem 6.5rem 5.5rem 1.75rem);
+      column-gap: space(2);
+    }
+
+    .wui-explorer-item {
+      display: grid;
+      flex: none;
+      align-items: center;
+      min-height: var(--wui-control);
+      padding: space(1) space(2);
+    }
+
+    .wui-explorer-thumb {
+      width: 2.25rem;
+      aspect-ratio: 1;
+
+      .wui-art {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+
+      .wui-art-ending {
+        display: none;
+      }
+    }
+
+    .wui-explorer-name {
+      display: block;
+      overflow: hidden;
+      text-align: start;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wui-explorer-small {
+      display: none;
+    }
+
+    .wui-explorer-when,
+    .wui-explorer-kind,
+    .wui-explorer-size {
+      display: block;
+      overflow: hidden;
+      color: var(--wui-muted);
+      font-size: 0.875em;
+      font-variant-numeric: tabular-nums;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wui-explorer-size {
+      text-align: end;
+    }
+
+    .wui-explorer-mark {
+      position: static;
+      grid-column: -2;
+      grid-row: 1;
+    }
+  }
+
+  .wui-explorer-heads button {
+    display: flex;
+    gap: 0.3em;
+    align-items: center;
+    min-width: 0;
+    min-height: var(--wui-tool);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--wui-muted);
+    font: inherit;
+    font-size: 0.8125em;
+    font-weight: var(--wui-label-weight);
+    text-transform: var(--wui-label-case);
+    cursor: pointer;
+
+    &[data-sorted] {
+      color: var(--wui-ink);
+
+      &::after {
+        @include icon(up, 1em);
+      }
+
+      &[data-dir="desc"]::after {
+        @include icon(down, 1em);
+      }
+    }
+  }
+
+  .wui-explorer-heads .wui-explorer-col-name {
+    grid-column: 2;
+  }
+
+  .wui-explorer-heads .wui-explorer-col-size {
+    justify-content: flex-end;
+  }
+
+  // ── Drawings ──
+  .wui-art {
+    width: 76%;
+    height: 82%;
+    max-width: 100%;
+  }
+
+  .wui-art-folder {
+    width: 72%;
+  }
+
+  .wui-art-back {
+    fill: color-mix(in oklab, var(--wui-accent) 70%, var(--wui-surface));
+  }
+
+  .wui-art-front {
+    fill: color-mix(in oklab, var(--wui-accent) 38%, var(--wui-surface));
+    stroke: color-mix(in oklab, var(--wui-accent) 70%, var(--wui-surface));
+    stroke-width: 1;
+  }
+
+  .wui-art-paper {
+    fill: var(--wui-surface);
+    stroke: var(--wui-field-line);
+    stroke-width: 1.5;
+  }
+
+  .wui-art-corner {
+    fill: var(--wui-line);
+  }
+
+  .wui-art-band {
+    fill: color-mix(in oklab, var(--wui-art, var(--wui-muted)) 22%, var(--wui-surface));
+  }
+
+  .wui-art-ending {
+    fill: var(--wui-ink);
+    font: 700 9px / 1 var(--wui-font);
+    letter-spacing: 0.04em;
+  }
+
+  .wui-art-text {
+    --wui-art: var(--wui-info);
+  }
+
+  .wui-art-pdf {
+    --wui-art: var(--wui-danger);
+  }
+
+  .wui-art-sheet {
+    --wui-art: var(--wui-success);
+  }
+
+  .wui-art-audio,
+  .wui-art-video {
+    --wui-art: var(--wui-violet);
+  }
+
+  .wui-art-archive,
+  .wui-art-image {
+    --wui-art: var(--wui-warning);
+  }
+
+  // ── Nothing here, and dropping ──
+  .wui-explorer-note {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: space(2);
+    align-items: center;
+    justify-content: center;
+    padding: space(6);
+    text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .wui-art {
+      width: 5rem;
+      height: 4rem;
+      opacity: 0.6;
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  .wui-explorer-drop {
+    position: absolute;
+    inset: space(2);
+    display: none;
+    place-items: end center;
+    padding: space(4);
+    border: 2px dashed var(--wui-accent);
+    border-radius: var(--wui-round-box);
+    background: color-mix(in oklab, var(--wui-accent) 8%, transparent);
+    pointer-events: none;
+
+    > span {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      padding: space(2) space(4);
+      border-radius: var(--wui-round-pop);
+      background: var(--wui-raised);
+      box-shadow: var(--wui-pop);
+      font-weight: var(--wui-label-weight);
+    }
+  }
+
+  .wui-explorer[data-dropping] .wui-explorer-drop {
+    display: grid;
+  }
+
+  .wui .wui-explorer-ghost[popover]:popover-open {
+    position: fixed;
+    inset: 0 auto auto 0;
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    max-width: 16rem;
+    margin: 0;
+    padding: space(2) space(3);
+    overflow: hidden;
+    border-color: var(--wui-accent);
+    white-space: nowrap;
+    pointer-events: none;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  // ── Looking at a file ──
+  .wui-explorer-picture {
+    display: block;
+    width: 100%;
+    max-height: 15rem;
+    object-fit: contain;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-page);
+  }
+
+  .wui-explorer-plain,
+  .wui-explorer-player {
+    display: grid;
+    gap: space(4);
+    justify-items: center;
+    align-content: center;
+    min-height: 9rem;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-page);
+
+    > .wui-art {
+      width: 6rem;
+      height: 6rem;
+    }
+
+    > audio {
+      width: calc(100% - #{space(4)});
+      margin-block-end: space(2);
+    }
+  }
+
+  .wui-explorer-player {
+    padding-block-start: space(3);
+  }
+
+  .wui-explorer-text {
+    max-height: 15rem;
+    margin: 0;
+    padding: space(3);
+    overflow: auto;
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-field);
+    font-size: 0.8125em;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    text-align: start;
+  }
+
+  .wui-explorer-facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: space(1) space(3);
+    margin: 0 0 space(3);
+    font-size: 0.875em;
+
+    > div {
+      display: contents;
+    }
+
+    dt {
+      color: var(--wui-muted);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  .wui-explorer-viewer.wui-dialog {
+    width: min(60rem, 100vw - 2rem);
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    > footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(3);
+      align-items: center;
+      justify-content: space-between;
+      padding: space(3) space(4);
+
+      .wui-explorer-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: space(1) space(4);
+        margin: 0;
+
+        > div {
+          display: flex;
+          gap: space(1.5);
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+
+  .wui-explorer-viewer-head {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    padding: space(3) space(3) space(2) space(4);
+
+    > h2 {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      font-size: 1.05em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .wui-explorer-stage {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+    min-height: 0;
+    padding-inline: space(2);
+
+    > div {
+      flex: 1;
+      min-width: 0;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .wui-explorer-picture {
+      height: min(34rem, 62dvh);
+      max-height: none;
+    }
+
+    .wui-explorer-text {
+      max-height: 62dvh;
+      min-height: 16rem;
+      font-size: 0.9375em;
+    }
+
+    .wui-explorer-plain,
+    .wui-explorer-player {
+      min-height: 18rem;
+    }
+
+    > .wui-tool {
+      flex: none;
+    }
+  }
+
+  .wui-explorer-ask {
+    label {
+      display: grid;
+      gap: space(1);
+      font-weight: var(--wui-label-weight);
+    }
+  }
+
+  .wui-explorer-choose {
+    max-height: 18rem;
+    overflow: auto;
+    padding: space(1);
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-field);
+  }
+
+  .wui-explorer-error {
+    margin: space(1) 0 0;
+    color: var(--wui-danger);
+    font-size: 0.875em;
+
+    &:empty {
+      margin: 0;
+    }
+  }
+
+  // ── Uploads ──
+  .wui-explorer-uploads {
+    display: grid;
+    flex: none;
+    gap: space(1);
+    max-height: 9rem;
+    margin: 0;
+    padding: space(2) space(3);
+    overflow: auto;
+    border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+
+    > li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: space(2);
+      align-items: center;
+      font-size: 0.875em;
+
+      > progress {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 0.35rem;
+      }
+
+      &.wui-danger > small {
+        color: var(--wui-tone-text);
+      }
+    }
+  }
+
+  .wui-explorer-upname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ── Narrower: the pane goes first, then the tree becomes a drawer ──
+  @container wui-explorer (width < 58rem) {
+    .wui-explorer-body,
+    .wui-explorer[data-preview-off] .wui-explorer-body {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .wui-explorer-pane,
+    .wui-explorer-looks > [aria-pressed].wui-icon-info {
+      display: none;
+    }
+
+    .wui-explorer-zoom.wui-range {
+      display: none;
+    }
+
+    .wui-explorer[data-view="list"] :is(.wui-explorer-item, .wui-explorer-heads) {
+      --wui-explorer-columns: 2.25rem minmax(0, 1fr) 6rem 5rem 1.75rem;
+    }
+
+    .wui-explorer[data-view="list"] :is(.wui-explorer-kind, .wui-explorer-col-kind) {
+      display: none;
+    }
+  }
+
+  @container wui-explorer (width < 40rem) {
+    .wui-explorer-body,
+    .wui-explorer[data-preview-off] .wui-explorer-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wui-explorer-drawer {
+      display: grid;
+    }
+
+    .wui-explorer-side {
+      position: absolute;
+      z-index: 4;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: min(17rem, 85%);
+      background: var(--wui-raised);
+      box-shadow: var(--wui-pop);
+      visibility: hidden;
+      translate: -105% 0;
+      @include motion(translate, visibility);
+    }
+
+    .wui-explorer-side:dir(rtl) {
+      translate: 105% 0;
+    }
+
+    .wui-explorer[data-drawer] .wui-explorer-side {
+      visibility: visible;
+      translate: 0 0;
+    }
+
+    .wui-explorer[data-drawer] .wui-explorer-shade {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: block;
+      background: rgb(8 14 20 / 0.4);
+    }
+
+    .wui-explorer-bar {
+      flex-wrap: wrap;
+    }
+
+    // Where we are gets a line of its own.
+    .wui-explorer-path {
+      flex-basis: 100%;
+      order: 1;
+    }
+
+    .wui-explorer-make {
+      margin-inline-start: auto;
+    }
+
+    .wui-explorer-make .wui-button > span,
+    .wui-explorer-acts .wui-button > span {
+      @include hidden-text;
+    }
+
+    .wui-explorer-tools {
+      flex-wrap: wrap;
+    }
+
+    .wui-explorer-selection {
+      flex-wrap: wrap;
+
+      > .wui-explorer-acts {
+        flex: 1 1 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+
+        > .wui-button {
+          flex: 1;
+          min-width: 0;
+          padding-inline: 0;
+        }
+      }
+    }
+
+    .wui-explorer-search {
+      flex: 1 1 100%;
+    }
+
+    .wui-explorer-looks {
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .wui-explorer-sort.wui-input {
+      margin-inline-end: auto;
+    }
+
+    .wui-explorer-list {
+      grid-template-columns: repeat(auto-fill, minmax(min(6.5em, 100%), 1fr));
+      gap: space(1);
+      padding: space(2);
+    }
+
+    .wui-explorer[data-view="list"] :is(.wui-explorer-item, .wui-explorer-heads) {
+      --wui-explorer-columns: 2.25rem minmax(0, 1fr) auto 1.75rem;
+    }
+
+    .wui-explorer[data-view="list"] :is(.wui-explorer-when, .wui-explorer-col-modified) {
+      display: none;
+    }
+  }
+
+  // A finger cannot point at a small mark: it appears once something is held.
+  @media (pointer: coarse) {
+    .wui-explorer:not([data-selecting]) .wui-explorer-item[aria-selected="false"] > .wui-explorer-mark {
+      opacity: 0;
+    }
+  }
+
+  // The sheet on a phone.
+  @media (width < 40rem) {
+    .wui-explorer-viewer.wui-dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      margin: auto 0 0;
+      border-radius: var(--wui-round-pop) var(--wui-round-pop) 0 0;
+
+      .wui-explorer-stage {
+        flex-wrap: wrap;
+        justify-content: space-between;
+
+        > div {
+          flex-basis: 100%;
+          order: -1;
+        }
+
+        .wui-explorer-picture {
+          height: auto;
+          max-height: 56dvh;
+        }
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-explorer-item[aria-selected="true"],
+    .wui-dirs [aria-selected="true"] > .wui-dirs-row {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

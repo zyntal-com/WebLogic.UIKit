@@ -1,0 +1,23 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<section class="wui-card wui-gate">
+  <figure class="wui-gate-art">
+    <img src="{asset:people-auth.svg}" alt="The lighthouse at night, its beam over the harbour" width="480" height="640">
+    <figcaption><strong>Your lamp is on its way.</strong><span>Follow every order, from the bench to your door.</span></figcaption>
+  </figure>
+  <div class="wui-gate-form">
+    <h1>Welcome back</h1>
+    <p class="wui-muted">Sign in to see your orders and messages.</p>
+    <form class="wui-form" method="post" action="/sign-in">
+      {csrf}
+      <div class="wui-field"><label class="wui-label" for="in-mail">E-mail</label><input class="wui-input" id="in-mail" name="email" type="email" autocomplete="username" required></div>
+      <div class="wui-field"><label class="wui-label" for="in-pass">Password</label><input class="wui-input" id="in-pass" name="password" type="password" autocomplete="current-password" required data-wui="password"></div>
+      <div class="wui-row wui-spread"><label class="wui-check"><input class="wui-box" type="checkbox" name="remember" checked> Keep me signed in</label><a href="/forgot">Forgot the password?</a></div>
+      <button class="wui-button wui-large wui-icon-login" type="submit">Sign in</button>
+      <div class="wui-divider"><span>or</span></div>
+      <button class="wui-button wui-line wui-icon-mail" type="submit" formaction="/sign-in/link" formnovalidate>E-mail me a sign-in link</button>
+    </form>
+    <p class="wui-gate-foot">New at Harbour? <a href="/register">Create an account</a></p>
+  </div>
+</section>
+</div>

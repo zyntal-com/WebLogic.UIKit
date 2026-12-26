@@ -8,10 +8,48 @@
   href: menus.md
 - name: Navigation and layout
   href: navigation-and-layout.md
+- name: Layout
+  href: layout.md
+- name: Utilities
+  href: utilities.md
 - name: Widgets and boards
   href: widgets-and-boards.md
 - name: Controls and readings
   href: controls-and-readings.md
+- name: Whole pages
+  items:
+  - name: Dashboard pages
+    href: pages-dashboard.md
+  - name: Reading pages
+    href: pages-reading.md
+  - name: People pages
+    href: pages-people.md
+  - name: Shop pages
+    href: pages-shop.md
+  - name: Full-screen pages
+    href: screens.md
+- name: Pictures
+  items:
+  - name: Editor and upload
+    href: editor.md
+  - name: Galleries and sliders
+    href: viewing.md
+  - name: Picture widgets
+    href: pictures.md
+  - name: Albums and comments
+    href: albums.md
+- name: Files and media
+  items:
+  - name: File browser
+    href: folders.md
+  - name: Video and audio
+    href: media.md
+  - name: Documents and signature
+    href: documents.md
+  - name: QR and barcodes
+    href: codes.md
+- name: Data tables
+  href: data.md
 - name: Charts
   href: charts.md
 - name: Network

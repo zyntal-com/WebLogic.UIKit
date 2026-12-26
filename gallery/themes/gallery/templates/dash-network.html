@@ -1,0 +1,70 @@
+{layout:layouts/main}
+<div class="dash dash-net dash-dense" data-dash="net" data-wui-size="s">
+<div class="wui-page-head dash-head"><div><ol class="wui-crumbs"><li><a href="/dashboards">Dashboards</a></li><li>Harbour</li></ol><h1>Network and servers</h1><span class="wui-muted">Is everything answering? The numbers are played.</span></div>
+<div class="wui-row"><div data-wui-arrange-tools="net-layout"></div></div></div>
+<div data-wui="arrange" id="net-layout" data-name="net" data-remember="dash-net">
+<section data-title="Health" id="mon-now">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-3 dash-tile" id="net-up" data-title="Devices up" data-icon="network" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-wui-live="mon.up">23</strong><div class="wui-row"><span class="wui-badge wui-danger wui-dot">1 down</span><small class="wui-muted">of 24</small></div><span class="wui-danger"><svg class="wui-spark" data-wui="spark" data-values="24,24,24,23,24,24,24,23" data-wui-live="mon.up" data-keep="8" role="img" aria-label="Devices up over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="net-load" data-title="Server load" data-icon="server" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" %" data-wui-live="mon.load">38 %</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">Calm</span><small class="wui-muted">percent, 5 minutes</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="30,34,38,43,39,39,39,42,34,37,35,29,32,32,33,41,35,36,46,42,39,39,37,40,31,30,32,32,37,38" data-wui-live="mon.load" data-keep="30" role="img" aria-label="Server load over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="net-answer" data-title="Name server" data-icon="timer" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" ms" data-wui-live="mon.dns">12 ms</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">Fast</span><small class="wui-muted">milliseconds</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="12,13,14,16,14,14,10,11,11,10,11,12,10,10,14,12,12,15,15,15,14,10,9,8,12,8,9,10,11,12" data-wui-live="mon.dns" data-keep="30" role="img" aria-label="Name server over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="net-disk" data-title="Disk used" data-icon="disk" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" %">71 %</strong><div class="wui-row"><span class="wui-badge wui-warning wui-dot">Watch</span><small class="wui-muted">full in 4 months</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="62,63,63,64,66,66,68,69,70,71" role="img" aria-label="Disk used over time"></svg></span></div>
+</section>
+</div>
+</section>
+<section data-title="Where" id="mon-where">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-8" id="mon-netmap" data-title="Map" data-icon="network" data-tools="fold full close">
+<ul data-wui="netmap" data-live="mon.node." aria-label="The network of Harbour" id="mon-map"><li data-id="net" data-kind="internet" data-note="203.0.113.24" data-value="up">Internet<ul><li data-id="router" data-kind="router" data-note="192.168.1.1" data-value="up" data-load="46">Router<ul><li data-id="switch" data-kind="switch" data-note="192.168.1.2" data-value="up" data-load="58">Switch, back room<ul><li data-id="till" data-kind="till" data-note="192.168.1.21" data-value="up" data-load="6">Till 1</li><li data-id="nas" data-kind="disk" data-note="192.168.1.10" data-value="up" data-load="72">Files</li><li data-id="web" data-kind="server" data-note="192.168.1.11" data-value="up" data-load="38">Web server</li><li data-id="printer" data-kind="printer" data-note="192.168.1.40" data-value="down">Label printer</li></ul></li><li data-id="shop" data-kind="wifi" data-note="192.168.1.3" data-value="up" data-load="35">Wi-Fi, shop<ul><li data-id="scan" data-kind="phone" data-value="up" data-load="12">Scanner</li><li data-id="screen" data-kind="tv" data-value="up" data-load="41">Screen</li></ul></li><li data-id="yard" data-kind="wifi" data-note="192.168.1.4" data-value="slow" data-load="18">Wi-Fi, store<ul><li data-id="cam" data-kind="camera" data-value="up" data-load="28">Camera</li><li data-id="meter" data-kind="meter" data-value="up" data-load="2">Heat meter</li></ul></li></ul></li></ul></li></ul>
+</section>
+<section data-wui="widget" class="dash-4" id="mon-uptime" data-title="Uptime, 30 days" data-icon="clock">
+<figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1">Web shop</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0.97,1,1,1,1,1,1,1,1">Card payments</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1">Mail</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1">Backup</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0.6,1,0.4">Label printer</figure>
+</section>
+</div>
+</section>
+<section data-title="Traffic" id="mon-traffic">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-8" id="mon-line" data-title="Internet line" data-icon="chart">
+<figure data-wui="traffic" data-live="mon.wan.down mon.wan.up" data-values="80e6/14e6, 63e6/8e6, 52e6/11e6, 82e6/12e6, 68e6/19e6, 79e6/21e6, 83e6/25e6, 86e6/19e6, 113e6/23e6, 115e6/19e6, 129e6/19e6, 124e6/20e6, 127e6/13e6, 100e6/13e6, 75e6/15e6, 64e6/13e6, 80e6/10e6, 49e6/15e6, 70e6/18e6, 73e6/14e6, 56e6/23e6, 99e6/24e6, 77e6/22e6, 125e6/20e6, 130e6/27e6, 104e6/19e6, 124e6/15e6, 117e6/13e6, 79e6/17e6, 92e6/14e6, 57e6/15e6, 85e6/15e6, 72e6/15e6, 86e6/21e6, 51e6/18e6, 73e6/22e6, 98e6/26e6, 109e6/24e6, 98e6/26e6, 134e6/22e6, 132e6/21e6, 102e6/13e6, 85e6/13e6, 97e6/12e6, 74e6/9e6, 77e6/10e6, 64e6/10e6, 59e6/14e6, 46e6/19e6, 60e6/19e6, 86e6/21e6, 109e6/21e6, 106e6/21e6, 126e6/26e6, 119e6/22e6, 131e6/19e6, 113e6/13e6, 87e6/16e6, 67e6/10e6, 54e6/12e6"><figcaption>203.0.113.24</figcaption></figure><figure data-wui="traffic" data-unit="byte" data-live="mon.nas.down mon.nas.up" data-values="4e6/31e6, 8e6/37e6, 6e6/45e6, 9e6/36e6, 10e6/37e6, 11e6/32e6, 10e6/31e6, 10e6/25e6, 8e6/23e6, 8e6/25e6, 7e6/31e6, 8e6/26e6, 6e6/22e6, 7e6/25e6, 6e6/33e6, 5e6/32e6, 9e6/31e6, 10e6/46e6, 9e6/43e6, 8e6/35e6, 10e6/31e6, 10e6/28e6, 11e6/38e6, 9e6/20e6, 8e6/26e6, 7e6/30e6, 6e6/15e6, 4e6/23e6, 4e6/28e6, 8e6/39e6, 8e6/32e6, 7e6/36e6, 10e6/37e6, 10e6/34e6, 9e6/42e6, 12e6/41e6, 10e6/31e6, 11e6/21e6, 9e6/28e6, 6e6/27e6, 7e6/25e6, 7e6/21e6, 7e6/32e6, 5e6/33e6, 7e6/36e6, 8e6/39e6, 7e6/37e6, 11e6/41e6, 11e6/45e6, 9e6/41e6, 11e6/32e6, 9e6/35e6, 8e6/32e6, 8e6/16e6, 9e6/17e6, 6e6/19e6, 4e6/18e6, 6e6/33e6, 7e6/35e6, 9e6/38e6"><figcaption>File server, 192.168.1.10</figcaption></figure>
+</section>
+<section data-wui="widget" class="dash-4" id="mon-ping" data-title="Answer times" data-icon="timer">
+<figure data-wui="ping" data-live="mon.ping.dns" data-slow="100" data-keep="40" data-values="13,15,13,16,13,13,14,10,12,10,9,11,11,12,16,14,17,17,12,12,12,12,8,10,8,11,13,13,11,15,14,17,14,16,15,13,12,11,9,8"><figcaption>Name server</figcaption></figure><figure data-wui="ping" data-live="mon.ping.router" data-slow="20" data-keep="40" data-values="3,2,3,2,2,1,2,1,2,2,2,2,3,2,2,2,2,2,2,1,2,1,2,2,2,2,2,3,3,3,2,2,2,1,1,1,2,2,2,2"><figcaption>Router</figcaption></figure><figure data-wui="ping" data-live="mon.ping.web" data-slow="150" data-keep="40" data-values="75,75,55,56,60,47,56,62,73,57,67,96,89,72,81,57,55,51,40,35,48,57,54,72,89,66,75,69,82,68,61,48,58,54,45,60,48,59,85,69"><figcaption>Web shop</figcaption></figure>
+</section>
+</div>
+</section>
+<section data-title="Hardware" id="mon-kit">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-8" id="mon-ports" data-title="Shop switch" data-icon="switch">
+<ol data-wui="ports" data-rows="2" data-name="mon-switch" data-power="120" aria-label="Ports of the shop switch"><li data-speed="1000" data-load="22">Till 1</li><li data-speed="1000" data-load="9">Till 2</li><li data-speed="100" data-load="2">Card terminal</li><li data-speed="100" data-load="1">Receipts</li><li data-state="down">Spare</li><li data-state="off">Spare</li><li data-speed="2500" data-poe="13.8" data-load="58">Wi-Fi, shop</li><li data-speed="2500" data-poe="12.4" data-load="31">Wi-Fi, café</li><li data-speed="1000" data-poe="11.9" data-load="12">Wi-Fi, store</li><li data-speed="100" data-poe="6.2" data-load="44">Camera, door</li><li data-speed="100" data-poe="5.9" data-load="41">Camera, tills</li><li data-state="error" data-poe="0">Camera, yard</li><li data-speed="1000" data-load="4">Office 1</li><li data-speed="1000" data-load="17">Office 2</li><li data-state="warning" data-speed="100">Label printer</li><li data-speed="100" data-poe="2.8" data-load="3">Phone</li><li data-speed="100" data-poe="7.5" data-load="3">Sign</li><li data-state="down">Meeting room</li><li data-port="F1" data-kind="fibre" data-speed="10000" data-load="35">Store room switch</li><li data-port="F2" data-kind="fibre" data-state="down">Spare slot</li></ol>
+</section>
+<section data-wui="widget" class="dash-4 dash-spaced" id="mon-server" data-title="Web server" data-icon="server">
+<div class="dash-pair"><meter data-wui="gauge" min="0" max="100" value="38" data-unit="%" aria-label="CPU" data-wui-tones="0:success 70:warning 90:danger">38%</meter><meter data-wui="gauge" min="0" max="100" value="64" data-unit="%" aria-label="Memory" data-wui-tones="0:success 75:warning 90:danger">64%</meter></div><div class="dash-meter"><span>System disk</span><b>41%</b><progress class="wui-progress wui-primary" value="41" max="100" aria-label="System disk">41%</progress></div><div class="dash-meter"><span>Data disk</span><b>71%</b><progress class="wui-progress wui-warning" value="71" max="100" aria-label="Data disk">71%</progress></div><div class="dash-meter"><span>Backup disk</span><b>54%</b><progress class="wui-progress wui-primary" value="54" max="100" aria-label="Backup disk">54%</progress></div><div class="dash-foot"><small class="wui-muted">Up 41 days</small><button type="button" class="wui-button wui-line wui-small wui-icon-refresh" data-wui="sure" data-dash-say="The server is asked to restart.">Restart</button></div>
+</section>
+</div>
+</section>
+<section data-title="Air and addresses" id="mon-more">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-6" id="mon-addr" data-title="Addresses" data-icon="grid">
+<ul data-wui="addresses" data-net="192.168.1.0/24" data-live="mon.host" aria-label="Shop network"><li>192.168.1.1 Router</li><li>192.168.1.2 Switch</li><li>192.168.1.3 Wi-Fi shop</li><li>192.168.1.4 Wi-Fi store</li><li>192.168.1.10 Files</li><li>192.168.1.11 Web server</li><li>192.168.1.21 Till 1</li><li>192.168.1.22 Till 2</li><li>192.168.1.31 Office</li><li data-state="offline">192.168.1.40 Label printer</li><li data-state="conflict">192.168.1.52 Screen</li><li data-state="reserved">192.168.1.100-139 Phones</li><li data-state="reserved">192.168.1.200-219 Guests</li></ul>
+</section>
+<section data-wui="widget" class="dash-6" id="mon-wifi" data-title="Wi-Fi around us" data-icon="wifi">
+<table data-wui="channels" aria-label="Wi-Fi around us"><thead><tr><th>Network</th><th>Channel</th><th>Width, MHz</th><th>Signal, dBm</th></tr></thead><tbody><tr data-own><td>Harbour</td><td>6</td><td>20</td><td data-wui-live="mon.wifi.a">-46</td></tr><tr data-own><td>Harbour 5</td><td>36</td><td>80</td><td>-52</td></tr><tr><td>Bakery</td><td>1</td><td>20</td><td>-71</td></tr><tr><td>Clinic</td><td>11</td><td>20</td><td>-68</td></tr><tr><td>Ferry</td><td>44</td><td>40</td><td>-66</td></tr><tr><td>Guests nearby</td><td>100</td><td>80</td><td>-74</td></tr></tbody></table>
+</section>
+</div>
+</section>
+<section data-title="Log" id="mon-logs">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-12" id="mon-log" data-title="Log" data-icon="terminal">
+<ol data-wui="log" data-live="mon.log" data-keep="200" data-rows="9" aria-label="Server log"><li data-level="info"><time datetime="2026-12-26T13:58:02">13:58:02</time> <b>dhcp</b> 192.168.1.41 given to Reception tablet</li><li data-level="info"><time datetime="2026-12-26T13:58:40">13:58:40</time> <b>wifi</b> Reception tablet joined on 5 GHz</li><li data-level="info"><time datetime="2026-12-26T13:59:11">13:59:11</time> <b>till</b> Till 1 fetched 42 changed products</li><li data-level="warning"><time datetime="2026-12-26T13:59:47">13:59:47</time> <b>wan</b> Answer from 203.0.113.1 took 412 ms</li><li data-level="debug"><time datetime="2026-12-26T14:00:02">14:00:02</time> <b>cron</b> Backup check started</li><li data-level="error"><time datetime="2026-12-26T14:00:31">14:00:31</time> <b>printer</b> Label printer does not answer</li><li data-level="info"><time datetime="2026-12-26T14:01:09">14:01:09</time> <b>web</b> Certificate is good for 61 more days</li><li data-level="warning"><time datetime="2026-12-26T14:02:15">14:02:15</time> <b>disk</b> Data disk is 71 % full</li><li data-level="info"><time datetime="2026-12-26T14:03:00">14:03:00</time> <b>web</b> Deploy 2026.12.3 is live</li></ol>
+</section>
+</div>
+</section>
+</div>
+</div>

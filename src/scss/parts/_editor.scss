@@ -1,0 +1,848 @@
+@use "../core/mixins" as *;
+
+// The picture editor (data-wui="editor") and the place for pictures (data-wui="dropzone").
+@mixin rules {
+  // ── The editor ──
+  .wui-editor {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    text-align: start;
+    @include box;
+  }
+
+  .wui .wui-editor-host {
+    margin-inline: 0;
+
+    > figcaption {
+      margin-block-start: space(2);
+    }
+  }
+
+  .wui-editor-field ~ .wui-editor,
+  .wui-editor-field ~ .wui-editor-card {
+    margin-block-start: space(3);
+  }
+
+  .wui-editor-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    padding: space(2);
+    border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+  }
+
+  .wui-editor-cluster {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+  }
+
+  .wui-editor-cluster > .wui-tool {
+    width: max(2rem, calc(var(--wui-control) * 0.9));
+    height: max(2rem, calc(var(--wui-control) * 0.9));
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  .wui-editor-zoom {
+    min-width: 4.2em;
+    min-height: max(2rem, calc(var(--wui-control) * 0.9));
+    padding: 0;
+    border: 0;
+    border-radius: var(--wui-round-button);
+    background: none;
+    color: var(--wui-muted);
+    font: inherit;
+    font-size: 0.875em;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+  }
+
+  .wui-editor-end {
+    margin-inline-start: auto;
+  }
+
+  // Two fingers zoom there, and the room is needed.
+  .wui-editor-zooms {
+    @media (pointer: coarse) {
+      @container (max-width: 30rem) {
+        display: none;
+      }
+    }
+  }
+
+  .wui-editor-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+
+    @container (min-width: 46rem) {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+    }
+  }
+
+  .wui-editor-view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: color-mix(in oklab, var(--wui-ink) 9%, var(--wui-surface));
+  }
+
+  .wui-editor-stage {
+    position: relative;
+    flex: 1 0 auto;
+    // In one column the stage is as tall as the picture needs, within limits.
+    height: clamp(13rem, 100cqw * var(--tall, 0.75) + 1rem, 24rem);
+    overflow: hidden;
+    direction: ltr; // a picture is not mirrored by the language
+    touch-action: pan-y;
+    user-select: none;
+
+    @container (min-width: 46rem) {
+      height: clamp(20rem, 62vh, 32rem);
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+
+    &[data-zoomed] {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    &[data-mode="crop"],
+    &[data-mode="draw"] {
+      touch-action: none;
+    }
+
+    &[data-mode="draw"] {
+      cursor: crosshair;
+    }
+  }
+
+  .wui-editor-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wui-editor-wait {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--wui-muted);
+  }
+
+  .wui-editor-facts {
+    min-height: 1.5em;
+    margin: 0;
+    padding: 0.2em space(2);
+    color: var(--wui-ink);
+    font-size: 0.75em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    direction: ltr;
+  }
+
+  // ── Cutting ──
+  .wui-editor-crop {
+    position: absolute;
+    cursor: move;
+    border: 1px solid var(--wui-surface);
+    outline: 1px solid var(--wui-ink);
+    box-shadow: 0 0 0 100vmax var(--wui-shade), 0 0 0 100vmax var(--wui-shade), 0 0 0 100vmax var(--wui-shade);
+    touch-action: none;
+
+    &[data-circle] {
+      border-radius: 50%;
+    }
+
+    &:focus-visible {
+      outline: var(--wui-focus) solid var(--wui-tone);
+    }
+  }
+
+  .wui-editor-thirds {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    --line: color-mix(in oklab, var(--wui-surface) 70%, transparent);
+    background:
+      linear-gradient(var(--line), var(--line)) 33.33% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) 66.66% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) 0 33.33% / 100% 1px no-repeat,
+      linear-gradient(var(--line), var(--line)) 0 66.66% / 100% 1px no-repeat;
+    pointer-events: none;
+  }
+
+  .wui-editor-handle {
+    --hit: 1.75rem;
+    position: absolute;
+    width: var(--hit);
+    height: var(--hit);
+    margin: calc(var(--hit) / -2);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: nwse-resize;
+    touch-action: none;
+
+    @media (pointer: coarse) {
+      --hit: 2.75rem;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50%;
+      width: 0.9rem;
+      height: 0.9rem;
+      margin: -0.45rem;
+      border: 2px solid var(--wui-surface);
+      border-radius: min(var(--wui-round-knob), 50%);
+      background: var(--wui-tone);
+      box-shadow: 0 0 0 1px var(--wui-ink);
+    }
+
+    &[data-at="nw"] { top: 0; left: 0; }
+    &[data-at="n"] { top: 0; left: 50%; cursor: ns-resize; }
+    &[data-at="ne"] { top: 0; left: 100%; cursor: nesw-resize; }
+    &[data-at="e"] { top: 50%; left: 100%; cursor: ew-resize; }
+    &[data-at="se"] { top: 100%; left: 100%; }
+    &[data-at="s"] { top: 100%; left: 50%; cursor: ns-resize; }
+    &[data-at="sw"] { top: 100%; left: 0; cursor: nesw-resize; }
+    &[data-at="w"] { top: 50%; left: 0; cursor: ew-resize; }
+  }
+
+  .wui-editor-cursor {
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem;
+    border: 2px solid var(--wui-surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--wui-ink);
+    pointer-events: none;
+  }
+
+  // ── The tools ──
+  .wui-editor-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+    @container (min-width: 46rem) {
+      border-block-start: 0;
+      border-inline-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    }
+  }
+
+  .wui-editor-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+    @container (min-width: 26rem) and (max-width: 46rem) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .wui-editor-tab {
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+    align-items: center;
+    min-width: 0;
+    padding: space(2) 2px;
+    border: 0;
+    border-block-end: 3px solid transparent;
+    background: none;
+    color: var(--wui-muted);
+    font: inherit;
+    font-size: 0.75em;
+    font-weight: var(--wui-label-weight);
+    cursor: pointer;
+
+    > i::before {
+      width: 1.6em;
+      height: 1.6em;
+    }
+
+    > span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &[aria-selected="true"] {
+      border-block-end-color: var(--wui-tone);
+      color: var(--wui-tone-text);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  .wui-editor-panes {
+    flex: 1;
+    min-height: 13rem;
+    overflow: auto;
+
+    @container (min-width: 46rem) {
+      contain: size; // the picture decides the height, not the longest panel
+    }
+  }
+
+  .wui-editor-pane {
+    display: flex;
+    flex-direction: column;
+    gap: space(4);
+    padding: space(3);
+  }
+
+  .wui-editor-group {
+    display: flex;
+    flex-direction: column;
+    gap: space(2);
+  }
+
+  .wui-editor-caption {
+    font-size: var(--wui-label-size);
+    font-weight: var(--wui-label-weight);
+  }
+
+  .wui-editor-hint {
+    margin: 0;
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+  }
+
+  .wui-editor-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1.5);
+  }
+
+  .wui-editor-chip {
+    display: inline-flex;
+    gap: space(1.5);
+    align-items: center;
+    justify-content: center;
+    min-width: 3.5em;
+    min-height: max(2rem, calc(var(--wui-control) * 0.85));
+    padding: 0.2em 0.8em;
+    border: var(--wui-button-line) solid var(--wui-line);
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+    font: inherit;
+    font-size: 0.875em;
+    cursor: pointer;
+    @include motion(background-color, border-color);
+
+    &:hover {
+      background: var(--wui-tone-soft);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  .wui-editor-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5em, 1fr));
+    gap: space(2);
+  }
+
+  .wui-editor-action {
+    display: flex;
+    flex-direction: column;
+    gap: space(1.5);
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: space(2.5) space(1);
+    border: var(--wui-button-line) solid var(--wui-line);
+    border-radius: var(--wui-round-field);
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+    font: inherit;
+    font-size: 0.8125em;
+    text-align: center;
+    cursor: pointer;
+    @include motion(background-color, border-color);
+
+    > i::before {
+      width: 1.5em;
+      height: 1.5em;
+    }
+
+    &:hover {
+      background: var(--wui-tone-soft);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+      box-shadow: inset 0 0 0 1px var(--wui-tone);
+      color: var(--wui-tone-text);
+    }
+  }
+
+  .wui-editor-slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 space(2);
+    font-size: 0.875em;
+
+    > label {
+      font-weight: var(--wui-label-weight);
+    }
+
+    > output {
+      color: var(--wui-muted);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wui-editor-range {
+    --thumb: 1.25rem;
+    --side: to right;
+    --rest: color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface));
+    --at-from: calc(var(--thumb) / 2 + var(--from, 0) * (100% - var(--thumb)));
+    --at-to: calc(var(--thumb) / 2 + var(--to, 0) * (100% - var(--thumb)));
+    --track: linear-gradient(var(--side), var(--rest) var(--at-from), var(--wui-tone) 0 var(--at-to), var(--rest) 0);
+    grid-column: 1 / -1;
+    width: 100%;
+    height: max(2rem, calc(var(--wui-control) * 0.8));
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+
+    &:dir(rtl) {
+      --side: to left;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 0.4rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-moz-range-track {
+      height: 0.4rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      margin-top: calc(0.2rem - var(--thumb) / 2);
+      @include thumb;
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      @include thumb;
+    }
+  }
+
+  .wui-editor-looks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5em, 1fr));
+    gap: space(2);
+  }
+
+  .wui-editor-look {
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+    min-width: 0;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: var(--wui-round-field);
+    background: none;
+    color: var(--wui-ink);
+    font: inherit;
+    font-size: 0.75em;
+    text-align: center;
+    cursor: pointer;
+
+    > canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: var(--wui-round-small);
+    }
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--wui-tone);
+      color: var(--wui-tone-text);
+      font-weight: 700;
+    }
+  }
+
+  .wui-editor-ink {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--wui-field-line);
+    border-radius: 50%;
+    background: var(--ink);
+    cursor: pointer;
+    forced-color-adjust: none;
+
+    &[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--wui-surface), 0 0 0 4px var(--wui-tone);
+    }
+  }
+
+  .wui-editor-estimate {
+    margin: 0;
+    min-height: 1.5em;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--wui-label-weight);
+  }
+
+  // In a window
+  .wui-editor-dialog {
+    width: min(72rem, 100vw - 1rem);
+    max-width: none;
+    height: min(46rem, 100dvh - 1rem);
+    max-height: none;
+    overflow: hidden;
+
+    // It takes the focus only so that no button has it.
+    &:focus-visible {
+      outline: none;
+    }
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    > .wui-editor {
+      flex: 1;
+      min-height: 0;
+      border: 0;
+      box-shadow: none;
+      background: none;
+    }
+
+    .wui-editor-body {
+      flex: 1;
+      grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+
+      @container (min-width: 46rem) {
+        grid-template-rows: minmax(0, 1fr);
+      }
+    }
+
+    .wui-editor-stage {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+    }
+
+    .wui-editor-view {
+      min-height: 0;
+    }
+
+    .wui-editor-panes {
+      min-height: 0;
+    }
+  }
+
+  // The result, on the page
+  .wui-editor-card {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: end;
+
+    > .wui-editor-face {
+      max-width: 100%;
+      max-height: 18rem;
+      width: auto;
+      height: auto;
+      border-radius: var(--wui-round-box);
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: space(2);
+      align-items: start;
+    }
+
+    [dir] &,
+    small:empty {
+      margin: 0;
+    }
+  }
+
+  // ── The place for pictures ──
+  .wui input.wui-dropzone-field {
+    @include hidden-text;
+  }
+
+  .wui-dropzone {
+    display: flex;
+    flex-direction: column;
+    gap: space(3);
+    min-width: 0;
+    text-align: start;
+  }
+
+  .wui-dropzone-area {
+    display: flex;
+    flex-direction: column;
+    gap: space(3);
+    align-items: center;
+    padding: space(6) space(4);
+    border: 2px dashed var(--wui-field-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-surface);
+    text-align: center;
+    @include motion(background-color, border-color);
+
+    .wui-dropzone[data-over] & {
+      border-style: solid;
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+    }
+  }
+
+  .wui-dropzone-words {
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+
+    > strong {
+      font-size: 1.125em;
+    }
+  }
+
+  .wui-dropzone-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    justify-content: center;
+  }
+
+  .wui .wui-dropzone-camera {
+    display: none;
+
+    @media (pointer: coarse) {
+      display: inline-flex;
+    }
+  }
+
+  // Three loose prints
+  .wui-dropzone-art {
+    position: relative;
+    width: 5.5rem;
+    height: 4rem;
+
+    > i {
+      position: absolute;
+      inset: 0.25rem 0.75rem;
+      display: grid;
+      place-items: center;
+      border: max(1px, var(--wui-box-line)) solid var(--wui-tone-edge);
+      border-radius: var(--wui-round-small);
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+      @include motion(rotate, translate);
+
+      &:nth-child(1) { rotate: -12deg; translate: -0.8rem 0.1rem; }
+      &:nth-child(2) { rotate: 10deg; translate: 0.8rem 0; }
+
+      &::before {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+    }
+
+    .wui-dropzone[data-over] & > i:nth-child(1) { rotate: -20deg; translate: -1.3rem 0; }
+    .wui-dropzone[data-over] & > i:nth-child(2) { rotate: 18deg; translate: 1.3rem -0.1rem; }
+    .wui-dropzone[data-over] & > i:nth-child(3) { translate: 0 -0.4rem; }
+  }
+
+  // With pictures there, the area steps back.
+  .wui-dropzone:has(li) > .wui-dropzone-area {
+    flex-flow: row wrap;
+    justify-content: space-between;
+    padding: space(3) space(4);
+    text-align: start;
+
+    > .wui-dropzone-art {
+      display: none;
+    }
+
+    > .wui-dropzone-words > strong {
+      font-size: 1em;
+    }
+  }
+
+  .wui .wui-dropzone-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5em, 40%), 1fr));
+    grid-auto-flow: dense;
+    gap: space(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .wui-dropzone-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: space(1.5);
+    @include box;
+
+    &[data-main] {
+      grid-column: span 2;
+      grid-row: span 2;
+      border-color: var(--wui-tone);
+    }
+
+    &[data-moving] {
+      opacity: 0.6;
+      outline: 2px dashed var(--wui-tone);
+    }
+
+    > small {
+      font-size: 0.75em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wui-dropzone-thumb {
+    position: relative;
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    margin-block-end: space(1.5);
+    cursor: grab;
+    touch-action: none;
+
+    > canvas {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--wui-round-small);
+      background: color-mix(in oklab, var(--wui-ink) 8%, var(--wui-surface));
+    }
+
+    .wui-dropzone-item[aria-busy="true"] & > canvas {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wui-developing 900ms ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  .wui-dropzone-badge {
+    position: absolute;
+    inset-block-start: space(1.5);
+    inset-inline-start: space(1.5);
+    min-width: 1.75em;
+    padding: 0 0.6em;
+    border-radius: 99px;
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.75;
+    text-align: center;
+
+    .wui-dropzone-item[data-main] & {
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  .wui-dropzone-name {
+    overflow: hidden;
+    font-size: 0.8125em;
+    font-weight: var(--wui-label-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wui-dropzone-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-block-start: space(1);
+
+    > .wui-tool:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+
+  .wui-dropzone-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
+    justify-content: flex-end;
+
+    > span {
+      margin-inline-end: auto;
+    }
+  }
+
+  @keyframes wui-developing {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

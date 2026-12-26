@@ -1,0 +1,12 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Cell types</h1></div>
+<p class="wui-muted">Each column says what it holds with <code>data-type</code>. Everything from the data is put in as text.</p>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Workshop</h2></div>
+  <div class="wui-card-body" data-wui-size="s">
+    <table class="wui-table" data-wui="grid" data-src="/grid/cells" data-select data-page-size="6" data-sizes="6 12" data-empty="Nothing in the workshop">
+      <caption class="wui-sr">Jobs in the workshop</caption>
+      <thead><tr><th scope="col" data-field="picture" data-type="picture" data-alt="job"><span class="wui-sr">Picture</span></th><th scope="col" data-field="job" data-type="link" data-href="#job-{id}" data-title>Job</th><th scope="col" data-field="owner" data-type="avatar" data-image="face">Owner</th><th scope="col" data-field="state" data-type="badge" data-format="ready:success:Ready, work:info:In work, waiting:warning:Waiting, stuck:danger:Stuck">State</th><th scope="col" data-field="done" data-type="progress" data-wui-colors="good">Done</th><th scope="col" data-field="load" data-type="number" data-wui-colors="load">Load</th><th scope="col" data-field="price" data-type="money" data-format="DKK">Price</th><th scope="col" data-field="rush" data-type="icon" data-format="true:bolt:Rush:warning, false:clock:Normal">Speed</th><th scope="col" data-field="due" data-type="date" data-format="short">Due</th><th scope="col" data-type="actions"><template><a class="wui-icon-external" data-href="#job-{id}" data-action="open">Open</a><button type="button" class="wui-icon-edit" data-action="edit">Edit</button><hr><button type="button" class="wui-icon-trash wui-danger" data-action="delete">Delete</button></template></th></tr></thead>
+    </table>
+  </div>
+</section>

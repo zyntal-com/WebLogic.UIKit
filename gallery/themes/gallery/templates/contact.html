@@ -1,0 +1,51 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-intro">
+  <p class="wui-eyebrow">Contact</p>
+  <h1>Come by, ring, or write</h1>
+  <p class="wui-lead">A broken lamp, a table to measure or a place at a class: tell us and we will find a way.</p>
+</div>
+<div class="wui-grid"><section class="wui-card wui-reach"><div class="wui-card-body"><span class="wui-emblem" aria-hidden="true"><i class="wui-icon-phone"></i></span><h2>Ring us</h2><p><a href="tel:+4520000000" dir="ltr">+45 20 00 00 00</a></p><p class="wui-muted">Somebody picks up while the shop is open.</p></div></section>
+<section class="wui-card wui-reach"><div class="wui-card-body"><span class="wui-emblem" aria-hidden="true"><i class="wui-icon-mail"></i></span><h2>Write to us</h2><p><a href="mailto:hello@example.com">hello@example.com</a></p><p class="wui-muted">We answer within one working day.</p></div></section>
+<section class="wui-card wui-reach"><div class="wui-card-body"><span class="wui-emblem" aria-hidden="true"><i class="wui-icon-pin"></i></span><h2>Come by</h2><p><a href="#con-find">Quay 4, 1st door</a></p><p class="wui-muted">The kettle is on from nine.</p></div></section></div>
+<div class="wui-split">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Send a message</h2></div>
+    <div class="wui-card-body">
+      <form class="wui-form" method="post" action="/contact">
+        {csrf}
+        <div class="wui-pair">
+          <div class="wui-field"><label class="wui-label" for="con-name">Your name</label><input class="wui-input" id="con-name" name="name" autocomplete="name" required maxlength="80"></div>
+          <div class="wui-field"><label class="wui-label" for="con-mail">E-mail</label><input class="wui-input" id="con-mail" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <fieldset class="wui-field"><legend class="wui-label">What is it about?</legend>
+          <div class="wui-checks"><label class="wui-check"><input class="wui-box" type="radio" name="about" value="order" checked> An order</label><label class="wui-check"><input class="wui-box" type="radio" name="about" value="repair"> A repair</label><label class="wui-check"><input class="wui-box" type="radio" name="about" value="class"> A class</label><label class="wui-check"><input class="wui-box" type="radio" name="about" value="other"> Something else</label></div>
+        </fieldset>
+        <div class="wui-field"><label class="wui-label" for="con-text">Message</label><textarea class="wui-input" id="con-text" name="text" rows="6" required maxlength="3000" placeholder="Tell us a little. A photo can follow by e-mail."></textarea></div>
+        <label class="wui-check"><input class="wui-box" type="checkbox" name="copy"> Send me a copy</label>
+        <div class="wui-actions"><button class="wui-button wui-large wui-icon-send" type="submit">Send the message</button></div>
+      </form>
+    </div>
+  </section>
+  <div class="wui-stack">
+    <section class="wui-card">
+      <div class="wui-card-head"><h2>Opening hours</h2></div>
+      <div class="wui-card-body"><table class="wui-table wui-hours"><tbody><tr data-closed><th scope="row">Monday</th><td class="wui-end">Closed</td></tr>
+<tr><th scope="row">Tuesday</th><td class="wui-end">9 to 17</td></tr>
+<tr><th scope="row">Wednesday</th><td class="wui-end">9 to 17</td></tr>
+<tr><th scope="row">Thursday</th><td class="wui-end">9 to 20</td></tr>
+<tr><th scope="row">Friday</th><td class="wui-end">9 to 17</td></tr>
+<tr><th scope="row">Saturday</th><td class="wui-end">10 to 14</td></tr>
+<tr><th scope="row">Sunday</th><td class="wui-end">Closed, summer 11 to 15</td></tr></tbody></table></div>
+      <div class="wui-card-foot"><small class="wui-muted">Closed from 31 December to 2 January.</small></div>
+    </section>
+    <section class="wui-card wui-place" id="con-find">
+      <img src="{asset:people-map.svg}" alt="Map: Harbour is at Quay 4, between Sailmakers Street and the water" width="640" height="360">
+      <div class="wui-card-body">
+        <h2>Find us</h2>
+        <p class="wui-muted">Bus 2 stops at Quay Road. Boats may moor at the second bollard for an hour.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</div>

@@ -1,0 +1,95 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<article class="wui-card wui-masthead">
+  <img class="wui-masthead-picture" src="{asset:people-cover.svg}" alt="The harbour at dusk, with houses, boats and the lighthouse">
+  <div class="wui-masthead-head">
+    <span class="wui-avatar wui-masthead-avatar"><img src="{asset:people-anna.svg}" alt="Anna Berg"></span>
+    <div class="wui-masthead-name">
+      <h1>Anna Berg</h1>
+      <p>Owner and lamp maker at Harbour</p>
+      <p class="wui-meta"><span class="wui-icon-pin">Quay 4</span><span class="wui-icon-calendar">Here since 2019</span><span class="wui-icon-clock">Answers within a day</span></p>
+    </div>
+    <form class="wui-row wui-masthead-actions" method="post" action="/profile/follow">
+      {csrf}
+      <a class="wui-button wui-icon-chat" href="/messages">Message</a>
+      <button class="wui-button wui-line wui-icon-useradd" type="submit" name="who" value="anna">Follow</button>
+    </form>
+  </div>
+  <dl class="wui-counts"><div><dt>Orders</dt><dd>128</dd></div><div><dt>Lamps built</dt><dd>41</dd></div><div><dt>Followers</dt><dd>312</dd></div><div><dt>Rating</dt><dd>4.9</dd></div></dl>
+</article>
+<div>
+<nav class="wui-tabs wui-tabs-line" data-wui="tabs" aria-label="Profile">
+  <a class="wui-tab" href="#prof-about">About</a>
+  <a class="wui-tab" href="#prof-activity">Activity</a>
+  <a class="wui-tab" href="#prof-orders">Orders</a>
+  <a class="wui-tab" href="#prof-photos">Photos <span class="wui-badge wui-neutral">8</span></a>
+  <a class="wui-tab" href="#prof-followers">Followers</a>
+</nav>
+<div id="prof-about" class="wui-split">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>About Anna</h2></div>
+    <div class="wui-card-body wui-prose">
+      <p>I started Harbour with one signal lamp that nobody wanted and a table saw that wanted to be left alone. Today we are eight, and the lamp is still in the window.</p>
+      <p>I rebuild railway and pier lamps, choose the oak for Bo's tables and run the evening classes when the weather keeps the boats in.</p>
+      <blockquote>Things that were made well once can be made well again.</blockquote>
+      <div class="wui-row"><span class="wui-badge">Brass work</span><span class="wui-badge">Glass</span><span class="wui-badge">Wiring</span><span class="wui-badge">Varnish</span><span class="wui-badge">Teaching</span></div>
+    </div>
+  </section>
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Details</h2></div>
+    <dl class="wui-card-body wui-details"><div><dt>E-mail</dt><dd><a href="mailto:anna@example.com">anna@example.com</a></dd></div><div><dt>Phone</dt><dd><a href="tel:+4520000000" dir="ltr">+45 20 00 00 00</a></dd></div><div><dt>Languages</dt><dd>Danish, English, a little Faroese</dd></div><div><dt>In the shop</dt><dd>Tuesday to Friday</dd></div><div><dt>Next class</dt><dd>9 January, knots</dd></div></dl>
+  </section>
+</div>
+<div id="prof-activity">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Lately</h2></div>
+    <div class="wui-card-body"><ol class="wui-timeline"><li><time>Today, 09:42</time><strong>Answered Sofie about the engraved lamp</strong><p class="wui-muted">She asked for the year 1962 on the foot.</p></li>
+<li><time>Yesterday</time><strong>Finished signal lamp no. 41</strong><p class="wui-muted">Red glass from the old north pier, brass rebuilt by hand.</p></li>
+<li><time>22 December</time><strong>Held the winter varnish evening</strong><p class="wui-muted">Nine people, two dogs, one very shiny oar.</p></li>
+<li><time>18 December</time><strong>Hired Lea for the Saturday counter</strong><p class="wui-muted">Say hello when you pass by.</p></li>
+<li><time>3 December</time><strong>Moved the workshop to the back room</strong><p class="wui-muted">Twice the bench, and a window that opens.</p></li></ol></div>
+  </section>
+</div>
+<div id="prof-orders">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Orders Anna looks after</h2></div>
+    <div class="wui-card-body">
+      <table class="wui-table wui-table-stack">
+        <thead><tr><th scope="col">Order</th><th scope="col">What</th><th scope="col">Date</th><th scope="col">State</th><th scope="col" class="wui-end">Kr.</th></tr></thead>
+        <tbody><tr><td data-label="Order">1052</td><td data-label="What">Signal lamp, red</td><td data-label="Date">26 Dec</td><td data-label="State"><span class="wui-badge wui-warning wui-dot">Being made</span></td><td data-label="Kr." class="wui-end wui-number">1,450.00</td></tr>
+<tr><td data-label="Order">1048</td><td data-label="What">Oak table, small</td><td data-label="Date">19 Dec</td><td data-label="State"><span class="wui-badge wui-success wui-dot">Delivered</span></td><td data-label="Kr." class="wui-end wui-number">4,900.00</td></tr>
+<tr><td data-label="Order">1041</td><td data-label="What">Rope door mat, two</td><td data-label="Date">9 Dec</td><td data-label="State"><span class="wui-badge wui-success wui-dot">Delivered</span></td><td data-label="Kr." class="wui-end wui-number">640.00</td></tr>
+<tr><td data-label="Order">1033</td><td data-label="What">Brass oil for lamps</td><td data-label="Date">28 Nov</td><td data-label="State"><span class="wui-badge wui-neutral wui-dot">Picked up</span></td><td data-label="Kr." class="wui-end wui-number">95.00</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<div id="prof-photos">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Photos</h2></div>
+    <div class="wui-card-body"><div class="wui-shots"><figure class="wui-figure"><img src="{asset:people-shot-lamp.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Signal lamp no. 41, lit in the window</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-table.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Oak table from an old floor</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-rope.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Door mats, plaited on Fridays</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-workshop.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>The new bench</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-class.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Varnish evening</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-boat.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Delivery by water</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-front.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>The shop front, freshly painted</figcaption></figure>
+<figure class="wui-figure"><img src="{asset:people-shot-signal.svg}" alt="" width="480" height="360" loading="lazy"><figcaption>Where the glass comes from</figcaption></figure></div></div>
+  </section>
+</div>
+<div id="prof-followers">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Followers</h2><span class="wui-muted">312, the latest first</span></div>
+    <form class="wui-card-body" method="post" action="/profile/follow">
+      {csrf}
+      <ul class="wui-members"><li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-bo.svg}" alt=""></span><span><strong>Bo Kjær</strong><small>Carpenter at Harbour</small></span><button class="wui-button wui-small wui-soft" type="submit" name="who" value="bo" aria-label="Stop following Bo Kjær">Following</button></li>
+<li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-ida.svg}" alt=""></span><span><strong>Ida Lund</strong><small>Accounts</small></span><button class="wui-button wui-small wui-soft" type="submit" name="who" value="ida" aria-label="Stop following Ida Lund">Following</button></li>
+<li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-jonas.svg}" alt=""></span><span><strong>Jonas Vestergaard</strong><small>Buys lamps, two so far</small></span><button class="wui-button wui-small wui-line" type="submit" name="who" value="jonas" aria-label="Follow Jonas Vestergaard">Follow</button></li>
+<li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-sofie.svg}" alt=""></span><span><strong>Sofie Dam</strong><small>Café on Quay Road</small></span><button class="wui-button wui-small wui-line" type="submit" name="who" value="sofie" aria-label="Follow Sofie Dam">Follow</button></li>
+<li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-mikkel.svg}" alt=""></span><span><strong>Mikkel Holm</strong><small>Teaches knots on Tuesdays</small></span><button class="wui-button wui-small wui-soft" type="submit" name="who" value="mikkel" aria-label="Stop following Mikkel Holm">Following</button></li>
+<li class="wui-member"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-lea.svg}" alt=""></span><span><strong>Lea Friis</strong><small>Saturdays at the counter</small></span><button class="wui-button wui-small wui-soft" type="submit" name="who" value="lea" aria-label="Stop following Lea Friis">Following</button></li></ul>
+    </form>
+  </section>
+</div>
+</div>
+</div>

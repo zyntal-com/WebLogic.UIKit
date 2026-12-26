@@ -1,7 +1,7 @@
 // npm run check:firefox [picture.png] : the same kit in Firefox, over WebDriver BiDi.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -56,7 +56,9 @@ try {
       console.log(`FAIL  ${name}\n      ${error.message}`);
     }
   };
-  for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet']) await check(`Firefox: no complaints on /${path}`, path, async () => {});
+  for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'data', 'data-json', 'data-server', 'data-partial', 'data-cells', 'layout', 'utilities', 'screens',
+    ...readdirSync(new URL('../gallery/themes/gallery/templates', import.meta.url)).filter((f) => /^screen-.*\.html$/.test(f)).map((f) => 'screen/' + f.slice(7, -5)),
+    'screen/error-404', 'screen/error-503', 'screen/suspended']) await check(`Firefox: no complaints on /${path}`, path, async () => {});
   await check('Firefox: select with search, menu, one calendar only', '', async () => {
     assert.equal(await js("document.querySelectorAll('.wui-date-button').length"), 0, 'Firefox keeps its own calendar');
     await js("void document.querySelector('#q-city ~ button').focus()");

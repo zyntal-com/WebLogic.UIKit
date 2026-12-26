@@ -4,6 +4,7 @@
 @mixin rules {
   // Something wide, such as a table, moves inside its own box on a small screen.
   .wui-scroll {
+    position: relative; // what is placed inside stays inside
     min-width: 0;
     overflow-x: auto;
   }
@@ -33,7 +34,7 @@
 
   .wui-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wui-min, 14rem)), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wui-min, 14em)), 1fr));
     gap: space(5);
   }
 
@@ -51,10 +52,10 @@
   .wui-app {
     display: grid;
     min-height: 100vh;
-    grid-template: auto 1fr / 1fr;
+    grid-template: auto 1fr / minmax(0, 1fr);
 
     @media (width >= #{settings.$narrow}) {
-      grid-template: auto 1fr / 15rem 1fr;
+      grid-template: auto 1fr / 15rem minmax(0, 1fr);
     }
   }
 
@@ -78,7 +79,28 @@
         max-height: calc(100dvh - var(--wui-space) * 8 - var(--wui-control));
         overflow-y: auto;
         overscroll-behavior: contain;
+        // Light and narrow, in the theme's ink, so it is quiet in light and in dark.
         scrollbar-width: thin;
+        scrollbar-color: color-mix(in oklab, var(--wui-ink) 20%, transparent) transparent;
+
+        // Chrome, Edge and Safari can go narrower than "thin", but only without the two properties above.
+        @supports selector(::-webkit-scrollbar) {
+          scrollbar-width: auto;
+          scrollbar-color: auto;
+
+          &::-webkit-scrollbar {
+            width: 6px;
+          }
+
+          &::-webkit-scrollbar-thumb {
+            border-radius: 3px;
+            background: color-mix(in oklab, var(--wui-ink) 20%, transparent);
+          }
+
+          &:hover::-webkit-scrollbar-thumb {
+            background: color-mix(in oklab, var(--wui-ink) 34%, transparent);
+          }
+        }
       }
     }
 
@@ -109,6 +131,7 @@
     margin-block-end: space(5);
 
     > :is(h1, h2) {
+      min-width: 0;
       margin: 0;
     }
   }

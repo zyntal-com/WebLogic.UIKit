@@ -20,7 +20,7 @@
     letter-spacing: var(--wui-label-track);
     text-transform: var(--wui-label-case);
     line-height: 1.2;
-    overflow-wrap: break-word; // a word is only cut when it has a line of its own and still does not fit
+    max-width: 100%;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -159,6 +159,10 @@
     font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
+    // One line; something longer than its box, such as an address, ends in dots.
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .wui-dot::before {

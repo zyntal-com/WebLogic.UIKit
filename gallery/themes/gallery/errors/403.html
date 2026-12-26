@@ -1,0 +1,16 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split" data-wui="full">
+<div class="wui-full-art wui-full-contain">
+<img class="wui-full-picture" src="{asset:screen-403.svg}" width="480" height="320" alt="A fence with a padlock">
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-code">Error 403</p>
+<h1>You may not go in here</h1>
+<p class="wui-lead">You are signed in, but your account is not allowed to open this page.</p>
+<p class="wui-muted">Ask the person who gave you the account for access, or sign in with another one.</p>
+{if:model:trace_id}<p class="wui-muted wui-full-note">If you write to us, quote <code>{model:trace_id}</code></p>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a><button class="wui-button wui-line wui-large wui-icon-left" type="button" data-screen-back hidden>Go back</button></div>
+</div>
+</div>
+</main>

@@ -1,0 +1,16 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split wui-full-mirror" data-wui="full">
+<div class="wui-full-art wui-full-contain">
+<img class="wui-full-picture" src="{asset:screen-504.svg}" width="480" height="320" alt="A snail carrying a letter">
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-code">Error 504</p>
+<h1>The answer is taking too long</h1>
+<p class="wui-lead">A server behind this one did not answer in time.</p>
+<p class="wui-muted">Try again in a minute. If you were paying or sending something, check first whether it went through.</p>
+{if:model:trace_id}<p class="wui-muted wui-full-note">If you write to us, quote <code>{model:trace_id}</code></p>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-refresh" href="" data-screen-reload>Try again</a><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a></div>
+</div>
+</div>
+</main>

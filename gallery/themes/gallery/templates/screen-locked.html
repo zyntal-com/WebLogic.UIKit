@@ -1,0 +1,11 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel">
+<img class="wui-full-picture" src="{asset:screen-locked.svg}" width="480" height="320" alt="A closed padlock">
+<h1>Too many attempts</h1>
+<p class="wui-lead">Signing in from here is closed for a while.</p>
+<p class="wui-muted">This protects your account. {if:model:wait}Wait until the time is up{else}Wait a while{/if}, then try again, or choose a new password.</p>
+{if:model:wait}<output data-wui="countdown" data-seconds="{model:wait}">Try again in</output>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-login" href="/screen/sign-in" data-when-ready>Back to sign in</a><a class="wui-button wui-line wui-large" href="/screen/forgot">Choose a new password</a></div>
+</div>
+</main>

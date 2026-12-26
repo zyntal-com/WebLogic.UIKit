@@ -1,0 +1,936 @@
+// Looking at pictures: data-wui="gallery", the large view (.wui-view) and data-wui="slider".
+@use "../core/mixins" as *;
+
+@mixin gallery {
+  [data-wui="gallery"] {
+    --wui-shot: 12rem;
+    --gap: #{space(2)};
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--wui-shot), 50% - var(--gap)), 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &[data-size="s"] {
+      --wui-shot: 8rem;
+    }
+
+    &[data-size="l"] {
+      --wui-shot: 18rem;
+    }
+
+    > :is(li, figure) {
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      aspect-ratio: 1;
+      border-radius: var(--wui-round-box);
+      background: linear-gradient(150deg, var(--wui-tone-soft), var(--wui-surface) 70%);
+      box-shadow: var(--wui-rest);
+
+      > a {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+
+        @include motion(opacity, scale);
+      }
+
+      &:hover img {
+        scale: 1.04;
+      }
+
+      > a:focus-visible,
+      > .wui-gallery-open:focus-visible {
+        outline: var(--wui-focus) solid var(--wui-tone);
+        outline-offset: calc(var(--wui-focus) * -1);
+        border-radius: inherit;
+      }
+
+      // The outline lies under the picture it frames, so the line is drawn over it.
+      &:has(:focus-visible)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: var(--wui-focus) solid var(--wui-tone);
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 2px var(--wui-surface);
+        pointer-events: none;
+      }
+
+      > figcaption {
+        position: absolute;
+        inset: auto space(1.5) space(1.5);
+        width: fit-content;
+        max-width: calc(100% - #{space(3)});
+        padding: space(0.5) space(2);
+        overflow: hidden;
+        border-radius: var(--wui-round-small);
+        background: color-mix(in oklab, var(--wui-surface) 90%, transparent);
+        font-size: 0.875em;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+    }
+
+    > [data-state="loading"] {
+      background-size: 250% 100%;
+      background-image: linear-gradient(100deg, var(--wui-tone-soft) 35%, var(--wui-surface) 50%, var(--wui-tone-soft) 65%);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wui-waiting 1.4s linear infinite;
+      }
+
+      img {
+        opacity: 0;
+      }
+    }
+
+    > [data-state="failed"] {
+      display: grid;
+      place-items: center;
+      border: var(--wui-box-line) dashed var(--wui-field-line);
+
+      img {
+        padding: space(3);
+        object-fit: contain;
+        font-size: 0.875em;
+        color: var(--wui-muted);
+      }
+    }
+
+    &[data-look="justified"] {
+      --row: min(var(--wui-shot), 30vw);
+
+      display: flex;
+      flex-wrap: wrap;
+
+      > :is(li, figure) {
+        flex: var(--ratio, 1.5) 1 calc(var(--ratio, 1.5) * var(--row));
+        max-width: 100%;
+        aspect-ratio: var(--ratio, 1.5);
+      }
+
+      &::after {
+        content: "";
+        flex: 1000000 1 0;
+      }
+    }
+
+    // Without the script a masonry list is a plain grid.
+    &[data-look="masonry"][data-wui-ready] {
+      grid-auto-rows: 2px;
+      row-gap: 0;
+
+      > :is(li, figure) {
+        align-self: start;
+        aspect-ratio: var(--ratio, 1);
+      }
+    }
+
+    > [data-picked] {
+      background: var(--wui-tone);
+
+      > a,
+      > .wui-gallery-open {
+        scale: 0.92;
+      }
+
+      img {
+        border-radius: var(--wui-round-small);
+      }
+    }
+
+    > * > a,
+    > * > .wui-gallery-open {
+      @include motion(scale);
+    }
+
+    > [data-picked] > a {
+      overflow: hidden;
+      border-radius: var(--wui-round-small);
+    }
+
+    > * > .wui-gallery-open {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: none;
+      cursor: zoom-in;
+    }
+
+    > * > input[type="checkbox"] {
+      position: absolute;
+      inset: space(2) auto auto space(2);
+      width: max(1.5rem, var(--wui-control) * 0.6);
+      height: max(1.5rem, var(--wui-control) * 0.6);
+      margin: 0;
+      box-shadow: 0 0 0 2px var(--wui-surface), 0 2px 8px var(--wui-shade);
+
+      &:dir(rtl) {
+        inset: space(2) space(2) auto auto;
+      }
+    }
+
+    &[data-wui-ready]:not([data-selecting]) > * > input.wui-gallery-check {
+      display: none;
+    }
+
+    &[data-selecting] > * {
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+  }
+
+  @keyframes wui-waiting {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  .wui-gallery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    margin-bottom: space(2.5);
+
+    > [aria-pressed="false"] {
+      margin-inline-end: auto;
+    }
+  }
+
+  .wui-gallery-count {
+    margin-inline-end: auto;
+    color: var(--wui-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wui-gallery-more {
+    display: flex;
+    justify-content: center;
+    margin-top: space(4);
+  }
+}
+
+@mixin view {
+  .wui-view {
+    --away: 1;
+
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--wui-page);
+    color: var(--wui-ink);
+    opacity: var(--away);
+    overscroll-behavior: none;
+
+    &[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &::backdrop {
+      background: var(--wui-page);
+    }
+
+    // It takes the focus on opening only so that the keys work at once.
+    &:focus-visible {
+      outline: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--wui-speed);
+
+      @starting-style {
+        &[open] {
+          opacity: 0;
+        }
+      }
+    }
+
+    &[data-bare] :is(.wui-view-top, .wui-view-foot, .wui-view-step) {
+      visibility: hidden;
+    }
+  }
+
+  .wui-view-top {
+    position: relative;
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    padding: space(2) space(3);
+    padding-top: max(#{space(2)}, env(safe-area-inset-top));
+  }
+
+  .wui-view-count {
+    margin: 0;
+    color: var(--wui-muted);
+    font-family: var(--wui-font-number);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .wui-view-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(0.5);
+    justify-content: flex-end;
+    margin-inline-start: auto;
+
+    // Narrow screens zoom with two fingers or a double tap, and keep the row to one line.
+    @media (max-width: 26rem) {
+      > .wui-icon-zoomout {
+        display: none;
+      }
+    }
+  }
+
+  .wui-view-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--wui-accent);
+    transform-origin: left;
+
+    &:dir(rtl) {
+      transform-origin: right;
+    }
+  }
+
+  .wui-view-middle {
+    position: relative;
+    min-height: 0;
+  }
+
+  .wui-view-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: zoom-in;
+    touch-action: none;
+    user-select: none;
+
+    &:focus-visible {
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+
+    &[data-zoomed] {
+      cursor: grab;
+    }
+  }
+
+  .wui-view-track,
+  .wui-view-cell,
+  .wui-view-picture,
+  .wui-view-picture > img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .wui-view-cell {
+    overflow: hidden;
+
+    &[data-place="-1"] {
+      translate: -100% 0;
+    }
+
+    &[data-place="1"] {
+      translate: 100% 0;
+    }
+
+    &:dir(rtl) {
+      &[data-place="-1"] {
+        translate: 100% 0;
+      }
+
+      &[data-place="1"] {
+        translate: -100% 0;
+      }
+    }
+  }
+
+  .wui-view-picture > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+
+  .wui-view-cell[data-state="loading"] .wui-view-large {
+    opacity: 0;
+  }
+
+  .wui-view-cell[data-state="loaded"] .wui-view-small {
+    display: none;
+  }
+
+  .wui-view-small {
+    filter: blur(6px);
+  }
+
+  .wui-view-failed {
+    position: absolute;
+    inset: auto space(4) space(4);
+    margin: 0;
+    text-align: center;
+  }
+
+  .wui-view-step.wui-button {
+    position: absolute;
+    top: calc(50% - var(--wui-control) / 2);
+    background-color: color-mix(in oklab, var(--wui-surface) 82%, transparent);
+    color: var(--wui-ink);
+    box-shadow: var(--wui-raise);
+  }
+
+  .wui-view-previous {
+    inset-inline-start: space(2);
+  }
+
+  .wui-view-next {
+    inset-inline-end: space(2);
+  }
+
+  .wui-view-foot {
+    min-width: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .wui-view-caption {
+    max-height: 4.5em;
+    margin: 0;
+    padding: space(2) space(4);
+    overflow: auto;
+    text-align: center;
+  }
+
+  .wui-view-strip {
+    display: flex;
+    gap: space(1.5);
+    justify-content: safe center;
+    padding: space(1) space(3) space(3);
+    overflow-x: auto;
+    scrollbar-width: thin;
+
+    @media (max-height: 30rem) {
+      display: none;
+    }
+  }
+
+  .wui-view-thumb {
+    flex: none;
+    width: 4.5em;
+    height: 3.25em;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-surface);
+    cursor: pointer;
+    opacity: 0.55;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    &[aria-current] {
+      border-color: var(--wui-accent);
+      opacity: 1;
+    }
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+@mixin slider {
+  // Without the script: a strip to scroll sideways.
+  [data-wui="slider"]:not(.wui-slider-track) {
+    display: grid;
+    grid-auto-columns: 85%;
+    grid-auto-flow: column;
+    gap: space(3);
+    margin: 0;
+    padding: 0 0 space(2);
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+
+    &:has(> :only-child) {
+      grid-auto-columns: 100%;
+    }
+
+    > * {
+      min-width: 0;
+      margin: 0;
+      scroll-snap-align: start;
+    }
+
+    img {
+      width: 100%;
+    }
+  }
+
+  .wui-slider {
+    --view-ratio: 16 / 9;
+    --sign: 1;
+    --dur: 450ms;
+    --drag: 0;
+
+    min-width: 0;
+
+    &:dir(rtl) {
+      --sign: -1;
+    }
+  }
+
+  .wui-slider-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--wui-round-box);
+    isolation: isolate;
+  }
+
+  .wui-slider-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+
+    &:focus-visible {
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+
+    > .wui-slider-item {
+      grid-area: 1 / 1;
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      -webkit-user-drag: none;
+      user-select: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform var(--dur) var(--wui-ease), opacity var(--dur) ease, visibility var(--dur);
+      }
+
+      &[data-still] {
+        transition: none;
+      }
+
+      &[data-far] {
+        visibility: hidden;
+      }
+
+      // Words and boxes of the page's own get a soft panel to stand on.
+      &:not(img, figure, a, picture, [class*="wui-card"], :has(> img, > picture, > figure, > a > img)) {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: space(8) calc(var(--wui-control) + #{space(5)});
+        border-radius: var(--wui-round-box);
+        background: var(--wui-tone-soft);
+        text-align: center;
+      }
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--view-ratio);
+      object-fit: cover;
+      -webkit-user-drag: none;
+    }
+
+    figure > figcaption {
+      position: absolute;
+      inset: auto auto space(3) space(3);
+      max-width: calc(100% - #{space(6)});
+      padding: space(1.5) space(3);
+      border-radius: var(--wui-round-field);
+      background: color-mix(in oklab, var(--wui-surface) 92%, transparent);
+      box-shadow: var(--wui-raise);
+      font-weight: var(--wui-label-weight);
+
+      &:dir(rtl) {
+        inset: auto space(3) space(3) auto;
+      }
+    }
+  }
+
+  .wui-slider-track[data-open] img {
+    cursor: zoom-in;
+  }
+
+  .wui-slider[data-pulling] .wui-slider-track > .wui-slider-item {
+    transition: none;
+  }
+
+  .wui-slider-item[data-front] {
+    z-index: 1;
+  }
+
+  .wui-slider-item > a {
+    display: block;
+  }
+
+  // slide. --d is how many places from the one shown, --a the same without its sign.
+  .wui-slider-item {
+    overflow: hidden;
+    border-radius: var(--wui-round-box);
+  }
+
+  .wui-slider-item {
+    transform: translateX(calc((var(--d) + var(--drag)) * 100% * var(--sign)));
+  }
+
+  .wui-slider-vertical {
+    .wui-slider-track {
+      touch-action: pan-x pinch-zoom;
+    }
+
+    .wui-slider-item {
+      transform: translateY(calc((var(--d) + var(--drag)) * 100%));
+    }
+  }
+
+  .wui-slider-fade,
+  .wui-slider-zoom,
+  .wui-slider-stories {
+    .wui-slider-item {
+      transform: none;
+      opacity: calc(1 - var(--a));
+
+      &:not([data-front]) {
+        visibility: hidden;
+      }
+    }
+  }
+
+  .wui-slider-zoom {
+    --dur: 900ms;
+
+    @media (prefers-reduced-motion: no-preference) {
+      // The picture moves, not the slide, so the caption stays put.
+      .wui-slider-item[data-front] img,
+      img.wui-slider-item[data-front] {
+        animation: wui-drift var(--hold) ease-out both;
+      }
+
+      &[data-playing][data-waiting] img {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  @keyframes wui-drift {
+    to {
+      scale: 1.12;
+    }
+  }
+
+  // cards in depth
+  .wui-slider-cards {
+    .wui-slider-stage {
+      padding-block: space(2) space(6);
+    }
+
+    .wui-slider-item {
+      --turn: calc(var(--d) + var(--drag));
+
+      justify-self: center;
+      width: min(64%, 34rem);
+      z-index: calc(5 - var(--a));
+      transform: perspective(70em) translateX(calc(var(--turn) * 58% * var(--sign))) translateZ(calc(var(--a) * -9em)) rotateY(calc(var(--turn) * var(--sign) * -24deg));
+      box-shadow: 0 1em 2em -0.75em var(--wui-shade);
+      filter: brightness(calc(1 - var(--a) * 0.22));
+
+      @media (max-width: 40rem) {
+        width: 78%;
+      }
+    }
+
+    .wui-slider-item[data-front] {
+      z-index: 6;
+    }
+  }
+
+  // The arrows lie on the slides.
+  .wui-slider-step.wui-button {
+    position: absolute;
+    z-index: 7;
+    top: calc(50% - var(--wui-control) / 2);
+    background-color: color-mix(in oklab, var(--wui-surface) 88%, transparent);
+    color: var(--wui-ink);
+    box-shadow: var(--wui-raise);
+    opacity: 0.92;
+
+    &:hover {
+      background-color: var(--wui-surface);
+      opacity: 1;
+    }
+
+    &:disabled {
+      visibility: hidden;
+    }
+  }
+
+  .wui-slider-previous {
+    inset-inline-start: space(2);
+  }
+
+  .wui-slider-next {
+    inset-inline-end: space(2);
+  }
+
+  .wui-slider-vertical .wui-slider-step.wui-button {
+    top: auto;
+    inset-inline: auto space(2);
+  }
+
+  .wui-slider-vertical .wui-slider-previous {
+    bottom: calc(var(--wui-control) + #{space(3)});
+  }
+
+  .wui-slider-vertical .wui-slider-next {
+    bottom: space(2);
+  }
+
+  .wui-slider-bar {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin-top: space(2);
+  }
+
+  .wui-slider-play {
+    flex: none;
+  }
+
+  .wui-slider-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .wui-slider-dot {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::before,
+    > i {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 0.25rem) 0.5rem;
+      border-radius: 99px;
+      background: var(--wui-field-line);
+    }
+
+    > i {
+      background: var(--wui-accent);
+      opacity: 0;
+      transform-origin: left;
+
+      &:dir(rtl) {
+        transform-origin: right;
+      }
+    }
+
+    &[aria-current] {
+      width: 3rem;
+
+      &::before {
+        inset-inline: 0.375rem;
+        background: color-mix(in oklab, var(--wui-field-line) 45%, transparent);
+      }
+
+      > i {
+        inset-inline: 0.375rem;
+        opacity: 1;
+      }
+    }
+
+    @include motion(width);
+  }
+
+  .wui-slider-thumbs {
+    display: flex;
+    gap: space(1.5);
+    min-width: 0;
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .wui-slider-thumb {
+    position: relative;
+    flex: none;
+    width: 4.75em;
+    height: 3.25em;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone-soft);
+    color: var(--wui-ink);
+    cursor: pointer;
+    opacity: 0.6;
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    > i {
+      position: absolute;
+      inset: auto 0 0;
+      height: 4px;
+      background: var(--wui-accent);
+      opacity: 0;
+      transform-origin: left;
+    }
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+
+    &[aria-current] {
+      outline: 2px solid var(--wui-accent);
+      outline-offset: 1px;
+      opacity: 1;
+
+      > i {
+        opacity: 1;
+      }
+    }
+  }
+
+  // stories: tall, with a bar for each at the top
+  .wui-slider-stories {
+    --view-ratio: 9 / 16;
+    --dur: 200ms;
+
+    width: 100%;
+    max-width: 20rem;
+    margin-inline: auto;
+
+    .wui-slider-track {
+      cursor: pointer;
+      -webkit-touch-callout: none;
+    }
+
+    .wui-slider-bar {
+      position: absolute;
+      z-index: 8;
+      inset: 0 0 auto;
+      flex-direction: row-reverse;
+      margin: 0;
+      padding: space(2) space(2) space(5);
+      background: linear-gradient(color-mix(in oklab, var(--wui-surface) 82%, transparent), transparent);
+    }
+
+    .wui-slider-dots {
+      flex: 1;
+      flex-wrap: nowrap;
+      gap: space(1);
+    }
+
+    .wui-slider-dot {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+
+      &::before,
+      > i {
+        inset: calc(50% - 2px) 0;
+      }
+
+      &::before {
+        background: color-mix(in oklab, var(--wui-ink) 28%, transparent);
+      }
+
+      > i {
+        background: var(--wui-ink);
+      }
+
+      &[data-past] > i,
+      &[aria-current] > i {
+        opacity: 1;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-slider-dot::before {
+      background: GrayText;
+    }
+
+    .wui-slider-dot[aria-current] > i,
+    .wui-slider-dot[data-past] > i,
+    .wui-view-progress {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .wui-view-thumb[aria-current] {
+      border-color: Highlight;
+    }
+  }
+
+  @media print {
+    :is(.wui-slider-bar, .wui-slider-step, .wui-gallery-bar, .wui-gallery-more) {
+      display: none;
+    }
+  }
+}
+
+@mixin rules {
+  @include gallery;
+  @include view;
+  @include slider;
+}

@@ -1,0 +1,78 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas wui-period">
+<div class="wui-section-head"><span class="wui-kicker">Harbour Club</span><h1>A membership that pays for itself</h1><p class="wui-lead">Pick how often you pay. Leave whenever you like, the things stay yours.</p></div>
+<div class="wui-row wui-middle">
+  <div class="wui-segment" role="radiogroup" aria-label="How often to pay">
+    <label><input type="radio" name="shop-period" value="month" checked><span>Monthly</span></label>
+    <label><input type="radio" name="shop-period" value="year"><span>Yearly</span></label>
+  </div>
+  <span class="wui-badge wui-success">Two months free by the year</span>
+</div>
+
+<div class="wui-plans">
+<section class="wui-card wui-plan" aria-labelledby="plan-neighbour">
+  <div class="wui-card-body">
+    <div class="wui-row wui-spread"><h2 id="plan-neighbour">Neighbour</h2></div>
+    <p class="wui-muted">For the odd visit.</p>
+    <p class="wui-plan-price"><strong class="wui-if-month">0</strong><strong class="wui-if-year">0</strong> <span class="wui-muted">kr. <span class="wui-if-month">a month</span><span class="wui-if-year">a year</span></span></p>
+    <p class="wui-muted wui-plan-note">No card needed.</p>
+    <form method="post" action="/shop/club">{csrf}<input type="hidden" name="plan" value="neighbour"><button class="wui-button wui-large wui-line">Join for free</button></form>
+    <ul class="wui-ticks"><li class="wui-icon-check">The monthly letter</li><li class="wui-icon-check">Order history and invoices</li><li class="wui-icon-check">60 days to change your mind</li></ul>
+  </div>
+</section>
+<section class="wui-card wui-plan wui-plan-best" aria-labelledby="plan-regular">
+  <div class="wui-card-body">
+    <div class="wui-row wui-spread"><h2 id="plan-regular">Regular</h2><span class="wui-badge wui-primary">Most chosen</span></div>
+    <p class="wui-muted">For a home that is still being put together.</p>
+    <p class="wui-plan-price"><strong class="wui-if-month">39</strong><strong class="wui-if-year">390</strong> <span class="wui-muted">kr. <span class="wui-if-month">a month</span><span class="wui-if-year">a year</span></span></p>
+    <p class="wui-muted wui-plan-note">First month is on us.</p>
+    <form method="post" action="/shop/club">{csrf}<input type="hidden" name="plan" value="regular"><button class="wui-button wui-large">Try it free</button></form>
+    <ul class="wui-ticks"><li class="wui-icon-check">Everything in Neighbour</li><li class="wui-icon-check">Free delivery, any amount</li><li class="wui-icon-check">5% on everything</li><li class="wui-icon-check">A week early on new things</li></ul>
+  </div>
+</section>
+<section class="wui-card wui-plan" aria-labelledby="plan-studio">
+  <div class="wui-card-body">
+    <div class="wui-row wui-spread"><h2 id="plan-studio">Studio</h2></div>
+    <p class="wui-muted">For cafés, clinics and offices.</p>
+    <p class="wui-plan-price"><strong class="wui-if-month">249</strong><strong class="wui-if-year">2,490</strong> <span class="wui-muted">kr. <span class="wui-if-month">a month</span><span class="wui-if-year">a year</span></span></p>
+    <p class="wui-muted wui-plan-note">Invoiced with 30 days to pay.</p>
+    <form method="post" action="/shop/club">{csrf}<input type="hidden" name="plan" value="studio"><button class="wui-button wui-large wui-line">Talk to us</button></form>
+    <ul class="wui-ticks"><li class="wui-icon-check">Everything in Regular</li><li class="wui-icon-check">12% on everything</li><li class="wui-icon-check">Repairs at cost</li><li class="wui-icon-check">A person to call</li></ul>
+  </div>
+</section>
+</div>
+
+<section class="wui-card" aria-labelledby="compare-title">
+  <div class="wui-card-head"><h2 id="compare-title">Side by side</h2></div>
+  <div class="wui-card-body">
+    <div class="wui-table-wrap" tabindex="0" role="region" aria-label="The plans compared">
+    <table class="wui-table wui-matrix">
+      <thead><tr><th scope="col"><span class="wui-sr">What you get</span></th><th scope="col">Neighbour</th><th scope="col">Regular</th><th scope="col">Studio</th></tr></thead>
+      <tbody>
+        <tr class="wui-matrix-group"><th scope="colgroup" colspan="4">Buying</th></tr>
+        <tr><th scope="row">Discount</th><td>–</td><td>5%</td><td>12%</td></tr>
+        <tr><th scope="row">Free delivery</th><td>from 1,500</td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td></tr>
+        <tr><th scope="row">Early access</th><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td>1 week</td><td>2 weeks</td></tr>
+        <tr><th scope="row">Pay by invoice</th><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td></tr>
+        <tr class="wui-matrix-group"><th scope="colgroup" colspan="4">Looking after</th></tr>
+        <tr><th scope="row">Change your mind</th><td>60 days</td><td>90 days</td><td>90 days</td></tr>
+        <tr><th scope="row">Repairs</th><td>Full price</td><td>Half price</td><td>At cost</td></tr>
+        <tr><th scope="row">Loan while we mend</th><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td></tr>
+        <tr class="wui-matrix-group"><th scope="colgroup" colspan="4">Help</th></tr>
+        <tr><th scope="row">Answer within</th><td>3 days</td><td>1 day</td><td>2 hours</td></tr>
+        <tr><th scope="row">Home visit</th><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td><span class="wui-muted" aria-hidden="true">–</span><span class="wui-sr">No</span></td><td><i class="wui-icon-check wui-yes" aria-hidden="true"></i><span class="wui-sr">Yes</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="wui-stack wui-narrow" aria-labelledby="ask-title">
+<div class="wui-section-head"><span class="wui-kicker">Before you ask</span><h2 id="ask-title">Good to know</h2><p class="wui-lead">The short answers. The shop has the long ones.</p></div>
+<div class="wui-row"><div class="wui-accordion wui-fill">
+<details open><summary>Can I stop at any time?</summary><div><p>Yes. A monthly membership stops at the end of the month, a yearly one is paid back for the whole months that are left.</p></div></details>
+<details><summary>Is the discount on sale goods too?</summary><div><p>It is. The two are added together, so a sale stool is cheaper still for members.</p></div></details>
+<details><summary>Do you take companies outside town?</summary><div><p>Studio works anywhere the post goes. Home visits are within an hour of the quay.</p></div></details>
+</div></div>
+</section>
+</div>

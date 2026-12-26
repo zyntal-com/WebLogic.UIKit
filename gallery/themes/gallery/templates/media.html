@@ -1,0 +1,48 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><div><h1>Video and audio</h1><span class="wui-muted">The browser's own player and microphone, with controls that look like the rest of the site. The sounds and the film were made for this page.</span></div></div>
+
+<div class="wui-grid media-grid">
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Film with chapters and subtitles</h2></div>
+  <div class="wui-card-body">
+    <video data-wui="player" id="m-video" src="{asset:media-film.webm}" controls preload="metadata" aria-label="A day in the harbour">
+      <track kind="subtitles" src="/media/film-en.vtt" srclang="en" label="English" default>
+      <track kind="subtitles" src="/media/film-da.vtt" srclang="da" label="Dansk">
+      <track kind="chapters" src="/media/film-chapters.vtt">
+    </video>
+  </div>
+</section>
+
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Sound with a playlist</h2></div>
+  <div class="wui-card-body wui-stack">
+    <audio data-wui="player" id="m-audio" data-playlist="m-tunes" controls preload="metadata" aria-label="Harbour tunes"></audio>
+    <ol id="m-tunes">
+      <li><a href="/media/tune/1.wav">Morning tide</a></li>
+      <li><a href="/media/tune/2.wav">Night ferry</a></li>
+      <li><a href="/media/tune/3.wav">Gull dance</a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Record and send</h2></div>
+  <div class="wui-card-body wui-stack">
+    <p class="wui-muted">The recording stays on this page until you press Send. The gallery checks it and throws it away.</p>
+    <input type="file" data-wui="recorder" id="m-recorder" name="memo" accept="audio/*" capture data-save="/media/recording" data-max="60" aria-label="Voice message">
+  </div>
+</section>
+
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Record into a form</h2></div>
+  <div class="wui-card-body">
+    <form class="wui-stack" id="m-form" action="/media" method="get">
+      <label class="wui-stack">What is it about?<input class="wui-input" name="subject" value="The gate at pier 3"></label>
+      <input type="file" data-wui="recorder" id="m-field" name="note" accept="audio/*" capture data-max="30" aria-label="Spoken note">
+      <p class="wui-muted">Without a send address the recording is in the field and goes with the form.</p>
+    </form>
+  </div>
+</section>
+</div>
+</div>

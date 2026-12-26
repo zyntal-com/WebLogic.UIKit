@@ -1,0 +1,12 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Partial pages</h1></div>
+<p class="wui-muted">The server writes the rows with a WebLogic template and sends them as HTML: no JSON, and the cells are whatever the template makes of them.</p>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Orders</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" data-wui="grid" data-src="/grid/rows" data-mode="html" data-select data-page-size="10" data-paging="more">
+      <caption class="wui-sr">Orders</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Order</th><th scope="col" data-field="customer">Customer</th><th scope="col" data-field="city">City</th><th scope="col" data-field="status">Status</th><th scope="col" data-field="amount" data-type="money">Amount</th><th scope="col" data-field="date" data-type="date">Ordered</th></tr></thead>
+    </table>
+  </div>
+</section>

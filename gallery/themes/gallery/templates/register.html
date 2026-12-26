@@ -1,0 +1,31 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<section class="wui-card wui-gate">
+  <figure class="wui-gate-art">
+    <img src="{asset:people-auth-shop.svg}" alt="A workshop shelf with lamps, rope and coffee" width="480" height="640">
+    <figcaption><strong>Join the regulars.</strong><span>Early word on classes, and your receipts in one place.</span></figcaption>
+  </figure>
+  <div class="wui-gate-form">
+    <h1>Create an account</h1>
+    <p class="wui-muted">It takes a minute. No card is needed.</p>
+    <ul class="wui-perks">
+      <li class="wui-icon-truck">See where your order is</li>
+      <li class="wui-icon-calendar">Book a place at a class</li>
+      <li class="wui-icon-wrench">Ask for a repair with one click</li>
+    </ul>
+    <form class="wui-form" method="post" action="/register">
+      {csrf}
+      <div class="wui-pair">
+        <div class="wui-field"><label class="wui-label" for="reg-first">First name</label><input class="wui-input" id="reg-first" name="first" autocomplete="given-name" required maxlength="60"></div>
+        <div class="wui-field"><label class="wui-label" for="reg-last">Last name</label><input class="wui-input" id="reg-last" name="last" autocomplete="family-name" required maxlength="60"></div>
+      </div>
+      <div class="wui-field"><label class="wui-label" for="reg-mail">E-mail</label><input class="wui-input" id="reg-mail" name="email" type="email" autocomplete="email" required aria-describedby="reg-mail-help"><p class="wui-help" id="reg-mail-help">We send one message to confirm it is you.</p></div>
+      <div class="wui-field"><label class="wui-label" for="reg-pass">Password</label><input class="wui-input" id="reg-pass" name="password" type="password" autocomplete="new-password" minlength="10" required data-wui="password" data-strength aria-describedby="reg-pass-help"><p class="wui-help" id="reg-pass-help">At least 10 characters. A short sentence is a good one.</p></div>
+      <label class="wui-check"><input class="wui-box" type="checkbox" name="terms" required> I accept the terms of the shop</label>
+      <label class="wui-check"><input class="wui-box" type="checkbox" name="news"> Send me news, at most once a month</label>
+      <button class="wui-button wui-large wui-icon-useradd" type="submit">Create the account</button>
+    </form>
+    <p class="wui-gate-foot">Have an account already? <a href="/sign-in">Sign in</a></p>
+  </div>
+</section>
+</div>

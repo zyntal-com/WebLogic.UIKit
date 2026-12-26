@@ -1,0 +1,52 @@
+@use "sass:map";
+
+// The breakpoints of the grid and the utilities. xs starts at 0 and has no prefix; the others are written as in .wui-md\:col-6.
+// Widths are in rem, so they follow the visitor's own text size, not data-wui-size.
+$breakpoints: (xs: 0, sm: 36rem, md: 48rem, lg: 64rem, xl: 80rem, 2xl: 96rem) !default;
+
+/// Widest a container gets from each breakpoint on.
+$containers: (sm: 33.75rem, md: 45rem, lg: 60rem, xl: 75rem, 2xl: 90rem) !default;
+
+/// Steps 0 to 12 of spacing, in the theme's own unit (which data-wui-size scales).
+$steps: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
+
+@function step($n) {
+  @if $n == 0 {
+    @return 0px;
+  }
+  @return calc(var(--wui-space) * #{$n});
+}
+
+/// The selector of a class at a breakpoint: cls(xs, "col") is ".wui-col", cls(md, "col") is ".wui-md\:col".
+@function cls($at, $name) {
+  @if $at == xs {
+    @return ".wui-#{$name}";
+  }
+  @return ".wui-#{$at}\\:#{$name}";
+}
+
+/// Content for every breakpoint, by the width of the window. The argument is the breakpoint's name.
+@mixin each-up {
+  @each $at, $min in $breakpoints {
+    @if $min == 0 {
+      @content ($at);
+    } @else {
+      @media (width >= #{$min}) {
+        @content ($at);
+      }
+    }
+  }
+}
+
+/// The same by the width of the nearest query container.
+@mixin each-container-up {
+  @each $at, $min in $breakpoints {
+    @if $min == 0 {
+      @content ($at);
+    } @else {
+      @container (width >= #{$min}) {
+        @content ($at);
+      }
+    }
+  }
+}

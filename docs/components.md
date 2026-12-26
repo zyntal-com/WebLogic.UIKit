@@ -1,15 +1,17 @@
 # Components
 
-Everything Bootstrap 6 has is the minimum; the second half is what we add. **Draft** means it is in the gallery and works, but is not yet finished in all 16 themes. **Next** is not built yet.
+Bootstrap 6 is the yardstick, and the kit is **not yet as complete**: the first table says what stands for what, and
+[Less than Bootstrap 6](#less-than-bootstrap-6) what is missing. The rest is what we add. **Draft** means it is in the gallery and works, but is not yet finished in all 16 themes. **Next** is not built yet.
 
-## All of Bootstrap 6
+## Next to Bootstrap 6
 
 | Theirs | Ours | State |
 |---|---|---|
-| Breakpoints, containers, grid, columns, gutters, CSS grid | `wui-app`, `wui-stack`, `wui-row`, `wui-grid`, `wui-split` | Draft; column spans and container widths: next |
-| Utilities, z-index | A small set only: themes decide spacing and colour | Next |
+| Breakpoints, containers, grid, columns, gutters, CSS grid | `wui-container`, `wui-cols`, `wui-col-*`, `wui-g-*`, `wui-cssgrid` ([Layout](guide/layout.md)); also `wui-app`, `wui-stack`, `wui-row`, `wui-grid`, `wui-split` | Draft |
+| Utilities, helpers, z-index | Classes in every group, spacing and colour from the theme ([Utilities](guide/utilities.md)); one z-index scale | Draft |
 | Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure` | Draft |
 | Tables | `wui-table`, stacked on phones | Draft |
+| Data tables | `data-wui="grid"`: sorting, search, pages, choosing, cell types, rows from JSON or a server ([guide](guide/data.md)) | Draft |
 | Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, errors from WebLogic | Draft |
 | Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `wui-range` | Draft |
 | Input group, floating labels, form adorn | `wui-group`, `wui-float`, `wui-adorn` | Draft |
@@ -20,15 +22,34 @@ Everything Bootstrap 6 has is the minimum; the second half is what we add. **Dra
 | Breadcrumb, pagination, stepper, tab | `wui-crumbs`, `wui-pager`, `wui-steps`, `wui-tabs` | Draft |
 | Button, button group, close button, toggler | `wui-button`, `wui-join`, `wui-close`, `aria-pressed` | Draft; toggler that switches by itself: next |
 | Card, list group, carousel | `wui-card`, `wui-items`, `wui-carousel` | Draft |
-| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `wui-menu`, `wui-popover`, `data-wui="tip"`, `wui.notify()` | Draft; submenus: next |
+| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `wui-menu`, `wui-popover`, `data-wui="tip"`, `wui.notify()` | Draft, with less to set than theirs |
 | Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar`, `data-wui="spy"` | Draft |
 | Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` | Draft |
+
+## Less than Bootstrap 6
+
+Compared with Bootstrap 6.0.0-alpha in December 2026. Layout and utilities are built; these are not, or only in part:
+
+| Area | Missing |
+|---|---|
+| Plain HTML | A plain `fieldset`, `legend`, `table`, `textarea`, `address` or `abbr` without a class keeps much of the browser's look; no `h5` and `h6` sizes, list classes or description-list layout; little for tables and code inside `wui-prose` |
+| Images | No thumbnail or rounded-picture class |
+| Tables | No tone on a row or cell, column stripes, borderless look or choice of breakpoint for stacking |
+| Forms | No side-label layout, valid (success) state or tooltip messages; no value bubble or ticks on a range; OTP input without groups or masking |
+| Combobox and date | No chips in the field, new values, rich items, date ranges, several months or month and year chooser |
+| Dialog and drawer | No dialog sizes or full screen, no closing by a click outside, no scroll lock behind; no top, start or responsive drawer |
+| Collapse and toggler | No general collapse of any element; no class toggled from a data attribute |
+| Alert, badge, avatar, chips | No dismissing without your own code; no solid or outline badge, badge on a corner or status dot; no avatar sizes beyond the page's |
+| Buttons and lists | No extra-small or full-width button, standing button group, or numbered, flush or horizontal list group |
+| Menu, popover, tooltip, toasts | Few choices of placement, trigger and delay; toasts in one place, made from code |
+| Navigation and progress | No disabled pagination items or pagination sizes, other breadcrumb dividers, standing stepper, striped progress or label in the bar, growing spinner |
+| For developers | No common JavaScript API with methods and before and after events for each component; no utility generator or breakpoint mixins for a site's own CSS |
 
 ## What we add
 
 Everything here is in the gallery and works (draft).
 
-- **Forms:** select with search, own calendar, two-handle slider, stars, swatches, number with − and +, uploads with previews (in parts with progress and pause from the next CL.WebLogic release), a guide that asks one question at a time (`data-wui="guide"`) with checks and lookups on the server, on the page or in a window over the blurred page, a booking calendar with free times.
+- **Forms:** select with search, own calendar, two-handle slider, stars, swatches, number with − and +, uploads with previews (in parts with progress and pause with CL.WebLogic 5.2.35-preview or newer), a guide that asks one question at a time (`data-wui="guide"`) with checks and lookups on the server, on the page or in a window over the blurred page, a booking calendar with free times.
 - **Controls:** round dial, dial with two limits, knob without an end, colour ring, colour mixer, faders, bars for a few steps, sliding choice, slide to unlock, keypad for a code, movers with open, stop and close in ten shapes (shutter, blind with slats, curtain, awning, window, door, garage, gate, screen, valve), button that knows single, double, triple and hold, hold-to-run, remote and player keys, painted hours, a week of hours, countdown, one switch for many, device tiles.
 - **Readings:** states in words with icon and colour (sixteen kinds, or your own), measured values with direction, lowest and highest, small line and a second unit, gauges, levels, scales with named parts, compass, counter with rolling digits, battery, signal, "3 minutes ago", energy flow, rolling numbers, a feed of what happened, pins on a plan or photo.
 - **Overviews:** a live console (`data-wui="log"`) with levels, search, pause and copy that keeps every line; a network's addresses as cells (`data-wui="addresses"`) with states, filter, first free one and choosing; Wi-Fi channels as hills (`data-wui="channels"`) with the least crowded channel per band and the table behind it.
@@ -52,17 +73,55 @@ Everything here is in the gallery and works (draft).
 - **Charts:** line, area, bar (standing, lying, stacked, floating), bars with lines, pie, doughnut, half and nested rings, polar, radar, scatter, bubble, heat, treemap, funnel, waterfall, size distribution, candles; six movements, live data, table view, keys; eight tested colours per theme and mode.
 - **Small things:** celebration, copy button, tooltip, second press to delete, reading progress, before and after.
 
+## Pictures, files and media
+
+Each has a page of its own in the gallery and the demo, and a page in [the guide](guide/README.md). State: draft.
+
+| You write | What it is |
+|---|---|
+| `data-wui="editor"` | [Picture editor](guide/editor.md): crop, turn, straighten, mirror, light and colour, looks, draw, text, blur or pixelate, resize, undo; on a file field, on a picture or in a window |
+| `data-wui="dropzone"` | [Several pictures](guide/editor.md): drop, paste, choose or photograph; edit, reorder, remove; turned upright and made smaller before sending |
+| `data-wui="gallery"` | [Grid, masonry or rows of equal height](guide/viewing.md), selecting, “Show more”, and a large view with zoom, swipe, slideshow and download |
+| `data-wui="slider"` | [Pictures or any slides](guide/viewing.md): slide, fade, cards, zoom, stories, thumbnails, up and down |
+| `data-wui="frame"`, `"memories"`, `"collage"`, `"hero"`, `"faces"` | [Photo frame, card stack, 2 to 6 pictures as one, banner, avatar stack](guide/pictures.md) |
+| `data-wui="camwall"` | [Camera pictures](guide/pictures.md) fetched again and again; an old one is never shown as live |
+| `data-wui="hotspots"`, `"magnifier"`, `"spin"` | [Numbered points on a picture, a loupe, a thing turned all round](guide/pictures.md) |
+| `data-wui="album"`, `"comments"` | [A shared album and comments under anything](guide/albums.md): replies, reactions, @mentions, a spot on a picture, live news |
+| `data-wui="explorer"` | [File browser](guide/folders.md): tree, breadcrumbs, grid and list, search, previews, upload, rename, move, delete, deep links |
+| `data-wui="player"` | [Video and sound](guide/media.md): chapters, subtitles, speed, waveform, playlist, picture in picture, full screen |
+| `data-wui="recorder"` | [Voice recorder](guide/media.md) that sends by itself or with a form |
+| `data-wui="pdf"`, `"markdown"`, `"signature"` | [PDF card with viewer, Markdown shown and written, signing by hand or by name](guide/documents.md) |
+| `data-wui="qr"`, `"barcode"`, `"scanner"` | [QR codes, EAN-13 and Code 128, and a field that reads them](guide/codes.md) |
+
+Some need something from the site or the browser:
+
+| Element | Needs |
+|---|---|
+| Recorder | https (or localhost) and `Permissions-Policy: microphone=(self)` |
+| Scanner | https, `Permissions-Policy: camera=(self)`, and the browser's `BarcodeDetector` to read by itself; otherwise it stays a text field |
+| PDF viewer inside the page | `frame-src 'self'` on the page and the PDF allowed to be framed; otherwise Open and Download |
+| Player, pictures from another host | That host in `media-src` or `img-src` |
+
+The CSP itself needs no change for files from the same site.
+
 **Next:**
 - **Charts:** zoom and pan, shared crosshair, notes at a point, saving as picture or CSV, canvas for very many points, boxes, Sankey, Gantt, a C# helper.
-- **Forms:** tags, date ranges, colour picker, rich text, mentions, signature, phone and card formats, editing in place, image crop.
+- **Forms:** tags, date ranges, colour picker, rich text, phone and card formats, editing in place.
 - **Getting around:** guided tour over a page, notification centre, shortcut overview.
-- **Data:** column choice and resizing, fixed columns, opening rows, editing in the table, comments and chat, resizable panes.
+- **Data:** column choice and resizing, fixed columns, opening rows, editing in the table, chat, resizable panes.
 - **Badges:** soft, solid, outline, ribbon, counter on an icon, live, removable, a set for statuses.
 - **Later than 1.0:** scheduler, spreadsheet-style grid, maps.
 
+## Whole pages
+
+Ten dashboards, and pages for reading, people and a shop, each in the gallery and the demo, with **Copy code** on their blocks. See [Whole pages](guide/README.md#whole-pages).
+
+Full-screen pages with no app menu (signing in, errors, other states): `wui-full` and its layouts, `data-wui="full"` and
+`data-wui="idle"`. See [Full-screen pages](guide/screens.md).
+
 ## Icons
 
-Our own set, drawn for this kit: one 24 × 24 grid, 2 px round lines, no brand logos. There are 756, in 16 groups; the Icons page finds them, also by other words, and copies their class.
+Our own set, drawn for this kit: one 24 × 24 grid, 2 px round lines, no brand logos. There are 758, in 16 groups; the Icons page finds them, also by other words, and copies their class.
 
 - **Why not Font Awesome or Bootstrap Icons as the base:** both can be used (Bootstrap Icons is MIT; Font Awesome's free icons are CC BY 4.0, which asks for credit). But 2,000 icons drawn for another style do not follow our themes.
 - **Icons follow the theme:** thin in Planroom, heavy in Linocut, square ends in Telex. This needs line weight and ends as theme values, so each icon is drawn as lines, not as finished shapes.

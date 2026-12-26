@@ -1,0 +1,27 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split wui-full-mirror" data-wui="full">
+<div class="wui-full-art">
+<img src="{asset:screen-art-garden.svg}" alt="">
+<p class="wui-full-caption"><strong>Spring is in the shop.</strong><span>New oak stools, made from the old pier.</span></p>
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Welcome back</h1>
+<p class="wui-muted">Sign in to see your orders and messages.</p>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/sign-in-mirror" data-demo-next="screen-welcome">
+{csrf}
+<input type="hidden" name="returnUrl" value="{model:Return_url}">
+<div class="wui-field"><label class="wui-label" for="s-mirror-mail">E-mail</label><input class="wui-input" id="s-mirror-mail" name="email" type="email" autocomplete="username" value="{model:Email}" maxlength="200" required></div>
+<div class="wui-field"><label class="wui-label" for="s-mirror-pass">Password</label><input class="wui-input" id="s-mirror-pass" name="password" type="password" autocomplete="current-password" required maxlength="200" data-wui="password"></div>
+<div class="wui-row wui-spread"><label class="wui-check"><input class="wui-box" type="checkbox" name="remember" value="true"> Keep me signed in</label><a href="/screen/forgot">Forgot the password?</a></div>
+<button class="wui-button wui-large wui-icon-login" type="submit">Sign in</button>
+<div class="wui-divider"><span>or</span></div>
+<a class="wui-button wui-line wui-icon-users" href="/screen/sign-in-stepped">Sign in with your organisation</a>
+</form>
+<p class="wui-full-foot">New at Harbour? <a href="/screen/register">Create an account</a></p>
+<p class="wui-full-note" data-own>In this gallery any password of 8 letters or more lets you in. Try the word <code>wrong</code> as password, or an address that starts with <code>locked@</code>, <code>waiting@</code> or <code>twostep@</code>.</p>
+</div>
+</div>
+</main>

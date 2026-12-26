@@ -1,0 +1,4 @@
+/* Only for the gallery: the way back from a full-screen page, and the small previews of the index. */
+.screens-bar { position: fixed; z-index: 20; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; }
+.screens-bar .wui-button { background-color: var(--wui-surface); }
+main.wui-full-center, main.wui-full-cover { padding-block: 3.5rem 2rem; }

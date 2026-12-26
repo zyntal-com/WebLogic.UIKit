@@ -1,0 +1,112 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas">
+<section class="wui-card wui-shop-hero">
+  <div class="wui-shop-hero-words">
+    <span class="wui-kicker">Autumn collection</span>
+    <h1>Quiet things for a house by the water</h1>
+    <p class="wui-lead">Lamps, oak and wool from a handful of small workshops. Made to be used every day, and mended when they need it.</p>
+    <div class="wui-row"><a class="wui-button wui-large" href="/shop/products">See the collection</a><a class="wui-button wui-line wui-large" href="/shop/pricing">Join the club</a></div>
+    <ul class="wui-shop-hero-facts"><li class="wui-icon-truck">Free delivery over 1,500 kr.</li><li class="wui-icon-refresh">60 days to change your mind</li></ul>
+  </div>
+  <div class="wui-shop-hero-picture"><img src="{asset:shop-hero.svg}" width="800" height="600" alt="A room with a blue lamp, an oak table and an arched window looking out on the harbour"></div>
+</section>
+
+<section class="wui-grid" aria-label="Why Harbour">
+<div class="wui-card wui-feature"><div class="wui-card-body"><span class="wui-feature-icon wui-icon-leaf" aria-hidden="true"></span><h3>Honest materials</h3><p class="wui-muted">Oak, stoneware, wool and steel. Nothing pretends to be something else.</p></div></div>
+<div class="wui-card wui-feature"><div class="wui-card-body"><span class="wui-feature-icon wui-icon-wrench" aria-hidden="true"></span><h3>Mended, not binned</h3><p class="wui-muted">Bring it back with a wobble or a chip. Most repairs are done within a week.</p></div></div>
+<div class="wui-card wui-feature"><div class="wui-card-body"><span class="wui-feature-icon wui-icon-truck" aria-hidden="true"></span><h3>Carried to your door</h3><p class="wui-muted">Our own van on Tuesdays and Fridays, and the post for the small things.</p></div></div>
+</section>
+
+<section class="wui-stack" aria-labelledby="new-title">
+<div class="wui-section-head"><span class="wui-kicker">Just landed</span><h2 id="new-title">New on the shelf</h2><p class="wui-lead">Four favourites from this season.</p></div>
+<div class="wui-products">
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-lamp.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Quay pendant lamp</a></h3>
+    <p class="wui-muted">Spun steel with an oak collar</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(48)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="quay">
+      <span class="wui-price"><strong>1,290 kr.</strong> <s><span class="wui-sr">Was </span>1,490 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Quay pendant lamp to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-stool.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Jetty oak stool</a></h3>
+    <p class="wui-muted">Solid oak, oiled by hand</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(62)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="jetty">
+      <span class="wui-price"><strong>890 kr.</strong> <s><span class="wui-sr">Was </span>1,050 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Jetty oak stool to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-mugs.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Skipper mugs, two</a></h3>
+    <p class="wui-muted">Stoneware, safe in the dishwasher</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(104)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="skip">
+      <span class="wui-price"><strong>340 kr.</strong> <s><span class="wui-sr">Was </span>420 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Skipper mugs, two to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-throw.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Ketch wool throw</a></h3>
+    <p class="wui-muted">Lambswool, 130 by 180 cm</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(57)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="ketch">
+      <span class="wui-price"><strong>780 kr.</strong> <s><span class="wui-sr">Was </span>960 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Ketch wool throw to the basket"></button>
+    </form>
+  </div>
+</article>
+</div>
+</section>
+
+<section class="wui-card wui-showcase">
+  <div class="wui-showcase-picture"><img src="{asset:shop-front.svg}" width="800" height="300" alt="The Harbour shop on the quay, with a striped awning and two sailing boats"></div>
+  <div class="wui-card-body"><span class="wui-kicker">The shop</span><h2>Come and sit on the chairs</h2><p class="wui-muted">Everything we sell stands out in the room, ready to be tried. There is coffee in the Skipper mugs and nobody will hurry you.</p><p><strong>Quay 12</strong>, by the old crane</p></div>
+</section>
+
+<section class="wui-stack" aria-labelledby="said-title">
+<div class="wui-section-head"><span class="wui-kicker">Neighbours</span><h2 id="said-title">What they say</h2><p class="wui-lead">A few words from people who live with our things.</p></div>
+<div class="wui-grid">
+<figure class="wui-card wui-quote"><div class="wui-card-body"><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span><blockquote><p>The stool has been a step, a bedside table and a seat at dinner. It only gets better looking.</p></blockquote><figcaption><span class="wui-avatar wui-primary" aria-hidden="true">M</span><span><strong>Maja</strong><small class="wui-muted">Two streets up</small></span></figcaption></div></figure>
+<figure class="wui-card wui-quote"><div class="wui-card-body"><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span><blockquote><p>I dropped the lid of my jug and they had a new one made. I had not even asked for that.</p></blockquote><figcaption><span class="wui-avatar wui-second" aria-hidden="true">T</span><span><strong>Tobias</strong><small class="wui-muted">The north side</small></span></figcaption></div></figure>
+<figure class="wui-card wui-quote"><div class="wui-card-body"><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span><blockquote><p>We furnished the whole waiting room from here. Calm, sturdy and easy to wipe down.</p></blockquote><figcaption><span class="wui-avatar wui-info" aria-hidden="true">I</span><span><strong>Ines</strong><small class="wui-muted">Runs a small clinic</small></span></figcaption></div></figure>
+</div>
+</section>
+
+<section class="wui-card wui-cta">
+  <div class="wui-card-body">
+    <div><h2>Harbour Club: first to the new things</h2><p>Early access, free delivery and repairs at cost. From 0 kr.</p></div>
+    <div class="wui-row"><a class="wui-button wui-large wui-cta-main" href="/shop/pricing">See the plans</a></div>
+  </div>
+</section>
+
+<footer class="wui-card"><div class="wui-card-body">
+  <div class="wui-foot-columns">
+    <div><strong class="wui-foot-name wui-icon-anchor">Harbour</strong><p class="wui-muted">A small shop for things that last, on the quay since 2014. Open Tuesday to Saturday, 10 to 17.</p></div>
+    <nav aria-label="Shop"><strong>Shop</strong><ul><li><a href="/shop/products">All products</a></li><li><a href="/shop/pricing">Harbour Club</a></li><li><a href="/shop/search">Search</a></li></ul></nav>
+    <nav aria-label="Help"><strong>Help</strong><ul><li><a href="/shop/order">Your order</a></li><li><a href="/shop/invoice">Invoices</a></li><li><a href="/shop/checkout">Basket</a></li></ul></nav>
+    <form method="post" action="/shop/letter">{csrf}<label class="wui-label" for="foot-mail">A letter from the quay, once a month</label><div class="wui-group"><input class="wui-input" type="email" id="foot-mail" name="email" autocomplete="email" placeholder="you@example.com" required><button class="wui-button">Join</button></div></form>
+  </div>
+  <p class="wui-foot-end wui-muted"><small>Harbour is a made-up shop. Prices include VAT.</small></p>
+</div></footer>
+</div>

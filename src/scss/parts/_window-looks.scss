@@ -5,6 +5,20 @@
 //   <dialog class="wui-dialog" data-wui-enter="zoom" data-wui-blur="strong">
 //   data-wui-enter   fade | zoom | rise | drop | slide | flip | bounce | unfold
 //   data-wui-blur    none | dim | soft | strong | frost | tint
+// A tile too narrow for icon and name side by side: the icon stands above the name.
+@mixin stacked {
+  > .wui-tile-icon,
+  > .wui-tile-icon ~ span,
+  > small {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  > .wui-tile-icon {
+    justify-self: start;
+  }
+}
+
 @mixin rules {
   $enters: (
     fade: (200ms, ease-out), zoom: (260ms, var(--wui-ease)), rise: (300ms, var(--wui-ease)), drop: (320ms, var(--wui-ease)),
@@ -63,6 +77,19 @@
       position: absolute;
       inset-block-start: space(1.5);
       inset-inline-end: space(1.5);
+    }
+  }
+
+  @container wui-tile (width < 8.5em) {
+    .wui-tile {
+      @include stacked;
+    }
+  }
+
+  @container wui-tile-box (width < 12.5em) {
+    .wui-tile-box > .wui-tile {
+      padding-inline-end: space(3.5);
+      @include stacked;
     }
   }
 }

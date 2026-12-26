@@ -1,0 +1,16 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-cover" data-wui="full">
+<div class="wui-full-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wui-full-panel wui-card">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Forgot the password?</h1>
+<p class="wui-muted">Write the e-mail address of your account. We send you a link to choose a new one.</p>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/forgot" data-demo-next="screen-check-email">
+{csrf}
+<div class="wui-field"><label class="wui-label" for="s-forgot-mail">E-mail</label><input class="wui-input" id="s-forgot-mail" name="email" type="email" autocomplete="username" value="{model:Email}" maxlength="200" required></div>
+<button class="wui-button wui-large wui-icon-send" type="submit">Send the link</button>
+</form>
+<p class="wui-full-foot"><a href="/screen/sign-in">Back to sign in</a></p>
+</div>
+</main>

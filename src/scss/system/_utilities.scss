@@ -1,0 +1,463 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "sass:string";
+@use "breakpoints" as *;
+@use "zindex";
+
+// Utilities, written from maps. They sit in their own layer, above the components; the site's unlayered CSS still wins.
+
+$-tones: "primary", "second", "success", "warning", "danger", "info", "neutral";
+$-opacities: 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100;
+
+@function -var($tone) {
+  @if $tone == "primary" {
+    @return var(--wui-accent);
+  }
+  @if $tone == "neutral" {
+    @return color-mix(in oklab, var(--wui-ink) 82%, var(--wui-surface));
+  }
+  @return var(--wui-#{$tone});
+}
+
+@function -on($tone) {
+  @if $tone == "primary" {
+    @return var(--wui-on-accent);
+  }
+  @if $tone == "neutral" {
+    @return var(--wui-surface);
+  }
+  @return var(--wui-on-#{$tone});
+}
+
+/// Four steps from the first colour into the second: (1: …, 4: …), each with that share of the first.
+@function -grades($of, $into, $shares) {
+  $map: ();
+  @for $i from 1 through 4 {
+    $map: map.set($map, "#{$i}", color-mix(in oklab, $of list.nth($shares, $i), $into));
+  }
+  @return $map;
+}
+
+/// name => value, from a list of names that are their own values.
+@function -same($names) {
+  $map: ();
+  @each $name in $names {
+    $map: map.set($map, "#{$name}", $name);
+  }
+  @return $map;
+}
+
+@function -tones($share, $with: null) {
+  $map: ();
+  @each $tone in $-tones {
+    $value: -var($tone);
+    @if $share != 100 {
+      $value: color-mix(in oklab, -var($tone) math.percentage(math.div($share, 100)), $with);
+    }
+    $map: map.set($map, $tone, $value);
+  }
+  @return $map;
+}
+
+@function -spacing($negative: false, $auto: false) {
+  $map: ();
+  @each $n in $steps {
+    $map: map.set($map, "#{$n}", step($n));
+  }
+  @if $negative {
+    @each $n in 1, 2 {
+      $map: map.set($map, "n#{$n}", calc(var(--wui-space) * -#{$n}));
+    }
+  }
+  @if $auto {
+    $map: map.set($map, "auto", auto);
+  }
+  @return $map;
+}
+
+/// One rule for each value: .wui-{name}-{key}, or .wui-{name} for the key "". $child styles the children instead.
+@mixin -set($at, $name, $properties, $values, $child: null, $state: null) {
+  @each $key, $value in $values {
+    $class: $name;
+    @if $name == "" {
+      $class: $key;
+    } @else if $key != "" {
+      $class: "#{$name}-#{$key}";
+    }
+    $selector: cls($at, $class);
+    @if $child {
+      $selector: ":where(#{$selector} > #{$child})";
+    }
+    #{$selector} {
+      @each $property in $properties {
+        #{$property}: #{$value};
+      }
+    }
+    @if $state {
+      #{cls($at, "#{$class}-#{$state}")}:#{$state} {
+        @each $property in $properties {
+          #{$property}: #{$value};
+        }
+      }
+    }
+  }
+}
+
+// ── What follows the breakpoints: layout and spacing. ──
+@mixin -show($at) {
+  @include -set($at, "float", float, (start: inline-start, end: inline-end, none: none));
+  @include -set($at, "object-fit", object-fit, (contain: contain, cover: cover, fill: fill, scale: scale-down, none: none));
+  @include -set($at, "d", display, -same((inline, inline-block, block, grid, inline-grid, table, table-row, table-cell, flex, inline-flex, contents, flow-root, none)));
+}
+
+@mixin -flex($at) {
+  @include -set($at, "flex", flex, (fill: 1 1 auto));
+  @include -set($at, "flex", flex-direction, -same((row, column, row-reverse, column-reverse)));
+  @include -set($at, "flex", flex-grow, (grow-0: 0, grow-1: 1));
+  @include -set($at, "flex", flex-shrink, (shrink-0: 0, shrink-1: 1));
+  @include -set($at, "flex", flex-wrap, -same((wrap, nowrap, wrap-reverse)));
+  @include -set($at, "justify-content", justify-content, (start: flex-start, end: flex-end, center: center, between: space-between, around: space-around, evenly: space-evenly));
+  @include -set($at, "justify-items", justify-items, -same((start, end, center, stretch)));
+  @include -set($at, "justify-self", justify-self, -same((start, end, center)));
+  @include -set($at, "align-items", align-items, (start: flex-start, end: flex-end, center: center, baseline: baseline, stretch: stretch));
+  @include -set($at, "align-content", align-content, (start: flex-start, end: flex-end, center: center, between: space-between, around: space-around, stretch: stretch));
+  @include -set($at, "align-self", align-self, (auto: auto, start: flex-start, end: flex-end, center: center, baseline: baseline, stretch: stretch));
+  @include -set($at, "place-items", place-items, -same((start, end, center, stretch)));
+}
+
+@mixin -order($at) {
+  @include -set($at, "order", order, (first: -1, "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, last: 6));
+
+  $cols: (subgrid: subgrid);
+  @each $n in 1, 2, 3, 4, 6 {
+    $cols: map.set($cols, "#{$n}", string.unquote("repeat(#{$n}, minmax(0, 1fr))"));
+  }
+  @include -set($at, "grid-cols", grid-template-columns, $cols);
+  @include -set($at, "grid-cols", grid-column, (fill: string.unquote("1 / -1")));
+  @include -set($at, "grid-auto-flow", grid-auto-flow, -same((row, column, dense)));
+}
+
+@mixin -margin($at) {
+  // Margin and padding: logical, so they turn with the direction of the text.
+  @include -set($at, "m", margin, -spacing($auto: true));
+  @include -set($at, "mx", margin-inline, -spacing($auto: true));
+  @include -set($at, "my", margin-block, -spacing($auto: true));
+  @include -set($at, "mt", margin-block-start, -spacing($auto: true));
+  @include -set($at, "me", margin-inline-end, -spacing($negative: true, $auto: true));
+  @include -set($at, "mb", margin-block-end, -spacing($auto: true));
+  @include -set($at, "ms", margin-inline-start, -spacing($negative: true, $auto: true));
+}
+
+@mixin -padding($at) {
+  @include -set($at, "p", padding, -spacing());
+  @include -set($at, "px", padding-inline, -spacing());
+  @include -set($at, "py", padding-block, -spacing());
+  @include -set($at, "pt", padding-block-start, -spacing());
+  @include -set($at, "pe", padding-inline-end, -spacing());
+  @include -set($at, "pb", padding-block-end, -spacing());
+  @include -set($at, "ps", padding-inline-start, -spacing());
+}
+
+@mixin -gap($at) {
+  @include -set($at, "gap", gap, -spacing());
+  @include -set($at, "row-gap", row-gap, -spacing());
+  @include -set($at, "column-gap", column-gap, -spacing());
+}
+
+@mixin -between($at) {
+  @include -set($at, "space-x", margin-inline-end, -spacing(), $child: ":not(:last-child)");
+  @include -set($at, "space-y", margin-block-end, -spacing(), $child: ":not(:last-child)");
+
+  $line: ("": var(--wui-box-line) var(--wui-line-style) var(--wui-bc, var(--wui-line)), "0": 0);
+  @include -set($at, "divide-x", border-inline-start, $line, $child: ":not(:first-child)");
+  @include -set($at, "divide-y", border-block-start, $line, $child: ":not(:first-child)");
+}
+
+@mixin -textalign($at) {
+  @include -set($at, "text", text-align, -same((start, end, center)));
+}
+
+// ── What is the same at every width. ──
+@mixin -fixed {
+  @include -set(xs, "align", vertical-align, -same((baseline, top, middle, bottom, text-bottom, text-top)));
+  @include -set(xs, "ratio", aspect-ratio, (auto: auto, "1x1": string.unquote("1 / 1"), "4x3": string.unquote("4 / 3"), "16x9": string.unquote("16 / 9"), "21x9": string.unquote("21 / 9")));
+  @include -set(xs, "opacity", opacity, ("0": 0, "25": 0.25, "50": 0.5, "75": 0.75, "100": 1));
+  $overflow: -same((auto, hidden, visible, scroll));
+  @include -set(xs, "overflow", overflow, $overflow);
+  @include -set(xs, "overflow-x", overflow-x, $overflow);
+  @include -set(xs, "overflow-y", overflow-y, $overflow);
+  @include -set(xs, "contains", container-type, (inline: inline-size, size: size));
+
+  // Shadows: colour and strength are read on the element, so .wui-shadow-success and .wui-shadow-opacity-50 work.
+  $shadows: ();
+  @each $key, $layers in (
+    "": ((0, 0.125rem, 0.25rem, -0.0625rem, 0.8), (0, 0.75rem, 1.5rem, -0.25rem, 1)),
+    xs: ((0, 0.0625rem, 0.125rem, 0, 0.8),),
+    sm: ((0, 0.0625rem, 0.125rem, 0, 0.8), (0, 0.125rem, 0.375rem, -0.0625rem, 0.9)),
+    lg: ((0, 0.25rem, 0.75rem, -0.125rem, 0.9), (0, 1rem, 2.5rem, -0.375rem, 1)),
+    xl: ((0, 0.5rem, 1.25rem, -0.25rem, 1), (0, 2rem, 4.5rem, -0.75rem, 1.2))
+  ) {
+    $parts: ();
+    @each $x, $y, $blur, $spread, $strength in $layers {
+      $parts: list.append($parts, string.unquote("#{$x} #{$y} #{$blur} #{$spread} rgb(from var(--wui-sc, var(--wui-shade)) r g b / calc(alpha * #{$strength} * var(--wui-so, 1)))"), comma);
+    }
+    $shadows: map.set($shadows, $key, $parts);
+  }
+  $shadows: map.set($shadows, "none", none);
+  @include -set(xs, "shadow", box-shadow, $shadows);
+  $tints: (current: currentcolor, black: rgb(0 0 0 / 0.4), white: rgb(255 255 255 / 0.6));
+  @each $tone in $-tones {
+    $tints: map.set($tints, $tone, color-mix(in oklab, -var($tone) 45%, transparent));
+  }
+  @include -set(xs, "shadow", --wui-sc, $tints);
+  $strengths: ();
+  @each $n in $-opacities {
+    $strengths: map.set($strengths, "#{$n}", math.div($n * 2, 100));
+  }
+  @include -set(xs, "shadow-opacity", --wui-so, $strengths);
+
+  @include -set(xs, "position", position, -same((static, relative, absolute, fixed, sticky)));
+  $places: ("0": 0, "50": 50%, "100": 100%);
+  @include -set(xs, "top", top, $places);
+  @include -set(xs, "bottom", bottom, $places);
+  @include -set(xs, "start", inset-inline-start, $places);
+  @include -set(xs, "end", inset-inline-end, $places);
+  @include -set(xs, "translate-middle", translate, ("": -50% -50%, x: -50% 0, y: 0 -50%));
+  // From right to left "start" is the right-hand side, so the shift goes the other way.
+  .wui-translate-middle:dir(rtl) {
+    translate: 50% -50%;
+  }
+
+  .wui-translate-middle-x:dir(rtl) {
+    translate: 50% 0;
+  }
+
+  // Borders
+  $line: ("": var(--wui-box-line) var(--wui-line-style) var(--wui-bc, var(--wui-line)), "0": 0);
+  @include -set(xs, "border", border, $line);
+  @include -set(xs, "border-top", border-block-start, $line);
+  @include -set(xs, "border-end", border-inline-end, $line);
+  @include -set(xs, "border-bottom", border-block-end, $line);
+  @include -set(xs, "border-start", border-inline-start, $line);
+  @include -set(xs, "border-y", border-block, $line);
+  @include -set(xs, "border-x", border-inline, $line);
+  @include -set(xs, "border", border-width, ("keyline": 0.5px, "1": 1px, "2": 2px, "3": 3px, "4": 4px, "5": 5px));
+  @include -set(xs, "border", --wui-bc border-color, map.merge(-tones(100), (line: var(--wui-line), ink: var(--wui-ink), muted: var(--wui-muted), surface: var(--wui-surface), white: white, black: black, transparent: transparent, subtle: color-mix(in oklab, var(--wui-line) 55%, var(--wui-surface)), emphasized: color-mix(in oklab, var(--wui-ink) 45%, var(--wui-surface)))));
+  @include -set(xs, "border-subtle", --wui-bc border-color, -tones(45, var(--wui-surface)));
+  @each $n in $-opacities {
+    .wui-border-opacity-#{$n} {
+      border-color: color-mix(in oklab, var(--wui-bc, var(--wui-line)) #{$n * 1%}, transparent);
+    }
+  }
+
+  // Sizes
+  $widths: (auto: auto, min: min-content, max: max-content, fit: fit-content, "25": 25%, "50": 50%, "75": 75%, "100": 100%);
+  $fixed: ();
+  @for $n from 1 through 12 {
+    $fixed: map.set($fixed, "#{$n}", calc(var(--wui-space) * #{$n * 4}));
+  }
+  @include -set(xs, "w", width, map.merge($fixed, $widths));
+  @include -set(xs, "max-w", max-width, ("100": 100%));
+  @include -set(xs, "min-w", min-width, ("0": 0, "100": 100%));
+  @include -set(xs, "vw", width, ("100": 100vw));
+  @include -set(xs, "min-vw", min-width, ("100": 100vw));
+  @include -set(xs, "dvw", width, ("100": 100dvw));
+  @include -set(xs, "min-dvw", min-width, ("100": 100dvw));
+  @include -set(xs, "h", height, $widths);
+  @include -set(xs, "max-h", max-height, ("100": 100%));
+  @include -set(xs, "min-h", min-height, ("0": 0, "100": 100%));
+  @include -set(xs, "vh", height, ("100": 100vh));
+  @include -set(xs, "min-vh", min-height, ("100": 100vh));
+  @include -set(xs, "dvh", height, ("100": 100dvh));
+  @include -set(xs, "min-dvh", min-height, ("100": 100dvh));
+
+  // Type. Sizes are steps of the theme's text size.
+  @include -set(xs, "font", font-family, (body: var(--wui-font), head: var(--wui-font-head), number: var(--wui-font-number), monospace: string.unquote('ui-monospace, "Cascadia Code", Consolas, monospace')));
+  @each $key, $scale, $leading in (xs, 0.75, 1.25), (sm, 0.875, 1.5), (md, 1, 1.5), (lg, 1.2, 1.5), (xl, 1.5, 1.4), (2xl, 1.875, 1.3), (3xl, 2.25, 1.2), (4xl, 2.75, 1.1), (5xl, 3.5, 1.1), (6xl, 4.5, 1) {
+    $size: calc(var(--wui-text) * #{$scale});
+    // The large ones shrink with a narrow window.
+    @if $scale > 1.2 {
+      $size: clamp(calc(var(--wui-text) * #{$scale * 0.75}), calc(var(--wui-text) * #{$scale * 0.6} + #{$scale}vw), calc(var(--wui-text) * #{$scale}));
+    }
+    .wui-fs-#{$key},
+    .wui-text-#{$key} {
+      font-size: $size;
+    }
+
+    .wui-text-#{$key} {
+      line-height: $leading;
+    }
+  }
+  @include -set(xs, "fst", font-style, -same((italic, normal)));
+  @include -set(xs, "font", font-variant-numeric, -same((tabular-nums,)));
+  @include -set(xs, "fw", font-weight, (lighter: lighter, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, bolder: bolder));
+  @include -set(xs, "lh", line-height, ("1": 1, sm: 1.25, md: var(--wui-leading), lg: 2));
+  @include -set(xs, "text-decoration", text-decoration-line, -same((none, underline, line-through)));
+  @include -set(xs, "text", text-transform, -same((lowercase, uppercase, capitalize)));
+  @include -set(xs, "text", text-wrap, -same((wrap, nowrap, balance, pretty)));
+  @include -set(xs, "text", overflow-wrap word-break, (break: break-word));
+
+  // Colours. Each sets its own property, so the -opacity classes can thin it.
+  @include -set(xs, "fg", --wui-fg color, map.merge(-tones(78, var(--wui-ink)), (body: var(--wui-ink), muted: var(--wui-muted), surface: var(--wui-surface), white: white, black: black)));
+  @include -set(xs, "fg", --wui-fg color, -grades(var(--wui-ink), var(--wui-surface), (88%, 80%, 72%, 64%)));
+  .wui-fg-reset {
+    color: inherit;
+  }
+  @include -set(xs, "fg-emphasis", --wui-fg color, -tones(50, var(--wui-ink)));
+  $on: ();
+  @each $tone in $-tones {
+    $on: map.set($on, $tone, -on($tone));
+  }
+  @include -set(xs, "fg-contrast", --wui-fg color, $on);
+  @each $n in $-opacities {
+    .wui-fg-opacity-#{$n} {
+      color: color-mix(in oklab, var(--wui-fg, currentcolor) #{$n * 1%}, transparent);
+    }
+  }
+
+  @include -set(xs, "bg", --wui-bg background-color, map.merge(-tones(100), (page: var(--wui-page), surface: var(--wui-surface), raised: var(--wui-raised), field: var(--wui-field), ink: var(--wui-ink), white: white, black: black, transparent: transparent, inherit: inherit)));
+  @include -set(xs, "bg", --wui-bg background-color, -grades(var(--wui-ink), var(--wui-surface), (3%, 6%, 10%, 16%)));
+  @include -set(xs, "bg-subtle", --wui-bg background-color, -tones(13, var(--wui-surface)));
+  @include -set(xs, "bg-muted", --wui-bg background-color, -tones(26, var(--wui-surface)));
+  @each $n in $-opacities {
+    .wui-bg-opacity-#{$n} {
+      background-color: color-mix(in oklab, var(--wui-bg, var(--wui-surface)) #{$n * 1%}, transparent);
+    }
+  }
+  .wui-bg-gradient {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0));
+  }
+
+  // Links and underlines; the -hover classes apply while pointed at.
+  @each $n in $-opacities {
+    .wui-link-opacity-#{$n},
+    .wui-link-opacity-#{$n}-hover:hover {
+      color: color-mix(in oklab, var(--wui-fg, var(--wui-tone-text)) #{$n * 1%}, transparent);
+    }
+  }
+  @include -set(xs, "underline-offset", text-underline-offset, ("1": 0.125em, "2": 0.25em, "3": 0.375em), $state: hover);
+  @include -set(xs, "underline", --wui-uc text-decoration-color, map.merge(-tones(78, var(--wui-ink)), (body: var(--wui-ink), muted: var(--wui-muted))));
+  @each $n in $-opacities {
+    .wui-underline-opacity-#{$n},
+    .wui-underline-opacity-#{$n}-hover:hover {
+      text-decoration-color: color-mix(in oklab, var(--wui-uc, currentcolor) #{$n * 1%}, transparent);
+    }
+  }
+  @include -set(xs, "underline-thickness", text-decoration-thickness, ("1": 1px, "2": 2px, "3": 3px, "4": 4px, "5": 5px), $state: hover);
+
+  @include -set(xs, "color-scheme", color-scheme, (light: light, dark: dark, auto: light dark));
+  @include -set(xs, "user-select", user-select, -same((all, auto, text, none)));
+  @include -set(xs, "pe", pointer-events, -same((none, auto)));
+
+  // Corners, from the theme's own box corner.
+  $radii: ("0": 0);
+  @each $n, $share in (1, 0.25), (2, 0.375), (3, 0.5), (4, 0.75), (5, 1), (6, 1.25), (7, 1.5), (8, 1.75), (9, 2) {
+    $radii: map.set($radii, "#{$n}", calc(var(--wui-round-box) * #{$share}));
+  }
+  $radii: map.merge($radii, (circle: 50%, pill: 99rem));
+  $all: map.merge(("": var(--wui-round-box)), $radii);
+  @include -set(xs, "rounded", --wui-rs border-radius, $all);
+  @include -set(xs, "rounded-size", --wui-rs, $all);
+  $sides: map.merge(("": var(--wui-rs, var(--wui-round-box))), $radii);
+  @include -set(xs, "rounded-top", border-start-start-radius border-start-end-radius, $sides);
+  @include -set(xs, "rounded-end", border-start-end-radius border-end-end-radius, $sides);
+  @include -set(xs, "rounded-bottom", border-end-start-radius border-end-end-radius, $sides);
+  @include -set(xs, "rounded-start", border-start-start-radius border-end-start-radius, $sides);
+
+  @include -set(xs, "", visibility, (visible: visible));
+  .wui-invisible {
+    visibility: hidden;
+  }
+
+  $z: (n1: -1, "0": 0, "1": 1, "2": 2, "3": 3);
+  @each $name, $_ in zindex.$levels {
+    $z: map.set($z, $name, var(--wui-z-#{$name}));
+  }
+  @include -set(xs, "z", z-index, $z);
+
+  // Motion
+  .wui-transition-none {
+    transition: none;
+  }
+
+  .wui-animation-none {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-animation-shake {
+      animation: wui-shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .wui-animation-pop {
+      animation: wui-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+  }
+}
+
+/// Outside any layer: what a utility sets on an element stays on that element.
+@mixin properties {
+  @each $name in fg, bg, bc, sc, so, uc, rs {
+    @property --wui-#{$name} {
+      syntax: "*";
+      inherits: false;
+    }
+  }
+
+  @keyframes wui-shake {
+    10%, 90% { translate: -1px 0; }
+    20%, 80% { translate: 2px 0; }
+    30%, 50%, 70% { translate: -4px 0; }
+    40%, 60% { translate: 4px 0; }
+  }
+
+  @keyframes wui-pop {
+    from { scale: 0; }
+    to { scale: 1; }
+  }
+}
+
+@mixin rules {
+  @include -fixed;
+  @include each-up using ($at) {
+    @include -show($at);
+  }
+  @include each-up using ($at) {
+    @include -flex($at);
+  }
+  @include each-up using ($at) {
+    @include -order($at);
+  }
+  @include each-up using ($at) {
+    @include -margin($at);
+  }
+  @include each-up using ($at) {
+    @include -padding($at);
+  }
+  @include each-up using ($at) {
+    @include -gap($at);
+  }
+  @include each-up using ($at) {
+    @include -between($at);
+  }
+  @include each-up using ($at) {
+    @include -textalign($at);
+  }
+
+  // Paper: a chosen background is printed with its text colour, and an area that was dark is printed light.
+  @media print {
+    [class*="wui-bg-"],
+    .wui-theme-contrast,
+    .wui-theme-subtle,
+    .wui-theme-muted {
+      print-color-adjust: exact;
+    }
+
+    .wui-color-scheme-dark,
+    .wui-color-scheme-auto {
+      color-scheme: light;
+    }
+  }
+}

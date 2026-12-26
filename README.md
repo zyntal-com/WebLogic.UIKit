@@ -1,16 +1,24 @@
 # WebLogic.UIKit
 
 Our own UI kit for [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2): one stylesheet and one script, 16 themes that
-really look different, each in light and dark, in five sizes, and 756 icons of its own.
+really look different, each in light and dark, in five sizes, and 758 icons of its own.
 
-**Status: 0.1.0, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
+**Status: 0.2.0, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
 
+- **Whole pages** to copy from: ten dashboards, and 25 pages for reading, people and a shop.
+- **Full-screen pages:** signing in in several layouts, error pages with their own drawings, offline, maintenance and more.
 - **Forms** with WebLogic's own validation, a guided one-question-at-a-time view, booking, uploads.
+- **Data tables:** sorting, search, pages, choosing rows and cell types, for rows written as HTML, read from JSON or answered by a server.
+- **Pictures:** an editor and drop zone, galleries with a large view, sliders, photo frame, camera wall, numbered points, loupe, 360°, collage, shared albums with comments.
+- **Files and media:** a file browser, video and sound players, a voice recorder, PDF, Markdown, signature, QR and bar codes.
 - **Menus** in six looks, up to five levels, groups, panels with content from the server, partial pages.
 - **Charts** of about twenty kinds, live; **maps, switch fronts, logs, traffic and uptime** for networks.
 - **Account:** user menus, a settings window with tabs, profile picture, notifications.
 - **Smart home** controls and readings, each device with its own settings; widgets that fold, move and close; drag and drop; pages people arrange themselves.
 - **Live values** over realtime or WebSocket, and state for every change: asked, waiting, done or failed.
+
+The kit is not yet as complete as Bootstrap 6: there is less to set on dialogs, menus, popovers, tables and forms, and no
+JavaScript API per component. [What is missing](docs/components.md#less-than-bootstrap-6).
 
 The whole list is in [docs/components.md](docs/components.md), and [the guide](docs/guide/README.md) shows how to use each part.
 
@@ -30,7 +38,7 @@ Download `demo/index.html` and open it in a browser: everything is in that one f
 
 ## Use it in a site
 
-Needs CL.WebLogic 5.2.33-preview or newer. Copy the kit into the site, then turn it on:
+Needs CL.WebLogic 5.2.35-preview or newer. Copy the kit into the site, then turn it on:
 
 ```
 node tools/put.mjs path/to/your/site
@@ -58,7 +66,7 @@ A theme of your site has `weblogic-ui` as its parent. Its layout, at the least:
  An element says what it is, and the script builds
 the rest: `<input type="range" data-wui="dial" name="target" min="10" max="28">`.
 
-Sending large files in parts (`[WebFile(InParts = true)]`) needs a CL.WebLogic version that is not released yet; until then
+Sending large files in parts (`[WebFile(InParts = true)]`) needs CL.WebLogic 5.2.35-preview or newer; with an older version
 files are sent with the form as usual.
 
 ## Work on it
@@ -71,6 +79,7 @@ files are sent with the form as usual.
 | `npm run put -- <site>` | Copies the kit into a WebLogic site |
 | `cd gallery && dotnet run` | The gallery, a real WebLogic site with every element (build the kit first) |
 | `npm run check` | The checks, in Chrome, against the built gallery. `SHARE=1/4` runs a part, `ONLY="menu"` some |
+| `npm run check:sizes` | Every page at all five sizes, desktop to phone: no word cut in two, no sideways scrolling. `SHARE=1/6` runs a part, `THEME=waymark` another look |
 
 To work on the kit you need the .NET 11 SDK, Node 22 or newer, and Chrome or Edge for the checks. A site's visitors need a
 current browser (Chrome, Edge, Firefox or Safari from 2025 on).

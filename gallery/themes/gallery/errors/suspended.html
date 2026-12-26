@@ -1,0 +1,10 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center">
+<div class="wui-full-panel">
+<img class="wui-full-picture" src="{asset:screen-paused.svg}" width="480" height="320" alt="A pause sign">
+<h1>Your account is suspended</h1>
+<p class="wui-lead">{if:model:reason}{model:reason}{else}No reason was given.{/if}</p>
+<p class="wui-muted">{if:model:indefinite}The suspension has no end date.{else}It ends {model:until|date:yyyy-MM-dd}.{/if} If you think this is a mistake, write to us.</p>
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-mail" href="/contact">Contact us</a></div>
+</div>
+</main>

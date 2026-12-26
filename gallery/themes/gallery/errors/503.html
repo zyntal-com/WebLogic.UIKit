@@ -1,0 +1,13 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-cover" data-wui="full">
+<img class="wui-full-bg" src="{asset:screen-art-wide.svg}" alt="">
+<div class="wui-full-panel wui-card">
+<img class="wui-full-picture" src="{asset:screen-503.svg}" width="480" height="320" alt="A crane at work behind two cones">
+<p class="wui-full-code">Error 503</p>
+<h1>Closed for maintenance</h1>
+<p class="wui-lead">We are working on the site{if:model:back_at} and expect to be back at <strong>{model:back_at}</strong>{/if}.</p>
+<p class="wui-muted">Nothing is lost. Look again a little later.</p>
+{if:model:done}<div class="wui-full-progress"><label class="wui-label" for="s-503-done">Work done: {model:done}%</label><progress class="wui-progress" id="s-503-done" value="{model:done}" max="100">{model:done}%</progress></div>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-refresh" href="" data-screen-reload>Try again</a></div>
+</div>
+</main>

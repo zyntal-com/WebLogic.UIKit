@@ -1,0 +1,60 @@
+{layout:layouts/main}
+<div class="dash dash-day" data-dash="day">
+<div class="wui-page-head dash-head"><div><ol class="wui-crumbs"><li><a href="/dashboards">Dashboards</a></li><li>Harbour</li></ol><h1>My day</h1><span class="wui-muted">Only what is yours.</span></div>
+<div class="wui-row"><div data-wui-arrange-tools="day-layout"></div></div></div>
+<section class="wui-card dash-hero"><div><p class="dash-eyebrow">Saturday 26 December</p><h2>Good morning, Anna</h2><p>Three meetings, five things to do, and one of them is late. The van is yours at 14:00.</p><div class="wui-row"><button class="wui-button" type="button" data-dash-say="Your day has started. Good luck!">Start my day</button><button class="wui-button wui-line wui-icon-coffee" type="button" data-dash-say="Coffee is on.">Coffee</button></div></div>
+<div class="dash-weather"><i class="wui-icon-cloudsun" aria-hidden="true"></i><strong>4 °C</strong><span>Harbour: light wind, dry until evening</span></div></section>
+<div data-wui="arrange" id="day-layout" data-name="day" data-remember="dash-day">
+<section data-title="Today" id="day-main">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-3" id="day-schedule" data-title="Your schedule" data-icon="calendar" data-wide>
+<ol class="dash-agenda"><li class="wui-neutral"><time>08:30</time><span class="dash-text"><strong>Open the shop</strong><small class="wui-muted">Lights, till, door</small></span><span class="wui-badge wui-success wui-dot">Done</span></li><li class="wui-neutral"><time>09:15</time><span class="dash-text"><strong>Morning round</strong><small class="wui-muted">Ten minutes with Jonas and Mette</small></span><span class="wui-badge wui-success wui-dot">Done</span></li><li class="wui-primary dash-now"><time>10:30</time><span class="dash-text"><strong>Window for January</strong><small class="wui-muted">Sketches with Mette, workshop</small></span><span class="wui-badge wui-primary wui-dot">Now</span></li><li class="wui-neutral"><time>12:00</time><span class="dash-text"><strong>Lunch</strong><small class="wui-muted">Café Nord</small></span></li><li class="wui-info"><time>13:00</time><span class="dash-text"><strong>Lund Møbler</strong><small class="wui-muted">About the oak delivery</small></span><span class="wui-badge wui-info wui-dot">Call</span></li><li class="wui-warning"><time>14:00</time><span class="dash-text"><strong>Deliveries</strong><small class="wui-muted">Van 2: Skovgaard and Delta Print</small></span><span class="wui-badge wui-warning wui-dot">3 stops</span></li><li class="wui-neutral"><time>16:30</time><span class="dash-text"><strong>Cash up</strong><small class="wui-muted">Count and lock</small></span></li></ol>
+</section>
+<section data-wui="widget" class="dash-3" id="day-todo" data-title="My list" data-icon="check" data-wide>
+<div class="dash-summary"><span><b data-dash-done="day-list">1</b> of 6 done</span><progress class="wui-progress wui-success" data-dash-progress="day-list" value="1" max="6" aria-label="Done">1 of 6</progress></div><ul class="dash-list dash-tasks" id="day-list"><li><label class="wui-check"><input class="wui-box" type="checkbox"><span>Answer Fjord Outdoor about 1050</span></label><span class="wui-badge wui-danger">Late</span></li><li><label class="wui-check"><input class="wui-box" type="checkbox"><span>Approve Mette’s holiday</span></label><span class="wui-badge wui-warning">Today</span></li><li><label class="wui-check"><input class="wui-box" type="checkbox"><span>Price the new lamps</span></label><span class="wui-badge wui-warning">Today</span></li><li><label class="wui-check"><input class="wui-box" type="checkbox"><span>Post a photo of the window</span></label><span class="wui-badge wui-warning">Today</span></li><li><label class="wui-check"><input class="wui-box" type="checkbox"><span>Read the fire plan</span></label><span class="wui-badge wui-neutral">This week</span></li><li><label class="wui-check"><input class="wui-box" type="checkbox" checked><span>Order coffee</span></label><span class="wui-badge wui-success">Done</span></li></ul><div class="wui-group dash-add"><input class="wui-input" aria-label="A new thing to do" placeholder="Something else…" data-dash-new="day-list"><button class="wui-button" type="button" data-dash-add="day-list">Add</button></div>
+</section>
+</div>
+</section>
+<section data-title="For you" id="day-me">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="day-focus" data-title="Focus" data-icon="timer">
+<div class="dash-centre"><output data-wui="countdown" data-seconds="1500" data-control data-name="focus">Focus</output></div>
+</section>
+<section data-wui="widget" class="dash-4" id="day-numbers" data-title="My week" data-icon="trend">
+<dl class="dash-facts"><div><dt>Sales at my till</dt><dd>41,850 kr.</dd></div><div><dt>Customers served</dt><dd>112</dd></div><div><dt>Hours so far</dt><dd>31.5</dd></div></dl><figure data-wui="chart" data-type="bar" data-height="150" id="day-week" data-names="sales:Sales"><figcaption>Sales by day, thousand kroner</figcaption><script type="application/json">[{"day":"Mon","sales":6.2},{"day":"Tue","sales":7.9},{"day":"Wed","sales":5.4},{"day":"Thu","sales":9.8},{"day":"Fri","sales":12.5}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-4" id="day-messages" data-title="Messages" data-icon="chat">
+<ul class="dash-list"><li><span class="wui-avatar wui-success" aria-hidden="true">MK</span><span class="dash-text"><strong>Mette</strong><small class="wui-muted">Are the brass hooks in?</small></span><small class="wui-muted">10:31</small></li><li><span class="wui-avatar wui-info" aria-hidden="true">JP</span><span class="dash-text"><strong>Jonas</strong><small class="wui-muted">Printer works again</small></span><small class="wui-muted">09:50</small></li><li><span class="wui-avatar wui-primary" aria-hidden="true">LM</span><span class="dash-text"><strong>Lund Møbler</strong><small class="wui-muted">Can we move it to Monday?</small></span><small class="wui-muted">09:12</small></li><li><span class="wui-avatar wui-second" aria-hidden="true">OS</span><span class="dash-text"><strong>Omar</strong><small class="wui-muted">Van needs fuel tonight</small></span><small class="wui-muted">Fri</small></li></ul><div class="dash-foot"><small class="wui-muted">2 unread</small><button class="wui-button wui-soft wui-small" type="button" data-dash-say="The inbox would open.">Open inbox</button></div>
+</section>
+</div>
+</section>
+<section data-title="Also" id="day-more">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="day-note" data-title="Notes" data-icon="note">
+<label class="wui-sr" for="day-notes">Notes</label><textarea class="wui-input dash-pad" id="day-notes">Ask Lund about the oak.
+Mette: paint for the window (deep blue).
+Till 2 sticks, press twice.</textarea><div class="dash-foot"><small class="wui-muted">Kept on this page</small><button class="wui-button wui-line wui-small" type="button" data-dash-say="A real site would save your note.">Save</button></div>
+</section>
+<section data-wui="widget" class="dash-4" id="day-off" data-title="Ask for a day off" data-icon="sun">
+<div class="wui-form"><div class="wui-field"><label class="wui-label" for="day-from">From</label><div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" id="day-from" value="2027-01-08"></div></div><div class="wui-field"><label class="wui-label" for="day-why">What for</label><select class="wui-input" id="day-why"><option>Holiday</option><option>Family</option><option>Course</option></select></div><button class="wui-button" type="button" data-dash-say="Sent to Mette.">Send the request</button></div>
+</section>
+<section data-wui="widget" class="dash-4" id="day-team" data-title="Who is in" data-icon="users">
+<ul class="dash-list"><li><span class="wui-avatar wui-info" aria-hidden="true">JP</span><span class="dash-text"><strong>Jonas</strong><small class="wui-muted">until 16:00</small></span><span class="wui-badge wui-success wui-dot">Here</span></li><li><span class="wui-avatar wui-success" aria-hidden="true">MK</span><span class="dash-text"><strong>Mette</strong><small class="wui-muted">until 17:00</small></span><span class="wui-badge wui-warning wui-dot">Busy</span></li><li><span class="wui-avatar wui-second" aria-hidden="true">OS</span><span class="dash-text"><strong>Omar</strong><small class="wui-muted">on the road</small></span><span class="wui-badge wui-info wui-dot">Out</span></li><li><span class="wui-avatar wui-warning" aria-hidden="true">SB</span><span class="dash-text"><strong>Sara</strong><small class="wui-muted">from 12:00</small></span><span class="wui-badge wui-neutral wui-dot">Later</span></li><li><span class="wui-avatar wui-neutral" aria-hidden="true">LH</span><span class="dash-text"><strong>Lise</strong><small class="wui-muted">holiday</small></span><span class="wui-badge wui-neutral wui-dot">Off</span></li></ul>
+</section>
+</div>
+</section>
+<section data-title="Before you go" id="day-end">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4 dash-spaced" id="day-well" data-title="Small habits" data-icon="heart">
+<div class="dash-meter"><span>Steps</span><b>6,200</b><progress class="wui-progress wui-success" value="6200" max="10000" aria-label="Steps">6,200</progress></div><div class="dash-meter"><span>Water</span><b>3 of 8 glasses</b><progress class="wui-progress wui-info" value="3" max="8" aria-label="Water">3 of 8 glasses</progress></div><div class="dash-meter"><span>Breaks</span><b>2 of 4</b><progress class="wui-progress wui-warning" value="2" max="4" aria-label="Breaks">2 of 4</progress></div><div class="dash-foot"><small class="wui-muted">Birthday: Jonas, Tuesday</small><button class="wui-button wui-soft wui-small wui-icon-drop" type="button" data-dash-say="One more glass. Well done.">Glass of water</button></div>
+</section>
+<section data-wui="widget" class="dash-4" id="day-handover" data-title="Handover" data-icon="history">
+<ul class="wui-timeline"><li class="wui-info"><span>Till 2 sticks. Jonas has a new one coming.</span><time>Friday, Jonas</time></li><li class="wui-warning"><span>Café Nord pays in cash on Monday.</span><time>Friday, Mette</time></li><li class="wui-neutral"><span>The blue paint is in the back room.</span><time>Thursday, Omar</time></li></ul>
+</section>
+<section data-wui="widget" class="dash-4" id="day-links" data-title="Shortcuts" data-icon="link">
+<div class="dash-actions"><button type="button" class="wui-button wui-soft wui-icon-receipt" data-dash-say="Orders would open.">Orders</button><button type="button" class="wui-button wui-soft wui-icon-box" data-dash-say="Stock would open.">Stock</button><button type="button" class="wui-button wui-soft wui-icon-clock" data-dash-say="Hours would open.">Hours</button><button type="button" class="wui-button wui-soft wui-icon-phone" data-dash-say="Phone list would open.">Phone list</button><button type="button" class="wui-button wui-soft wui-icon-book" data-dash-say="Handbook would open.">Handbook</button><button type="button" class="wui-button wui-soft wui-icon-help" data-dash-say="Help would open.">Help</button></div>
+</section>
+</div>
+</section>
+</div>
+</div>

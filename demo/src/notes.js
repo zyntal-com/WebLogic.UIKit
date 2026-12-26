@@ -7,7 +7,3 @@ document.addEventListener('click', ({ target }) => {
   wui.live.set('demo.notes', JSON.stringify({ id: `live-${n}`, title, text, icon, tone, at: new Date().toISOString() }));
   wui.live.set('demo.count', 3 + n);
 });
-
-// Settings have nowhere to go without a server: saving succeeds.
-const real = globalThis.fetch.bind(globalThis);
-globalThis.fetch = (address, options) => (String(address).startsWith('/account/') ? Promise.resolve(new Response(null, { status: 204 })) : real(address, options));

@@ -1,0 +1,30 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas wui-narrow">
+<div class="wui-row wui-spread wui-no-print">
+  <a class="wui-button wui-plain wui-neutral wui-icon-left" href="/shop/order">Back to the order</a>
+  <button class="wui-button wui-line wui-icon-print" type="button" data-demo="print">Print or save as PDF</button>
+</div>
+<article class="wui-card wui-invoice" aria-labelledby="invoice-title">
+  <div class="wui-card-body">
+    <header class="wui-invoice-head">
+      <div><strong class="wui-foot-name wui-icon-anchor">Harbour</strong><address>Quay 12, by the old crane<br>hello@harbour.example<br>VAT no. 00 00 00 00</address></div>
+      <div class="wui-invoice-title"><h1 id="invoice-title">Invoice</h1><span class="wui-badge wui-success wui-dot">Paid</span></div>
+    </header>
+    <div class="wui-invoice-facts">
+      <div><h2>Billed to</h2><address>Alex Sample<br>4 Example Street<br>0000 Sampletown</address></div>
+      <dl class="wui-specs"><div><dt>Invoice</dt><dd>H-2087</dd></div><div><dt>Order</dt><dd>2087</dd></div><div><dt>Date</dt><dd>26 December 2026</dd></div><div><dt>Paid by</dt><dd>Card</dd></div></dl>
+    </div>
+    <table class="wui-table wui-table-stack wui-invoice-table">
+      <thead><tr><th scope="col">What</th><th scope="col" class="wui-end">Pieces</th><th scope="col" class="wui-end">Each</th><th scope="col" class="wui-end">Amount</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Quay pendant lamp<small class="wui-muted">Deep sea</small></th><td data-label="Pieces" class="wui-end wui-number">1</td><td data-label="Each" class="wui-end wui-number">1,290.00</td><td data-label="Amount" class="wui-end wui-number">1,290.00</td></tr>
+        <tr><th scope="row">Jetty oak stool<small class="wui-muted">Oiled oak</small></th><td data-label="Pieces" class="wui-end wui-number">2</td><td data-label="Each" class="wui-end wui-number">890.00</td><td data-label="Amount" class="wui-end wui-number">1,780.00</td></tr>
+        <tr><th scope="row">Skipper mugs, two<small class="wui-muted">One blue, one coral</small></th><td data-label="Pieces" class="wui-end wui-number">1</td><td data-label="Each" class="wui-end wui-number">340.00</td><td data-label="Amount" class="wui-end wui-number">340.00</td></tr>
+        <tr><th scope="row">Delivery<small class="wui-muted">Our van, free over 1,500</small></th><td data-label="Pieces" class="wui-end wui-number">1</td><td data-label="Each" class="wui-end wui-number">0.00</td><td data-label="Amount" class="wui-end wui-number">0.00</td></tr>
+      </tbody>
+    </table>
+    <dl class="wui-sum wui-invoice-sum"><div><dt>Without VAT</dt><dd>2,728.00 kr.</dd></div><div><dt>VAT 25%</dt><dd>682.00 kr.</dd></div><div class="wui-sum-total"><dt>Total</dt><dd>3,410.00 kr.</dd></div></dl>
+    <footer class="wui-invoice-foot"><p>Thank you for buying from a small shop. Keep this invoice: it is your proof for five years of repairs.</p></footer>
+  </div>
+</article>
+</div>

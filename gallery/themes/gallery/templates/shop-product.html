@@ -1,0 +1,132 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas">
+<ol class="wui-crumbs"><li><a href="/shop">Harbour</a></li><li><a href="/shop/products">Lighting</a></li><li aria-current="page">Quay pendant lamp</li></ol>
+<div class="wui-duo">
+  <section class="wui-card wui-pview" aria-label="Pictures">
+    <div class="wui-card-body">
+      <div class="wui-pview-stage">
+        <figure class="wui-figure"><img src="{asset:shop-lamp.svg}" width="600" height="450" alt="The Quay pendant lamp over a small oak table"></figure><figure class="wui-figure"><img src="{asset:shop-lamp-detail.svg}" width="600" height="450" alt="Close view of the blue steel shade and its oak collar"></figure><figure class="wui-figure"><img src="{asset:shop-lamp-night.svg}" width="600" height="450" alt="The coral version lit over a table at night"></figure><figure class="wui-figure"><img src="{asset:shop-lamp-size.svg}" width="600" height="450" alt="The lamp is 36 cm wide and 20 cm high"></figure>
+      </div>
+      <div class="wui-thumbs" role="radiogroup" aria-label="Choose a picture">
+        <label><input type="radio" name="shop-view" value="1" checked><img src="{asset:shop-lamp.svg}" width="120" height="90" alt="The lamp over a table"></label><label><input type="radio" name="shop-view" value="2"><img src="{asset:shop-lamp-detail.svg}" width="120" height="90" alt="The shade close up"></label><label><input type="radio" name="shop-view" value="3"><img src="{asset:shop-lamp-night.svg}" width="120" height="90" alt="In coral, in the evening"></label><label><input type="radio" name="shop-view" value="4"><img src="{asset:shop-lamp-size.svg}" width="120" height="90" alt="Its size"></label>
+      </div>
+    </div>
+  </section>
+  <section class="wui-card wui-buybox" aria-labelledby="product-title">
+    <div class="wui-card-body wui-stack">
+      <div>
+        <span class="wui-kicker">Lighting</span>
+        <h1 id="product-title">Quay pendant lamp</h1>
+        <div class="wui-row"><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <a href="#shop-reviews">48 reviews</a></div>
+      </div>
+      <p class="wui-price wui-price-large"><strong>1,290 kr.</strong> <s><span class="wui-sr">Was </span>1,490 kr.</s> <span class="wui-badge wui-danger">Save 200</span></p>
+      <p class="wui-muted">A deep steel shade that throws a warm circle on the table and keeps the glare out of your eyes.</p>
+      <form class="wui-stack" method="post" action="/shop/basket">{csrf}
+        <input type="hidden" name="product" value="quay">
+        <fieldset class="wui-field"><legend class="wui-label">Colour</legend>
+          <div class="wui-choice-row">
+            <label class="wui-option-card"><input class="wui-box" type="radio" name="colour" value="sea" checked><span><strong>Deep sea</strong><small class="wui-muted">In stock</small></span></label>
+            <label class="wui-option-card"><input class="wui-box" type="radio" name="colour" value="coral"><span><strong>Coral</strong><small class="wui-muted">In stock</small></span></label>
+          </div>
+        </fieldset>
+        <div class="wui-buy-row">
+          <div class="wui-group wui-counter" data-wui="counter"><input class="wui-input" type="number" name="quantity" value="1" min="1" max="9" aria-label="Quantity"></div>
+          <button class="wui-button wui-large wui-icon-cart">Add to basket</button>
+        </div>
+      </form>
+      <ul class="wui-assurances">
+        <li class="wui-icon-truck"><span><strong>With you Friday</strong><small class="wui-muted">Order before 15:00 tomorrow</small></span></li>
+        <li class="wui-icon-store"><span><strong>4 in the shop</strong><small class="wui-muted">Collect the same day</small></span></li>
+        <li class="wui-icon-wrench"><span><strong>5 years of repairs</strong><small class="wui-muted">Cord, fitting and finish</small></span></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<section class="wui-card" aria-label="About the lamp">
+  <div class="wui-card-body">
+    <nav class="wui-tabs wui-tabs-line" data-wui="tabs" aria-label="About the lamp"><a class="wui-tab" href="#shop-details">Details</a><a class="wui-tab" href="#shop-care">Care</a><a class="wui-tab" href="#shop-reviews">Reviews</a></nav>
+    <div id="shop-details">
+      <h2 class="wui-sr">Details</h2>
+      <div class="wui-duo wui-duo-even">
+        <div class="wui-prose"><p>Each shade is spun by hand in a workshop an hour up the coast, then painted twice and baked. The collar is turned from offcuts of the oak we use for the stools.</p><p>It takes an ordinary E27 bulb. Use a warm one, and a dimmer if you like long dinners.</p></div>
+        <dl class="wui-specs"><div><dt>Width</dt><dd>36 cm</dd></div><div><dt>Height</dt><dd>20 cm</dd></div><div><dt>Cord</dt><dd>2.5 m, cloth covered</dd></div><div><dt>Weight</dt><dd>1.2 kg</dd></div><div><dt>Bulb</dt><dd>E27, up to 40 W</dd></div></dl>
+      </div>
+    </div>
+    <div id="shop-care">
+      <h2 class="wui-sr">Care</h2>
+      <ul class="wui-ticks"><li class="wui-icon-check">Dust with a dry, soft cloth.</li><li class="wui-icon-check">Switch off and let it cool before you wipe the inside.</li><li class="wui-icon-check">Never use scouring powder on the paint.</li></ul>
+    </div>
+    <div id="shop-reviews">
+      <h2 class="wui-sr">Reviews</h2>
+      <ul class="wui-reviews">
+        <li><div class="wui-row"><span class="wui-avatar" aria-hidden="true">S</span><span class="wui-who"><strong>Sofie</strong><small class="wui-muted">Two weeks ago</small></span></div><div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <strong>Just the right size</strong></div><p>Over a table for four it is exactly enough. The light is soft and nobody squints.</p></li>
+        <li><div class="wui-row"><span class="wui-avatar" aria-hidden="true">A</span><span class="wui-who"><strong>Aksel</strong><small class="wui-muted">Last month</small></span></div><div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <strong>Well made</strong></div><p>Heavier than I thought, in a good way. The cord is long enough to hang it anywhere.</p></li>
+        <li><div class="wui-row"><span class="wui-avatar" aria-hidden="true">F</span><span class="wui-who"><strong>Freja</strong><small class="wui-muted">In autumn</small></span></div><div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <strong>Lovely, mind the height</strong></div><p>Hang it about 60 cm over the table. Ours started too high and felt a bit lost.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="wui-stack" aria-labelledby="with-title">
+  <h2 id="with-title">Goes well with</h2>
+  <div class="wui-products">
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-table-lamp.svg}" width="600" height="450" alt=""></a>
+  
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Buoy table lamp</a></h3>
+    <p class="wui-muted">Glazed foot, linen shade</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(31)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="buoy">
+      <span class="wui-price"><strong>740 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Buoy table lamp to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-stool.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Jetty oak stool</a></h3>
+    <p class="wui-muted">Solid oak, oiled by hand</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(62)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="jetty">
+      <span class="wui-price"><strong>890 kr.</strong> <s><span class="wui-sr">Was </span>1,050 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Jetty oak stool to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-side-table.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-neutral wui-product-flag">2 weeks</span>
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Slipway side table</a></h3>
+    <p class="wui-muted">Two shelves, no screws showing</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(17)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="slip">
+      <span class="wui-price"><strong>1,650 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Slipway side table to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-jug.svg}" width="600" height="450" alt=""></a>
+  
+  <div class="wui-card-body">
+    <h3><a href="/shop/product">Tide jug</a></h3>
+    <p class="wui-muted">One litre, hand painted</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(26)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="tide">
+      <span class="wui-price"><strong>420 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Tide jug to the basket"></button>
+    </form>
+  </div>
+</article>
+  </div>
+</section>
+</div>

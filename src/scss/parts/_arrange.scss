@@ -34,7 +34,7 @@
 
   .wui-arrange[data-editing] > .wui-arrange-bar {
     position: sticky;
-    z-index: 15;
+    z-index: calc(var(--wui-z-menu) - 1); // under a sticky header and open lists
     inset-block-start: var(--wui-arrange-top, #{space(2)});
     padding: space(2.5) space(3);
     @include box;
@@ -72,7 +72,7 @@
     }
 
     > input {
-      flex: 0 1 18rem;
+      flex: 0 1 18em;
       min-width: 0;
       margin-inline-end: space(1);
       font-weight: 650;

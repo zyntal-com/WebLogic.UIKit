@@ -1,7 +1,7 @@
 // "Copy code" on the examples: point at one and take the HTML you would write for it, together with the windows and menus it
 // opens. The kit builds elements once it starts, so their source is kept just before that: this file must run first.
 (() => {
-  const BLOCKS = '.wui-main .wui-card:not(.demo-tile *), .wui-main [data-wui="widget"], .wui-main .wui-tiles, .wui-main .wui-stack > .wui-row, .wui-main [data-wui="arrange"]';
+  const BLOCKS = '.wui-full, .wui-main .wui-card:not(.demo-tile *), .wui-main [data-wui="widget"], .wui-main .wui-tiles, .wui-main .wui-stack > .wui-row, .wui-main [data-wui="arrange"], .wui-main [data-wui="hero"], .wui-main [data-demo-code]';
   const source = new WeakMap();
   const byId = new Map();
 
@@ -23,15 +23,18 @@
   const INLINE = new Set(['a', 'b', 'br', 'code', 'i', 'kbd', 'small', 'span', 'strong', 'em']);
   const esc = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   /** What is only of this gallery, or of this one visit, is left out. */
-  const dropped = (name) => /^(data-demo|data-wui-ready|data-gallery|nonce|data-wl-rules|data-wl-values)/.test(name);
+  const dropped = (name) => /^(data-demo|data-dash|data-wui-ready|data-gallery|nonce|data-wl-rules|data-wl-values)/.test(name);
   function open(node) {
     const parts = [...node.attributes].filter(({ name }) => !dropped(name)).map(({ name, value }) => {
-      const short = value.startsWith('data:image/') || value.startsWith('/assets/') ? '/your-picture.jpg' : value; // the gallery's own pictures
-      return short === '' ? name : `${name}="${esc(short).replace(/"/g, '&quot;')}"`;
+      // The gallery's own pictures and files; the demo writes them as "asset:name".
+      const mine = /^(data:(image|audio|video|text|application)\/|\/assets\/|asset:)/.test(value);
+      const short = mine ? value.split(' ').map((one) => '/your-' + (/\.(webm|mp4)$|^data:video/.test(one) ? 'film.webm' : /\.pdf$|^data:application\/pdf/.test(one) ? 'file.pdf' : /^data:audio/.test(one) ? 'sound.mp3' : /^data:text/.test(one) ? 'subtitles.vtt' : 'picture.jpg')).join(' ') : value;
+      const as = name.replace(/^data-lazy-/, '');
+      return short === '' ? as : `${as}="${esc(short).replace(/"/g, '&quot;')}"`;
     });
     return `<${node.localName}${parts.length ? ' ' : ''}${parts.join(' ')}>`;
   }
-  const skip = (node) => node.nodeType === 8 || (node.nodeType === 1 && node.matches('input[type="hidden"][name^="__"], script, style'));
+  const skip = (node) => node.nodeType === 8 || (node.nodeType === 1 && node.matches('input[type="hidden"][name^="__"], script, style, [data-demo-fill], [data-knock], [data-own]'));
   function write(node, depth) {
     if (skip(node)) return [];
     const pad = '  '.repeat(depth);
@@ -63,7 +66,7 @@
         }
       }
     }
-    const addresses = [...new Set(all.flatMap((part) => [part, ...part.querySelectorAll('*')]).flatMap((one) => ['data-src', 'data-save', 'data-read', 'data-send', 'data-wui-send', 'data-wl-save', 'data-check', 'data-lookup'].map((name) => one.getAttribute?.(name))).filter((value) => value?.startsWith('/')))];
+    const addresses = [...new Set(all.flatMap((part) => [part, ...part.querySelectorAll('*')]).flatMap((one) => ['data-src', 'data-save', 'data-read', 'data-send', 'data-wui-send', 'data-wl-save', 'data-check', 'data-lookup', 'data-more', 'data-picture'].map((name) => one.getAttribute?.(name))).filter((value) => value?.startsWith('/')))];
     const note = addresses.length ? `<!-- Needs your server at: ${addresses.join(', ')} -->\n` : '';
     return note + all.map((part) => write(part, 0).join('\n')).join('\n\n') + '\n';
   }
@@ -97,16 +100,39 @@
   const view = make('dialog', { className: 'wui-dialog wui-divided code-view', ariaLabel: 'The code' });
   view.append(head, body, foot);
 
+  const CONTROLS = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="slider"], [role="tab"]';
   let at = null;
   const place = () => {
-    if (!at?.isConnected || !at.checkVisibility()) return void (bar.hidden = true);
+    if (!at?.isConnected || !bar.isConnected || !at.checkVisibility()) return void (bar.hidden = true);
     const box = at.getBoundingClientRect();
     bar.hidden = false;
-    // Riding on the middle of the upper edge: titles stand at the start, tools at the end, controls further down.
+    if (!bar.offsetHeight) return void (bar.hidden = true); // it is somewhere that is not drawn: there is no place to look for
     const under = Math.max(0, document.querySelector('.wui-top')?.getBoundingClientRect().bottom ?? 0);
     if (box.bottom < under + bar.offsetHeight || box.top > innerHeight) return void (bar.hidden = true);
-    bar.style.setProperty('top', `${Math.max(under + 4, box.top - bar.offsetHeight + 8)}px`);
-    bar.style.setProperty('left', `${Math.max(8, box.left + (box.width - bar.offsetWidth) / 2)}px`);
+    const [top, left] = spot(box, under);
+    bar.style.setProperty('top', `${top}px`);
+    bar.style.setProperty('left', `${left}px`);
+  };
+  /** Riding on the middle of the upper edge, unless a control is there: then the nearest place where none is. */
+  // What a menu in a box of its own has scrolled out of sight is in nobody's way.
+  const scrolledAway = (one) => {
+    const nav = one.closest('.wui-side > nav');
+    if (!nav) return false;
+    const [a, b] = [one.getBoundingClientRect(), nav.getBoundingClientRect()];
+    return a.bottom <= b.top || a.top >= b.bottom;
+  };
+  const spot = (box, under) => {
+    const [wide, high] = [bar.offsetWidth, bar.offsetHeight];
+    const busy = [...document.querySelectorAll(CONTROLS)].filter((one) => !bar.contains(one) && !one.contains(at) && one.checkVisibility() && !scrolledAway(one))
+      .map((one) => one.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const tops = [box.top - high + 8, box.top - high - 2, box.bottom - 8, box.bottom + 2].map((y) => Math.max(under + 4, Math.min(y, innerHeight - high - 4)));
+    for (let y = Math.max(under + 4, box.top + 8); y < Math.min(box.bottom, innerHeight) - high; y += high) tops.push(y);
+    const room = box.width - wide;
+    const lefts = [0.5, 0.7, 0.3, 1, 0, 0.85, 0.15].map((share) => Math.max(8, Math.min(box.left + room * share, innerWidth - wide - 8)));
+    for (const y of tops) for (const x of lefts) {
+      if (!busy.some((r) => r.left < x + wide && r.right > x && r.top < y + high && r.bottom > y)) return [y, x];
+    }
+    return [tops[0], lefts[0]];
   };
   const point = (target) => {
     if (bar.contains(target)) return;
@@ -130,10 +156,14 @@
   document.addEventListener('focusin', (event) => {
     if (view.open || bar.contains(event.target)) return;
     point(event.target);
-    if (at && at.nextElementSibling !== bar) at.after(bar);
+    if (at && at.nextElementSibling !== bar) {
+      at.after(bar);
+      place();
+    }
   });
   addEventListener('scroll', () => !bar.hidden && place(), { passive: true, capture: true });
-  addEventListener('hashchange', () => { at = null; place(); });
+  // Another view of a one-file page: the bar leaves the hidden one, where it would have no size.
+  addEventListener('hashchange', () => { at = null; document.body.append(bar); place(); });
   document.addEventListener('DOMContentLoaded', () => document.body.append(bar, view));
   if (document.body && document.readyState !== 'loading') document.body.append(bar, view);
   globalThis.galleryCode = code;

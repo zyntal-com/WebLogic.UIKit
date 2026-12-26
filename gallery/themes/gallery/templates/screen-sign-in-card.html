@@ -1,0 +1,22 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-cover" data-wui="full">
+<img class="wui-full-bg" src="{asset:screen-art-wide.svg}" alt="">
+<div class="wui-full-panel wui-card">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Welcome back</h1>
+<p class="wui-muted">Sign in to see your orders and messages.</p>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/sign-in-card" data-demo-next="screen-welcome">
+{csrf}
+<input type="hidden" name="returnUrl" value="{model:Return_url}">
+<div class="wui-field"><label class="wui-label" for="s-card-mail">E-mail</label><input class="wui-input" id="s-card-mail" name="email" type="email" autocomplete="username" value="{model:Email}" maxlength="200" required></div>
+<div class="wui-field"><label class="wui-label" for="s-card-pass">Password</label><input class="wui-input" id="s-card-pass" name="password" type="password" autocomplete="current-password" required maxlength="200" data-wui="password"></div>
+<div class="wui-row wui-spread"><label class="wui-check"><input class="wui-box" type="checkbox" name="remember" value="true"> Keep me signed in</label><a href="/screen/forgot">Forgot the password?</a></div>
+<button class="wui-button wui-large wui-icon-login" type="submit">Sign in</button>
+<div class="wui-divider"><span>or</span></div>
+<a class="wui-button wui-line wui-icon-users" href="/screen/sign-in-stepped">Sign in with your organisation</a>
+</form>
+<p class="wui-full-foot">New at Harbour? <a href="/screen/register">Create an account</a></p>
+<p class="wui-full-note" data-own>In this gallery any password of 8 letters or more lets you in. Try the word <code>wrong</code> as password, or an address that starts with <code>locked@</code>, <code>waiting@</code> or <code>twostep@</code>.</p>
+</div>
+</main>

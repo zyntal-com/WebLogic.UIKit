@@ -29,6 +29,7 @@
   let count = 0;
   document.addEventListener('click', ({ target }) => {
     if (target.closest?.('[data-demo="celebrate"]')) wui.celebrate(target);
+    if (target.closest?.('[data-demo="print"]')) print();
     if (!target.closest?.('[data-demo="notify"]')) return;
     const tone = ['success', 'info', 'warning', 'danger'][count++ % 4];
     wui.notify({ success: 'The order is saved.', info: 'Two people are looking at this.', warning: 'The stock is low.', danger: 'The printer does not answer.' }[tone], { tone, action: tone === 'success' ? { text: 'Undo' } : null });

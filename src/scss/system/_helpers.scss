@@ -1,0 +1,181 @@
+@use "../core/mixins" as *;
+@use "../core/tokens";
+@use "breakpoints" as *;
+
+// Small ready-made combinations.
+@mixin rules {
+  // Stacks: .wui-hstack is a row, .wui-vstack a column. With a breakpoint they follow the nearest .wui-stack-container.
+  .wui-stack-container {
+    container-type: inline-size;
+  }
+
+  :where(.wui-hstack, .wui-vstack, [class*=":hstack"], [class*=":vstack"]) {
+    --wui-stack-direction: initial;
+    --wui-stack-items: initial;
+  }
+
+  .wui-hstack,
+  .wui-vstack,
+  [class*=":hstack"],
+  [class*=":vstack"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: var(--wui-stack-direction, row);
+    align-items: var(--wui-stack-items, center);
+    align-self: stretch;
+  }
+
+  @include each-container-up using ($at) {
+    #{cls($at, "vstack")} {
+      --wui-stack-direction: column;
+      --wui-stack-items: stretch;
+    }
+
+    #{cls($at, "hstack")} {
+      --wui-stack-direction: row;
+      --wui-stack-items: center;
+    }
+  }
+
+  .wui-vr {
+    display: inline-block;
+    align-self: stretch;
+    width: var(--wui-box-line);
+    min-height: 1em;
+    background: var(--wui-line);
+
+    @media (forced-colors: active) {
+      background: CanvasText;
+    }
+  }
+
+  .wui-focus-ring:focus-visible {
+    @include focus-ring;
+  }
+
+  .wui-hover-lift {
+    @include motion(translate, box-shadow);
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: var(--wui-pop);
+
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -0.25rem;
+      }
+    }
+  }
+
+  // A link with an icon. (.wui-icon-link is the icon named "link", hence this order of words.)
+  .wui-link-icon {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    text-underline-offset: 0.25em;
+
+    > :is(svg, img) {
+      flex: none;
+      width: 1em;
+      height: 1em;
+    }
+  }
+
+  .wui-link-icon-hover {
+    > :is(svg, img, i),
+    &::after {
+      @include motion(translate);
+    }
+
+    &:is(:hover, :focus-visible) {
+      > :is(svg, img, i),
+      &::after {
+        translate: 0.25em 0;
+      }
+
+      &:dir(rtl) {
+        > :is(svg, img, i),
+        &::after {
+          translate: -0.25em 0;
+        }
+      }
+    }
+  }
+
+  // The whole of the nearest positioned box is the link.
+  .wui-stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .wui-text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wui-visually-hidden,
+  .wui-visually-hidden-focusable:not(:focus, :focus-within) {
+    @include hidden-text;
+  }
+
+  .wui-fixed-top,
+  .wui-fixed-bottom {
+    position: fixed;
+    inset-inline: 0;
+    z-index: var(--wui-z-fixed);
+  }
+
+  .wui-fixed-top {
+    top: 0;
+  }
+
+  .wui-fixed-bottom {
+    bottom: 0;
+  }
+
+  @include each-up using ($at) {
+    #{cls($at, "sticky-top")} {
+      position: sticky;
+      top: 0;
+      z-index: var(--wui-z-sticky);
+    }
+
+    #{cls($at, "sticky-bottom")} {
+      position: sticky;
+      bottom: 0;
+      z-index: var(--wui-z-sticky);
+    }
+  }
+
+  // .wui-theme-* paint with the tone of the element or its surroundings (.wui-success, .wui-danger …).
+  .wui-theme-reset {
+    --wui-tone: var(--wui-accent);
+    --wui-on-tone: var(--wui-on-accent);
+    @include tokens.roles;
+  }
+
+  .wui-theme-contrast {
+    background-color: var(--wui-tone);
+    color: var(--wui-on-tone);
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .wui-theme-subtle {
+    background-color: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+  }
+
+  .wui-theme-muted {
+    background-color: var(--wui-tone-soft-hover);
+    color: var(--wui-tone-text);
+  }
+
+  .wui-theme-border {
+    border: var(--wui-box-line) solid var(--wui-tone-edge);
+  }
+}

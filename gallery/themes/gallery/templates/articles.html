@@ -1,0 +1,141 @@
+{layout:layouts/main}
+<div class="wui-stack wui-sift" id="art">
+<div class="wui-row wui-spread wui-page-head">
+  <div>
+    <p class="wui-kicker">The Harbour journal</p>
+    <h1>From the workshop</h1>
+    <p class="wui-lede">How we make things, how to look after them, and what is new on the quay.</p>
+  </div>
+  <div class="wui-find"><div class="wui-adorn wui-icon-search"><input class="wui-input" type="search" aria-label="Search the journal" placeholder="Search the journal" data-wui="filter" data-of="art-list" data-items="[data-story]"></div></div>
+</div>
+<div class="wui-row wui-chips" role="radiogroup" aria-label="Show">
+  <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-any" checked>Everything</label>
+  <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-1">Workshop</label>
+  <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-2">Guides</label>
+  <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-3">News</label>
+  <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-4">People</label>
+</div>
+<div class="wui-stack" id="art-list">
+<article class="wui-card wui-top-story" data-story data-page="1" data-sift="1 5">
+  <img class="wui-cover" src="{asset:reading-bench.svg}" alt="A workbench with a plane, shavings and tools on the wall">
+  <div class="wui-card-body">
+    <p class="wui-kicker"><span class="wui-badge">Featured</span> Workshop</p>
+    <h2 class="wui-h2"><a class="wui-cover-link" href="/article">The table that takes three weeks</a></h2>
+    <p class="wui-lede">Nothing in it is difficult. It is only slow: the wood has to rest, the joints have to fit dry, and the oil has to sink in.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-jonas.svg}" alt=""></span><span><strong>Jonas Reed</strong><small><time datetime="2026-12-18">18 December</time> · 8 min read</small></span></div>
+  </div>
+</article>
+<div class="wui-grid wui-stories">
+<article class="wui-card wui-story" data-story data-page="1" data-sift="2 5">
+  <img class="wui-cover" src="{asset:reading-oil.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Guides</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">Oil an oak table once a year, and leave it alone</a></h2>
+    <p class="wui-muted">Ten quiet minutes with a cloth do more than any polish. What to use and when to stop.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-jonas.svg}" alt=""></span><span><strong>Jonas Reed</strong><small><time datetime="2026-12-12">12 December</time> · 4 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="1" data-sift="2 6">
+  <img class="wui-cover" src="{asset:reading-knot.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Guides</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">Three knots that are worth your hands</a></h2>
+    <p class="wui-muted">A bowline, a cleat hitch and the one everybody gets wrong on the first try.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-ida.svg}" alt=""></span><span><strong>Ida Quist</strong><small><time datetime="2026-12-04">4 December</time> · 3 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="1" data-sift="1 7">
+  <img class="wui-cover" src="{asset:reading-lamp.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Workshop</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">A second life for the harbour signals</a></h2>
+    <p class="wui-muted">The old lanterns came in rusty and dented. Forty of them now light kitchen tables.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-maren.svg}" alt=""></span><span><strong>Maren Holt</strong><small><time datetime="2026-11-27">27 November</time> · 6 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="1" data-sift="3 6">
+  <img class="wui-cover" src="{asset:reading-sails.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">News</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">Evening classes start again in February</a></h2>
+    <p class="wui-muted">Varnish on Mondays, rope on Wednesdays, and a sail loft open on the last Saturday.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-ida.svg}" alt=""></span><span><strong>Ida Quist</strong><small><time datetime="2026-11-19">19 November</time> · 2 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="1" data-sift="4 5">
+  <img class="wui-cover" src="{asset:reading-chair.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">People</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">Ida has mended four hundred chairs</a></h2>
+    <p class="wui-muted">She still counts them in pencil on the wall behind the clamps.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-maren.svg}" alt=""></span><span><strong>Maren Holt</strong><small><time datetime="2026-11-08">8 November</time> · 5 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="1" data-sift="1">
+  <img class="wui-cover" src="{asset:reading-boat.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Workshop</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">Varnishing in a cold shed</a></h2>
+    <p class="wui-muted">Why we warm the tin and not the room, and what a draught does to a wet coat.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-jonas.svg}" alt=""></span><span><strong>Jonas Reed</strong><small><time datetime="2026-10-29">29 October</time> · 7 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="2" data-sift="1 5">
+  <img class="wui-cover" src="{asset:reading-oak.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">Workshop</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">The floor that became six tables</a></h2>
+    <p class="wui-muted">Oak from an old grain loft, with the nail holes kept where they were.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-maren.svg}" alt=""></span><span><strong>Maren Holt</strong><small><time datetime="2026-10-14">14 October</time> · 5 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="2" data-sift="3">
+  <img class="wui-cover" src="{asset:reading-quay.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">News</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">The new quay opens in May</a></h2>
+    <p class="wui-muted">Room for forty more boats, a café on the corner and our second door.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-ida.svg}" alt=""></span><span><strong>Ida Quist</strong><small><time datetime="2026-10-02">2 October</time> · 2 min</small></span></div>
+  </div>
+</article>
+<article class="wui-card wui-story" data-story data-page="2" data-sift="4 5">
+  <img class="wui-cover" src="{asset:reading-bench.svg}" alt="" width="640" height="400">
+  <div class="wui-card-body">
+    <p class="wui-kicker">People</p>
+    <h2 class="wui-h3"><a class="wui-cover-link" href="/article">A morning at Jonas's bench</a></h2>
+    <p class="wui-muted">Coffee first, then the plane iron. He sharpens before anything else is touched.</p>
+    <div class="wui-byline"><span class="wui-avatar" aria-hidden="true"><img src="{asset:reading-ida.svg}" alt=""></span><span><strong>Ida Quist</strong><small><time datetime="2026-09-18">18 September</time> · 4 min</small></span></div>
+  </div>
+</article>
+</div>
+</div>
+<p class="wui-muted wui-sift-none">Nothing here yet.</p>
+<div class="wui-sift-pager" role="radiogroup" aria-label="Page">
+  <ul class="wui-pager">
+    <li><label><input type="radio" name="art-page" class="wui-sift-page-1" checked><span>1</span></label></li>
+    <li><label><input type="radio" name="art-page" class="wui-sift-page-2"><span>2</span></label></li>
+  </ul>
+</div>
+<div class="wui-grid wui-wide-cells">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Topics</h2></div>
+    <div class="wui-card-body">
+      <div class="wui-chips" role="radiogroup" aria-label="Topics">
+        <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-5">Oak</label>
+        <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-6">Rope and knots</label>
+        <label class="wui-chip"><input type="radio" name="art-show" class="wui-sift-7">Lamps</label>
+      </div>
+    </div>
+  </section>
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>One letter a month</h2></div>
+    <div class="wui-card-body">
+      <form class="wui-stack" method="post" action="/articles/subscribe">
+        {csrf}
+        <p class="wui-muted">The newest story and the dates of the classes. Nothing else.</p>
+        <div class="wui-row wui-field-row"><input class="wui-input" type="email" name="email" autocomplete="email" aria-label="Your e-mail" placeholder="you@example.com" required><button class="wui-button" type="submit">Subscribe</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+</div>

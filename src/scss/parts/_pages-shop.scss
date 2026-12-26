@@ -1,0 +1,1107 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+// Whole pages of a shop: hero, features, quotes, plans, product cards, filters, buy box, checkout, invoice, results and
+// error pages. CSS only; all colours are the theme's.
+@mixin rules {
+  // ── The page ──
+  .wui-canvas {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    gap: space(6);
+  }
+
+  .wui-canvas.wui-narrow,
+  .wui-canvas .wui-narrow {
+    width: 100%;
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+
+  .wui-fill {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wui-lead {
+    color: var(--wui-muted);
+    font-size: 1.125em;
+    text-wrap: pretty;
+  }
+
+  .wui-section-head {
+    justify-self: center;
+    max-width: 40rem;
+    padding-block-start: space(3);
+    text-align: center;
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+
+    > .wui-kicker {
+      justify-content: center;
+    }
+  }
+
+  // ── Hero ──
+  .wui-shop-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr));
+    overflow: hidden;
+  }
+
+  .wui-shop-hero-words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+
+    h1 {
+      margin-block-end: space(4);
+      font-size: clamp(1.9rem, 1rem + 2.6vw, 3.1rem);
+      line-height: 1.1;
+    }
+  }
+
+  .wui-shop-hero-picture {
+    min-height: 14rem;
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .wui-shop-hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(5);
+    margin: space(6) 0 0;
+    padding: 0;
+    color: var(--wui-muted);
+    font-size: 0.9em;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+    }
+  }
+
+  // ── Features, quotes and a picture with words ──
+  .wui-feature h3 {
+    margin-block-end: space(2);
+  }
+
+  .wui-feature p {
+    margin: 0;
+  }
+
+  .wui-feature-icon {
+    display: grid;
+    place-items: center;
+    width: 3em;
+    height: 3em;
+    margin-block-end: space(4);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+
+    &::before {
+      width: 1.6em;
+      height: 1.6em;
+    }
+  }
+
+  .wui-quote {
+    display: grid;
+    margin: 0;
+
+    > .wui-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: space(4);
+    }
+
+    blockquote {
+      flex: 1;
+      margin: 0;
+      font-family: var(--wui-font-head);
+      font-size: 1.125em;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    figcaption {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+
+      small {
+        display: block;
+      }
+    }
+  }
+
+  .wui-showcase {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
+    align-items: center;
+    overflow: hidden;
+
+    > .wui-card-body {
+      padding: clamp(1.25rem, 3vw, 2.5rem);
+    }
+  }
+
+  .wui-showcase-picture {
+    align-self: stretch;
+    min-height: 12rem;
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // ── A band that asks for something, on the accent colour ──
+  .wui-cta {
+    border-color: transparent;
+    background: var(--wui-tone) var(--wui-gloss);
+    color: var(--wui-on-tone);
+
+    > .wui-card-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(5);
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    h2,
+    p {
+      margin: 0 0 space(2);
+    }
+
+    .wui-cta-main {
+      border-color: var(--wui-on-tone);
+      background: var(--wui-on-tone);
+      color: var(--wui-tone);
+
+      &:hover {
+        background: color-mix(in oklab, var(--wui-on-tone) 88%, var(--wui-tone));
+      }
+
+      &:focus-visible {
+        outline-color: var(--wui-on-tone);
+      }
+    }
+  }
+
+  // ── Footer ──
+  .wui-foot-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+    gap: space(6);
+
+    ul {
+      display: grid;
+      gap: space(1.5);
+      margin: space(3) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+  }
+
+  .wui-foot-name {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    margin-block-end: space(2);
+    font: var(--wui-head-weight) 1.3em / 1.2 var(--wui-font-head);
+    text-transform: var(--wui-head-case);
+  }
+
+  .wui-foot-end {
+    margin: space(5) 0 0;
+    padding-block-start: space(3);
+    border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+  }
+
+  // ── Plans ──
+  .wui-period {
+    .wui-if-year {
+      display: none;
+    }
+
+    &:has(input[value="year"]:checked) {
+      .wui-if-year {
+        display: inline;
+      }
+
+      .wui-if-month {
+        display: none;
+      }
+    }
+  }
+
+  .wui-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+    gap: space(5);
+
+    h2 {
+      margin: 0;
+      font-size: 1.35em;
+    }
+  }
+
+  .wui-plan > .wui-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: space(3);
+    height: 100%;
+
+    > p {
+      margin: 0;
+    }
+
+    form,
+    form > .wui-button {
+      width: 100%;
+    }
+  }
+
+  .wui-plan-best {
+    border-color: var(--wui-tone);
+    box-shadow: 0 0 0 2px var(--wui-tone);
+  }
+
+  .wui-plan-price strong {
+    font: var(--wui-head-weight) 2.75em / 1.1 var(--wui-font-number);
+  }
+
+  .wui-plan-note {
+    font-size: 0.875em;
+  }
+
+  .wui-ticks {
+    display: grid;
+    gap: space(2);
+    margin: space(2) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: space(2.5);
+      align-items: start;
+
+      &::before {
+        margin-block-start: 0.15em;
+        color: var(--wui-tone-text);
+      }
+    }
+  }
+
+  .wui-matrix {
+    :is(th, td):not(:first-child) {
+      text-align: center;
+    }
+
+    tbody th {
+      font-weight: 500;
+    }
+
+    @media (width < #{settings.$narrow}) {
+      font-size: 0.8125em;
+
+      :is(th, td) {
+        padding-inline: space(1);
+        white-space: normal;
+        overflow-wrap: break-word;
+        letter-spacing: 0;
+      }
+    }
+
+    .wui-matrix-group th {
+      padding-block-start: space(5);
+      color: var(--wui-tone-text);
+      font-weight: 700;
+      text-align: start;
+    }
+
+    .wui-yes {
+      display: inline-flex;
+      color: var(--wui-tone-text);
+    }
+  }
+
+  // ── Products ──
+  .wui-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wui-min, 14em)), 1fr));
+    gap: space(5);
+  }
+
+  .wui-product {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    > .wui-card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: space(1.5);
+    }
+
+    :is(h2, h3) {
+      margin: 0;
+      font-size: 1.1em;
+
+      a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    p {
+      flex: 1;
+      margin: 0;
+      font-size: 0.9em;
+    }
+  }
+
+  .wui-product-picture {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+
+    > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      @include motion(scale);
+    }
+
+    .wui-product:hover > & > img {
+      scale: 1.04;
+    }
+  }
+
+  .wui-product-flag {
+    position: absolute;
+    inset-block-start: space(3);
+    inset-inline-start: space(3);
+  }
+
+  .wui-product-buy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: space(2);
+  }
+
+  .wui-price {
+    margin: 0;
+
+    // Each amount keeps its own order in a right to left page.
+    strong,
+    s {
+      unicode-bidi: isolate;
+    }
+
+    strong {
+      font-family: var(--wui-font-number);
+      font-size: 1.15em;
+      white-space: nowrap;
+    }
+
+    s {
+      color: var(--wui-muted);
+      font-size: 0.875em;
+      white-space: nowrap;
+    }
+  }
+
+  .wui-price-large strong {
+    font-size: 2em;
+  }
+
+  .wui-stars {
+    color: color-mix(in oklab, var(--wui-warning) 85%, var(--wui-ink));
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    unicode-bidi: isolate;
+
+    > span > span {
+      color: color-mix(in oklab, var(--wui-ink) 22%, var(--wui-surface));
+    }
+  }
+
+  // ── A side column beside the content, under or over it when there is no room ──
+  .wui-with-aside {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(5);
+    align-items: flex-start;
+
+    > .wui-aside {
+      flex: 1 1 15em;
+      min-width: 0;
+    }
+
+    > .wui-content {
+      flex: 999 1 min(100%, 30em);
+      min-width: 0;
+    }
+  }
+
+  // ── Filtering without script: input[data-facet="x"] shows only .wui-facet-item with x in data-facets ──
+  @each $facet in "1", "2", "3", "4", "5", "6", "7", "8", "s", "o" {
+    .wui-facets:has(input[data-facet="#{$facet}"]:checked) .wui-facet-item:not([data-facets~="#{$facet}"]) {
+      display: none;
+    }
+  }
+
+  // The count of the search field counts only the words; it is still read out, not shown.
+  .wui-facets .wui-filter-count {
+    @include hidden-text;
+  }
+
+  // ── One product: pictures and the box to buy it ──
+  .wui-duo {
+    display: grid;
+    gap: space(5);
+    align-items: start;
+
+    @media (width >= #{settings.$narrow * 1.5}) {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+  }
+
+  .wui-duo-even {
+    @media (width >= #{settings.$narrow * 1.5}) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .wui-pview-stage > * {
+    display: none;
+  }
+
+  .wui-pview:not(:has(.wui-thumbs :checked)) .wui-pview-stage > :first-child {
+    display: block;
+  }
+
+  @for $i from 1 through 8 {
+    .wui-pview:has(.wui-thumbs label:nth-child(#{$i}) :checked) .wui-pview-stage > :nth-child(#{$i}) {
+      display: block;
+    }
+  }
+
+  .wui-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: space(2);
+    margin-block-start: space(3);
+
+    label {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: var(--wui-round-pop);
+      cursor: pointer;
+
+      &:has(:checked) {
+        border-color: var(--wui-tone);
+      }
+
+      &:has(:focus-visible) {
+        @include focus-ring;
+      }
+    }
+
+    input {
+      @include hidden-text;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  .wui-buybox {
+    h1 {
+      margin-block-end: space(2);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .wui-choice-row,
+  .wui-options {
+    display: grid;
+    gap: space(3);
+  }
+
+  .wui-choice-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+  }
+
+  .wui-choice-row,
+  .wui-options {
+    .wui-option-card > span {
+      flex: 1;
+      min-width: 0;
+    }
+
+    small {
+      display: block;
+    }
+  }
+
+  .wui-buy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+
+    > .wui-button {
+      flex: 1 1 10em;
+    }
+  }
+
+  .wui-assurances {
+    display: grid;
+    gap: space(3);
+    margin: 0;
+    padding: space(4) 0 0;
+    border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+
+      &::before {
+        width: 1.5em;
+        height: 1.5em;
+        color: var(--wui-tone-text);
+      }
+    }
+
+    small {
+      display: block;
+    }
+  }
+
+  .wui-specs {
+    display: grid;
+    align-content: start;
+    margin: 0;
+
+    > div {
+      display: flex;
+      gap: space(4);
+      justify-content: space-between;
+      padding-block: space(2);
+      border-block-end: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+    }
+
+    dt {
+      color: var(--wui-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      text-align: end;
+    }
+  }
+
+  .wui-reviews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr));
+    gap: space(6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      align-content: start;
+      gap: space(2);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .wui-who small {
+    display: block;
+  }
+
+  // ── Basket lines and sums ──
+  .wui-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    container-type: inline-size;
+
+    > li {
+      display: grid;
+      grid-template-columns: 6em minmax(0, 1fr) auto minmax(5.5em, auto) auto;
+      gap: space(4);
+      align-items: center;
+      padding-block: space(3);
+    }
+
+    > li + li {
+      border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+    }
+
+    img {
+      display: block;
+      border-radius: var(--wui-round-pop);
+    }
+
+    @container (width < 34em) {
+      > li {
+        grid-template-columns: 4.5em minmax(0, 1fr) auto;
+        gap: space(2) space(3);
+      }
+
+      li > .wui-line-what {
+        grid-column: 2;
+      }
+
+      li > .wui-close {
+        grid-area: 1 / 3;
+        align-self: start;
+      }
+
+      li > .wui-counter {
+        grid-column: 1 / 3;
+
+        > input {
+          width: 3.5rem;
+        }
+      }
+
+      li > .wui-line-total {
+        grid-column: 3;
+      }
+    }
+  }
+
+  // Too narrow for words beside a picture: they go under it, across the whole line.
+  .wui-lines:not(.wui-lines-small) {
+    @container (width < 17em) {
+      > li {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        > img {
+          grid-area: 1 / 1;
+          width: 4.5rem;
+        }
+
+        > .wui-close {
+          grid-area: 1 / 2;
+        }
+
+        > .wui-line-what {
+          grid-column: 1 / -1;
+        }
+
+        > .wui-counter {
+          grid-column: 1;
+        }
+
+        > .wui-line-total {
+          grid-column: 2;
+        }
+      }
+    }
+  }
+
+  .wui-lines-small > li {
+    grid-template-columns: 4em minmax(0, 1fr) auto;
+    gap: space(3);
+  }
+
+  .wui-lines.wui-lines-small > li > * {
+    grid-area: auto;
+  }
+
+  .wui-lines-small {
+    @container (width < 17em) {
+      > li {
+        grid-template-columns: 4rem minmax(0, 1fr);
+      }
+
+      > li > :is(.wui-line-what, .wui-line-total) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .wui-line-what {
+    min-width: 0;
+
+    > * {
+      display: block;
+    }
+
+    a {
+      color: inherit;
+    }
+  }
+
+  .wui-line-total {
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .wui-sum {
+    display: grid;
+    gap: space(2);
+    margin: 0;
+
+    > div {
+      display: flex;
+      gap: space(4);
+      justify-content: space-between;
+    }
+
+    dd {
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    > .wui-sum-total {
+      padding-block-start: space(3);
+      border-block-start: max(2px, var(--wui-rule)) solid var(--wui-ink);
+      font-size: 1.25em;
+      font-weight: 700;
+    }
+  }
+
+  .wui-inline-icon {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    margin: 0;
+    font-size: 0.875em;
+  }
+
+  // ── Checkout in steps: the address says which step, :target shows it; without any, the first ──
+  .wui-checkout-step {
+    display: none;
+    scroll-margin-block-start: 8rem;
+  }
+
+  .wui-checkout-step:target,
+  .wui-checkout-steps:not(:has(> :target)) > .wui-checkout-step:first-of-type {
+    display: block;
+  }
+
+  .wui-checkout-nav .wui-step a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .wui-checkout:not(:has(.wui-checkout-step:target)) .wui-step:first-child,
+  .wui-checkout:has(.wui-checkout-step:first-of-type:target) .wui-step:first-child {
+    color: var(--wui-ink);
+    font-weight: 650;
+
+    &::before {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  @for $i from 2 through 6 {
+    .wui-checkout:has(.wui-checkout-step:nth-of-type(#{$i}):target) .wui-step {
+      &:nth-child(#{$i}) {
+        color: var(--wui-ink);
+        font-weight: 650;
+
+        &::before {
+          border-color: var(--wui-tone);
+          background: var(--wui-tone);
+          color: var(--wui-on-tone);
+        }
+      }
+
+      &:nth-child(-n + #{$i - 1}) {
+        color: var(--wui-tone-text);
+
+        &::before {
+          content: "✓" / "done";
+        }
+      }
+    }
+  }
+
+  .wui-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(13em, 40%)), 1fr)); // two at most
+    gap: space(4);
+
+    > .wui-wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .wui-option-cost {
+    white-space: nowrap;
+  }
+
+  // ── Thank you ──
+  .wui-thanks > .wui-card-body {
+    display: grid;
+    justify-items: center;
+    gap: space(3);
+    padding-block: space(8);
+    text-align: center;
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .wui-thanks-mark {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+
+    &::before {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+
+  .wui-order-number {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: center;
+  }
+
+  // ── Invoice ──
+  .wui-invoice > .wui-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(6);
+    padding: clamp(1.25rem, 5vw, 3.5rem);
+
+    address {
+      color: var(--wui-muted);
+      font-style: normal;
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 space(2);
+    }
+
+    h2 {
+      font-size: 0.875em;
+    }
+  }
+
+  .wui-invoice-head,
+  .wui-invoice-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(5);
+    justify-content: space-between;
+  }
+
+  .wui-invoice-title {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  .wui-invoice-facts > .wui-specs {
+    flex: 0 1 18em;
+  }
+
+  // Figures stand close, so large text still fits a small paper.
+  .wui-invoice-table :is(th, td) {
+    padding-inline: space(2);
+  }
+
+  .wui-invoice-table tbody th {
+    font-weight: 600;
+
+    small {
+      display: block;
+      font-weight: 400;
+    }
+  }
+
+  // On a phone each line is a small record; its name and note stay together at the start.
+  @media screen and (width < #{settings.$narrow}) {
+    .wui-invoice-table.wui-table-stack tbody tr:nth-child(n) > th {
+      display: block;
+      text-align: start;
+    }
+  }
+
+  .wui-invoice-sum {
+    justify-self: end;
+    width: min(100%, 18rem);
+  }
+
+  .wui-invoice-foot p {
+    margin: 0;
+    color: var(--wui-muted);
+    font-size: 0.9em;
+  }
+
+  // ── Search results ──
+  .wui-results {
+    display: grid;
+    gap: space(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-result > .wui-card-body {
+    display: flex;
+    gap: space(4);
+    align-items: start;
+    padding: space(4);
+
+    > img,
+    > .wui-result-icon {
+      flex: none;
+      width: clamp(4rem, 18vw, 8rem);
+      aspect-ratio: 4 / 3;
+      border-radius: var(--wui-round-pop);
+    }
+
+    > div {
+      min-width: 0;
+    }
+
+    h2 {
+      margin: 0 0 space(1);
+      font-size: 1.1em;
+    }
+
+    p {
+      margin: 0 0 space(1);
+    }
+  }
+
+  .wui-result-icon {
+    display: grid;
+    place-items: center;
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+
+    &::before {
+      width: 2em;
+      height: 2em;
+    }
+  }
+
+  // ── Error, offline and maintenance ──
+  .wui-status {
+    justify-self: center;
+    width: min(100%, 44rem);
+    text-align: center;
+
+    > .wui-card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: space(3);
+      padding: clamp(1.25rem, 5vw, 3rem);
+
+      > * {
+        margin: 0;
+      }
+
+      > img {
+        width: min(100%, 24rem);
+        border-radius: var(--wui-round-box);
+      }
+    }
+  }
+
+  .wui-status-form {
+    width: min(100%, 24rem);
+    padding-block-start: space(3);
+  }
+
+  .wui-status-list {
+    text-align: start;
+  }
+}
+
+// Paper gets the invoice alone. Included in wui.special, so that it also beats the layout classes.
+@mixin print-rules {
+  @media print {
+    .wui .wui-no-print {
+      display: none;
+    }
+
+    .wui-invoice {
+      border: 0;
+      outline: 0;
+      background: none;
+
+      > .wui-card-body {
+        padding: 0;
+      }
+    }
+
+    .wui-invoice::after {
+      display: none;
+    }
+
+    .wui-main:has(.wui-invoice) {
+      padding: 0;
+    }
+  }
+}

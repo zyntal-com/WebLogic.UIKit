@@ -344,7 +344,13 @@ The files are sent with the form, and the server checks them. Outside a WebLogic
 ### Large files in parts
 
 `[WebFile(InParts = true)]` sends each file before the form, in parts, with progress, pause, and it goes on by itself after a
-lost connection. **This needs a CL.WebLogic version that is not released yet**; until then files are sent with the form.
+lost connection. **This needs CL.WebLogic 5.2.35-preview or newer**; with an older version files are sent with the form.
+
+Three files are sent at a time. WebLogic keeps at most 50 waiting uploads for one visitor (`PartUploadMaxWaitingPerVisitor`),
+and limits their bytes together, so the field holds the rest back until earlier ones are sent with their form or taken out.
+The first press on send says so when files are left; the next one sends the form without them, and they are uploaded
+afterwards. A form that goes to another page after saving leaves them behind, so set `MaxFiles` to 50 or less there. A site
+that lowers the number of files gets a wait of its own: the server says there is no room, and the file stands in line.
 
 WebLogic writes these attributes on the field. You do not write them.
 

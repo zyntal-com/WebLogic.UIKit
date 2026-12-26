@@ -1,0 +1,395 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Utilities</h1></div>
+<p class="wui-muted">One class, one job. Spacing follows the size, colours follow the theme and light or dark, and layout classes take a breakpoint: wui-md:d-none.</p>
+
+<h2>Display</h2>
+<p class="wui-muted">d-none, inline, inline-block, block, grid, inline-grid, flex, inline-flex, table, table-row, table-cell, contents, flow-root; each also from a breakpoint.</p>
+<div data-demo-code>
+  <span id="u-dblock" class="wui-d-block wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">a span as a block</span>
+  <div class="wui-d-none wui-md:d-block wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">only from md</div>
+  <div class="wui-md:d-none wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">only below md</div>
+</div>
+<h2>Flex</h2>
+<p class="wui-muted">Direction, wrapping, growing and shrinking, filling.</p>
+<div id="u-dir" class="wui-d-flex wui-flex-column wui-md:flex-row wui-gap-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<div class="wui-d-flex wui-flex-row-reverse wui-gap-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<div class="wui-d-flex wui-gap-3" data-demo-code>
+  <div class="wui-flex-fill wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">fill</div>
+  <div class="wui-flex-grow-1 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">grow-1</div>
+  <div class="wui-flex-shrink-0 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">shrink-0</div>
+</div>
+<h2>Justify and align</h2>
+<p class="wui-muted">justify-content, justify-items, justify-self, align-items, align-content, align-self, place-items.</p>
+<div id="u-justify" class="wui-d-flex wui-justify-content-between wui-align-items-center wui-gap-3 wui-border wui-rounded wui-p-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two<br>lines</div>
+  <div class="wui-align-self-end wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">end</div>
+</div>
+<div class="wui-d-grid wui-grid-cols-3 wui-place-items-center wui-gap-3 wui-border wui-rounded wui-p-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<div class="wui-d-grid wui-grid-cols-3 wui-justify-items-end wui-gap-3 wui-border wui-rounded wui-p-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">end</div>
+  <div class="wui-justify-self-start wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">start</div>
+  <div class="wui-justify-self-center wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">center</div>
+</div>
+<div class="wui-d-flex wui-flex-wrap wui-align-content-between gallery-tall wui-gap-3 wui-border wui-rounded wui-p-3" data-demo-code>
+  <div class="wui-w-50 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-w-50 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-w-50 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<h2>Grid tracks</h2>
+<p class="wui-muted">grid-cols-1, 2, 3, 4, 6 and subgrid, grid-cols-fill across all of them, grid-auto-flow.</p>
+<div id="u-tracks" class="wui-d-grid wui-grid-cols-2 wui-md:grid-cols-4 wui-gap-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">four</div>
+  <div class="wui-grid-cols-fill wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">grid-cols-fill</div>
+</div>
+<div class="wui-d-grid wui-grid-auto-flow-column wui-gap-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<h2>Order</h2>
+<p class="wui-muted">first, 0 to 5, last.</p>
+<div class="wui-d-flex wui-gap-3" data-demo-code>
+  <div class="wui-order-3 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">third</div>
+  <div class="wui-order-1 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">first</div>
+  <div class="wui-order-2 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">second</div>
+</div>
+<h2>Spacing</h2>
+<p class="wui-muted">m, mx, my, mt, me, mb, ms and p the same way, steps 0 to 12 of the theme's unit, auto for margins, n1 and n2 for negative me and ms. They turn with right-to-left text.</p>
+<div class="wui-border wui-rounded" data-demo-code>
+  <div id="u-ms" class="wui-ms-12 wui-me-3 wui-my-3 wui-p-2 wui-md:p-6 wui-border wui-rounded wui-bg-subtle-primary">ms-12 me-3 my-3 p-2 md:p-6</div>
+  <div class="wui-mx-auto wui-w-50 wui-mb-3 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">mx-auto</div>
+</div>
+<h2>Gap</h2>
+<p class="wui-muted">gap, row-gap and column-gap, for flex and grid.</p>
+<div id="u-gap" class="wui-d-flex wui-gap-12" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<div id="u-gap2" class="wui-d-grid wui-grid-cols-2 wui-row-gap-1 wui-column-gap-8" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<h2>Space between</h2>
+<p class="wui-muted">space-x and space-y put a margin between children that are not in a flex or grid.</p>
+<div id="u-space" class="wui-space-y-3" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<div class="wui-d-flex wui-space-x-6" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+</div>
+<h2>Dividers</h2>
+<p class="wui-muted">divide-x and divide-y draw a line between children.</p>
+<div id="u-divide" class="wui-divide-y wui-border wui-rounded" data-demo-code>
+  <p class="wui-p-3 wui-m-0">one</p>
+  <p class="wui-p-3 wui-m-0">two</p>
+  <p class="wui-p-3 wui-m-0">three</p>
+</div>
+<div class="wui-d-flex wui-divide-x" data-demo-code>
+  <span class="wui-px-5">one</span>
+  <span class="wui-px-5">two</span>
+  <span class="wui-px-5">three</span>
+</div>
+<h2>Width and height</h2>
+<p class="wui-muted">w-1 to 12 (rem at size M), 25, 50, 75, 100, auto, min, max, fit; h-, max-, min-, and viewport units vw, dvw, vh, dvh.</p>
+<div data-demo-code>
+  <div id="u-w50" class="wui-w-50 wui-mb-3 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">w-50</div>
+  <div class="wui-w-fit wui-mb-3 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">w-fit</div>
+  <div id="u-w12" class="wui-w-12 wui-mb-3 wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">w-12</div>
+</div>
+<h2>Text</h2>
+<p class="wui-muted">Alignment (by breakpoint), case, wrapping, truncation, line height, weight, style, numbers.</p>
+<div data-demo-code>
+  <p id="u-text" class="wui-text-start wui-md:text-center">start, centred from md</p>
+  <p class="wui-text-end">end</p>
+  <p class="wui-text-uppercase">uppercase</p>
+  <p class="wui-text-capitalize">capitalize every word</p>
+  <p class="wui-text-lowercase">LOWERCASE</p>
+  <p class="wui-fw-bold wui-fst-italic">bold and italic</p>
+  <p class="wui-fw-light">light <span class="wui-fw-medium">medium</span> <span class="wui-fw-semibold">semibold</span></p>
+  <p class="wui-lh-lg wui-text-balance">lh-lg with balanced wrapping</p>
+  <p class="wui-font-monospace wui-font-tabular-nums">monospace 1234567890</p>
+  <p class="wui-text-truncate wui-w-12">A long line that is cut off with three dots at the end</p>
+</div>
+<h2>Font size</h2>
+<p class="wui-muted">fs- sets the size; text- sets the size and its line height. xs to 6xl, as steps of the theme's text size.</p>
+<div data-demo-code>
+  <div id="u-xs" class="wui-text-xs">text-xs</div>
+  <div id="u-sm" class="wui-text-sm">text-sm</div>
+  <div id="u-md" class="wui-text-md">text-md</div>
+  <div id="u-lg" class="wui-text-lg">text-lg</div>
+  <div id="u-xl" class="wui-text-xl">text-xl</div>
+  <div id="u-2xl" class="wui-text-2xl">text-2xl</div>
+  <div id="u-3xl" class="wui-text-3xl">text-3xl</div>
+  <div id="u-4xl" class="wui-text-4xl">text-4xl</div>
+  <div id="u-5xl" class="wui-text-5xl">text-5xl</div>
+  <div id="u-6xl" class="wui-text-6xl">text-6xl</div>
+</div>
+<h2>Text colour</h2>
+<p class="wui-muted">fg-, fg-emphasis-, fg-contrast- and fg-opacity-.</p>
+<div id="u-fg" class="wui-row" data-demo-code>
+  <span class="wui-fg-primary">primary</span>
+  <span class="wui-fg-second">second</span>
+  <span class="wui-fg-success">success</span>
+  <span class="wui-fg-warning">warning</span>
+  <span class="wui-fg-danger">danger</span>
+  <span class="wui-fg-info">info</span>
+  <span class="wui-fg-neutral">neutral</span>
+  <span class="wui-fg-body">body</span>
+  <span class="wui-fg-muted">muted</span>
+</div>
+<div class="wui-row" data-demo-code>
+  <span class="wui-fg-emphasis-primary">primary</span>
+  <span class="wui-fg-emphasis-second">second</span>
+  <span class="wui-fg-emphasis-success">success</span>
+  <span class="wui-fg-emphasis-warning">warning</span>
+  <span class="wui-fg-emphasis-danger">danger</span>
+  <span class="wui-fg-emphasis-info">info</span>
+  <span class="wui-fg-emphasis-neutral">neutral</span>
+</div>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-3 wui-rounded wui-bg-primary wui-fg-contrast-primary">primary</div>
+  <div class="wui-p-3 wui-rounded wui-bg-second wui-fg-contrast-second">second</div>
+  <div class="wui-p-3 wui-rounded wui-bg-success wui-fg-contrast-success">success</div>
+  <div class="wui-p-3 wui-rounded wui-bg-warning wui-fg-contrast-warning">warning</div>
+  <div class="wui-p-3 wui-rounded wui-bg-danger wui-fg-contrast-danger">danger</div>
+  <div class="wui-p-3 wui-rounded wui-bg-info wui-fg-contrast-info">info</div>
+  <div class="wui-p-3 wui-rounded wui-bg-neutral wui-fg-contrast-neutral">neutral</div>
+</div>
+<div class="wui-row" data-demo-code>
+  <span class="wui-fg-danger wui-fg-opacity-100">opacity 100</span>
+  <span class="wui-fg-danger wui-fg-opacity-75">opacity 75</span>
+  <span class="wui-fg-danger wui-fg-opacity-50">opacity 50</span>
+  <span class="wui-fg-danger wui-fg-opacity-25">opacity 25</span>
+</div>
+<h2>Background</h2>
+<p class="wui-muted">bg-, bg-subtle-, bg-muted-, bg-opacity- and bg-gradient.</p>
+<div id="u-subtle" class="wui-row" data-demo-code>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-primary">primary</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-second">second</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-success">success</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-warning">warning</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-danger">danger</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-info">info</span>
+  <span class="wui-p-3 wui-rounded wui-bg-subtle-neutral">neutral</span>
+</div>
+<div class="wui-row" data-demo-code>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-primary">primary</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-second">second</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-success">success</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-warning">warning</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-danger">danger</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-info">info</span>
+  <span class="wui-p-3 wui-rounded wui-bg-muted-neutral">neutral</span>
+</div>
+<div class="wui-row" data-demo-code>
+  <span class="wui-p-3 wui-rounded wui-border wui-bg-page">page</span>
+  <span class="wui-p-3 wui-rounded wui-border wui-bg-surface">surface</span>
+  <span class="wui-p-3 wui-rounded wui-border wui-bg-raised">raised</span>
+  <span class="wui-p-3 wui-rounded wui-border wui-bg-field">field</span>
+  <span class="wui-p-3 wui-rounded wui-border wui-bg-transparent">transparent</span>
+</div>
+<div class="wui-row" data-demo-code>
+  <span class="wui-p-5 wui-rounded wui-bg-primary wui-bg-gradient wui-bg-opacity-100">100</span>
+  <span class="wui-p-5 wui-rounded wui-bg-primary wui-bg-gradient wui-bg-opacity-75">75</span>
+  <span class="wui-p-5 wui-rounded wui-bg-primary wui-bg-gradient wui-bg-opacity-50">50</span>
+  <span class="wui-p-5 wui-rounded wui-bg-primary wui-bg-gradient wui-bg-opacity-25">25</span>
+</div>
+<h2>Theme colours</h2>
+<p class="wui-muted">theme-contrast, theme-subtle, theme-muted and theme-border take their colour from a tone class on the element or above it; theme-reset goes back to the accent.</p>
+<div class="wui-stack" data-demo-code>
+  <div class="wui-row wui-success"><span class="wui-p-3 wui-rounded wui-theme-contrast">success contrast</span><span class="wui-p-3 wui-rounded wui-theme-subtle wui-theme-border">subtle with border</span><span class="wui-p-3 wui-rounded wui-theme-muted">muted</span><span class="wui-p-3 wui-rounded wui-theme-reset wui-theme-subtle">reset</span></div>
+  <div class="wui-row wui-danger"><span class="wui-p-3 wui-rounded wui-theme-contrast">danger contrast</span><span class="wui-p-3 wui-rounded wui-theme-subtle wui-theme-border">subtle with border</span><span class="wui-p-3 wui-rounded wui-theme-muted">muted</span><span class="wui-p-3 wui-rounded wui-theme-reset wui-theme-subtle">reset</span></div>
+</div>
+<h2>Borders</h2>
+<p class="wui-muted">border, one side or axis, 0 to remove, widths 1 to 5 and keyline, colours, subtle colours and opacity.</p>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-5 wui-border">border</div>
+  <div class="wui-p-5 wui-border-top">border-top</div>
+  <div class="wui-p-5 wui-border-end">border-end</div>
+  <div class="wui-p-5 wui-border-bottom">border-bottom</div>
+  <div class="wui-p-5 wui-border-start">border-start</div>
+  <div class="wui-p-5 wui-border-x">border-x</div>
+  <div class="wui-p-5 wui-border-y">border-y</div>
+</div>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-primary">primary</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-second">second</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-success">success</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-warning">warning</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-danger">danger</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-info">info</div>
+  <div class="wui-p-3 wui-rounded wui-border wui-border-3 wui-border-neutral">neutral</div>
+</div>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-3 wui-border wui-border-5 wui-border-primary wui-border-opacity-100">border-opacity-100</div>
+  <div class="wui-p-3 wui-border wui-border-5 wui-border-primary wui-border-opacity-50">border-opacity-50</div>
+  <div class="wui-p-3 wui-border wui-border-5 wui-border-primary wui-border-opacity-10">border-opacity-10</div>
+  <div class="wui-p-3 wui-border wui-border-keyline">border-keyline</div>
+  <div class="wui-p-3 wui-border wui-border-subtle-danger">border-subtle-danger</div>
+</div>
+<h2>Corners</h2>
+<p class="wui-muted">rounded and rounded-0 to 9 follow the theme's own corner; circle and pill; top, end, bottom and start; rounded-size- sets the size the sides use.</p>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-0">rounded-0</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-3">rounded-3</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded">rounded</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-9">rounded-9</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-pill">rounded-pill</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-top">rounded-top</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-end">rounded-end</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-bottom">rounded-bottom</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-start">rounded-start</div>
+  <div class="wui-p-6 wui-bg-muted-primary wui-rounded-size-9 wui-rounded-top">rounded-size-9 rounded-top</div>
+</div>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-8 wui-bg-muted-primary wui-ratio-1x1 wui-d-grid wui-place-items-center wui-w-8 wui-rounded-circle">circle</div>
+</div>
+<h2>Shadows</h2>
+<p class="wui-muted">shadow, shadow-xs, sm, lg, xl and none; a tone colours it and shadow-opacity- changes its strength.</p>
+<div class="wui-row wui-gap-8 wui-p-5" data-demo-code>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-xs">shadow-xs</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-sm">shadow-sm</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow">shadow</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-lg">shadow-lg</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-xl">shadow-xl</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-none">shadow-none</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-lg wui-shadow-primary">shadow-lg shadow-primary</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-lg wui-shadow-danger wui-shadow-opacity-100">shadow-lg shadow-danger shadow-opacity-100</div>
+  <div class="wui-p-5 wui-rounded wui-bg-raised wui-shadow-lg wui-shadow-opacity-25">shadow-lg shadow-opacity-25</div>
+</div>
+<h2>Opacity</h2>
+<p class="wui-muted">0, 25, 50, 75 and 100.</p>
+<div class="wui-row" data-demo-code>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary wui-opacity-100">opacity-100</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary wui-opacity-75">opacity-75</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary wui-opacity-50">opacity-50</div>
+  <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary wui-opacity-25">opacity-25</div>
+</div>
+<h2>Position</h2>
+<p class="wui-muted">position-, top-, bottom-, start- and end- 0, 50, 100, and translate-middle.</p>
+<div id="u-pos" class="wui-position-relative wui-border wui-rounded wui-p-12 wui-m-5" data-demo-code>
+  <span class="wui-position-absolute wui-top-0 wui-start-0 wui-px-2 wui-rounded wui-theme-contrast">top-0 start-0</span>
+  <span class="wui-position-absolute wui-top-0 wui-end-0 wui-px-2 wui-rounded wui-theme-contrast">top-0 end-0</span>
+  <span class="wui-position-absolute wui-bottom-0 wui-start-0 wui-px-2 wui-rounded wui-theme-contrast">bottom-0 start-0</span>
+  <span class="wui-position-absolute wui-bottom-0 wui-end-0 wui-px-2 wui-rounded wui-theme-contrast">bottom-0 end-0</span>
+  <span class="wui-position-absolute wui-top-50 wui-start-50 wui-translate-middle wui-px-2 wui-rounded wui-theme-contrast">middle</span>
+</div>
+<h2>Float</h2>
+<p class="wui-muted">float-start, float-end and float-none, per breakpoint.</p>
+<div class="wui-d-flow-root" data-demo-code>
+  <div class="wui-float-start wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">start</div>
+  <div class="wui-float-end wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">end</div>
+</div>
+<h2>Object fit</h2>
+<p class="wui-muted">contain, cover, fill, scale and none, per breakpoint.</p>
+<div class="wui-row" data-demo-code>
+  <img class="wui-object-fit-contain wui-w-8 wui-ratio-1x1 wui-border" src="{asset:pic-harbour.svg}" alt="object-fit contain">
+  <img class="wui-object-fit-cover wui-w-8 wui-ratio-1x1 wui-border" src="{asset:pic-harbour.svg}" alt="object-fit cover">
+  <img class="wui-object-fit-fill wui-w-8 wui-ratio-1x1 wui-border" src="{asset:pic-harbour.svg}" alt="object-fit fill">
+  <img class="wui-object-fit-scale wui-w-8 wui-ratio-1x1 wui-border" src="{asset:pic-harbour.svg}" alt="object-fit scale">
+  <img class="wui-object-fit-none wui-w-8 wui-ratio-1x1 wui-border" src="{asset:pic-harbour.svg}" alt="object-fit none">
+</div>
+<h2>Aspect ratio</h2>
+<p class="wui-muted">ratio-auto, 1x1, 4x3, 16x9, 21x9.</p>
+<div class="wui-d-grid wui-grid-cols-4 wui-gap-3" data-demo-code>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary wui-ratio-1x1">ratio-1x1</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary wui-ratio-4x3">ratio-4x3</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary wui-ratio-16x9">ratio-16x9</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary wui-ratio-21x9">ratio-21x9</div>
+</div>
+<h2>Vertical align</h2>
+<p class="wui-muted">align-baseline, top, middle, bottom, text-top and text-bottom.</p>
+<div data-demo-code>
+  <p class="wui-text-3xl">Line <span class="wui-align-baseline wui-text-xs wui-border">baseline</span> <span class="wui-align-top wui-text-xs wui-border">top</span> <span class="wui-align-middle wui-text-xs wui-border">middle</span> <span class="wui-align-bottom wui-text-xs wui-border">bottom</span> <span class="wui-align-text-top wui-text-xs wui-border">text-top</span> <span class="wui-align-text-bottom wui-text-xs wui-border">text-bottom</span></p>
+</div>
+<h2>Overflow</h2>
+<p class="wui-muted">overflow-, overflow-x- and overflow-y-: auto, hidden, visible, scroll.</p>
+<div class="wui-row wui-align-items-start" data-demo-code>
+  <div class="wui-overflow-auto wui-h-fit wui-w-12 wui-border wui-rounded wui-p-3" tabindex="0" role="group" aria-label="Scrolls"><p class="wui-text-nowrap">A line that does not wrap, so it scrolls sideways.</p></div>
+  <div class="wui-overflow-hidden wui-w-12 wui-border wui-rounded wui-p-3"><p class="wui-text-nowrap">A line that is cut at the edge of the box.</p></div>
+</div>
+<h2>Links and underlines</h2>
+<p class="wui-muted">link-opacity, underline colours, offset, thickness and opacity; with -hover they apply while pointed at.</p>
+<div class="wui-row" data-demo-code>
+  <a href="#" class="wui-link-opacity-50 wui-link-opacity-100-hover">link opacity</a>
+  <a href="#" class="wui-underline-offset-3 wui-underline-thickness-3">offset and thickness</a>
+  <a href="#" class="wui-underline-danger">underline colour</a>
+  <a href="#" class="wui-underline-opacity-25 wui-underline-opacity-100-hover">underline on hover</a>
+  <a href="#" class="wui-text-decoration-none">no underline</a>
+  <span class="wui-text-decoration-line-through">struck</span>
+</div>
+<h2>Visibility and interaction</h2>
+<p class="wui-muted">visible and invisible, user-select, pe-none and pe-auto, color-scheme.</p>
+<div class="wui-row" data-demo-code>
+  <div class="wui-visible wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">visible</div>
+  <div class="wui-invisible wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">invisible</div>
+  <div class="wui-user-select-all wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one click selects all</div>
+  <div class="wui-user-select-none wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">cannot be selected</div>
+  <a class="wui-pe-none" href="#">ignores the pointer</a>
+</div>
+<div class="wui-row" data-demo-code>
+  <div class="wui-color-scheme-light wui-p-3 wui-rounded wui-border wui-bg-surface wui-fg-body">light</div>
+  <div class="wui-color-scheme-dark wui-p-3 wui-rounded wui-border wui-bg-surface wui-fg-body">dark</div>
+</div>
+<h2>Motion</h2>
+<p class="wui-muted">transition-none and animation-none; animation-shake and animation-pop play once, unless less motion is asked for.</p>
+<div class="wui-row" data-demo-code>
+  <span class="wui-badge wui-animation-pop">pop</span>
+  <span class="wui-badge wui-danger wui-animation-shake">shake</span>
+  <button class="wui-button wui-transition-none" type="button">no transition</button>
+</div>
+<h2>Stacks and rules</h2>
+<p class="wui-muted">hstack and vstack, also by the width of a .wui-stack-container; vr is a line between things.</p>
+<div class="wui-stack-container" data-demo-code>
+  <div id="u-stack" class="wui-vstack wui-md:hstack wui-gap-3">
+    <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+    <div class="wui-vr"></div>
+    <div class="wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+    <div class="wui-ms-auto wui-p-3 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+  </div>
+</div>
+<h2>Helpers</h2>
+<p class="wui-muted">Icon link, stretched link, focus ring, lift on hover, hidden text.</p>
+<div class="wui-row wui-align-items-stretch wui-gap-8" data-demo-code>
+  <a href="#" class="wui-link-icon wui-link-icon-hover">Read more <i class="wui-icon-right" aria-hidden="true"></i></a>
+  <div class="wui-position-relative wui-p-5 wui-border wui-rounded wui-hover-lift"><a href="#" class="wui-stretched-link">The whole box is the link</a></div>
+  <button class="wui-focus-ring wui-danger wui-button wui-line" type="button">Focus me</button>
+  <span><i class="wui-icon-info" aria-hidden="true"></i><span class="wui-visually-hidden">Information, for screen readers</span></span>
+  <a href="#" class="wui-visually-hidden-focusable">Shown when it has the focus</a>
+</div>
+<h2>Sticky and fixed</h2>
+<p class="wui-muted">sticky-top and sticky-bottom, also from a breakpoint; fixed-top and fixed-bottom stay over the window.</p>
+<div class="wui-overflow-auto gallery-tall wui-border wui-rounded" tabindex="0" role="group" aria-label="A list with a heading that stays" data-demo-code>
+  <div>
+    <div class="wui-sticky-top wui-p-3 wui-theme-contrast">stays at the top</div>
+    <p class="wui-p-3">First</p>
+    <p class="wui-p-3">Second</p>
+    <p class="wui-p-3">Third</p>
+    <p class="wui-p-3">Fourth</p>
+  </div>
+</div>
+<p class="wui-muted"><code>&lt;div class="wui-fixed-bottom"&gt;</code> stays at the bottom of the window.</p>
+</div>

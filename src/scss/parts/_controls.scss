@@ -452,8 +452,23 @@
   // ── Tiles ──
   .wui-tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wui-min, 9.5rem)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wui-min, 11em)), 1fr));
     gap: space(3);
+  }
+
+  // A gear takes room from the name, so these want to be wider. Where two still fit beside each other, as on a phone,
+  // they do, and stack icon and name instead (_window-looks.scss).
+  .wui-tiles:has(> .wui-tile-box) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wui-min, 13em), max(45%, 10em)), 1fr));
+  }
+
+  // Each tile knows its own width; one with a gear (tile.js) has a box around it, which is what has the width then.
+  .wui-tiles > .wui-tile {
+    container: wui-tile / inline-size;
+  }
+
+  .wui-tiles > .wui-tile-box {
+    container: wui-tile-box / inline-size;
   }
 
   .wui-tile {

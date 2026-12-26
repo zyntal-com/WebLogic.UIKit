@@ -1,7 +1,7 @@
 {layout:layouts/main}
-<ol class="wui-crumbs"><li>Harbour</li><li>Overview</li></ol>
+<ol class="wui-crumbs"><li><a href="/dashboards">Dashboards</a></li><li>Order desk</li></ol>
 <div class="wui-page-head">
-  <h1>Good morning</h1>
+  <h1>Order desk</h1>
   <div class="wui-row">
     <button class="wui-button wui-line" type="button" commandfor="filters" command="show-modal">Filters</button>
     <button class="wui-button wui-icon-plus" type="button" commandfor="new-order" command="show-modal">New order</button>
@@ -62,7 +62,7 @@
         <div class="wui-card-body">
           <form class="wui-form" data-gallery-quick>
             <div class="wui-field"><label class="wui-label" for="q-name">Customer <span class="wui-required">*</span></label><input class="wui-input" id="q-name" name="name" value="Skovgaard"></div>
-            <div class="wui-field"><label class="wui-label" for="q-mail">E-mail</label><input class="wui-input wui-invalid" id="q-mail" name="mail" type="email" value="anna@skov" aria-invalid="true" aria-describedby="q-mail-e"><p class="wui-error" id="q-mail-e">Enter a full address, such as anna@skovgaard.dk.</p></div>
+            <div class="wui-field"><label class="wui-label" for="q-mail">E-mail</label><input class="wui-input wui-invalid" id="q-mail" name="mail" type="email" value="anna@skov" aria-invalid="true" aria-describedby="q-mail-e"><p class="wui-error" id="q-mail-e">Enter a full address, such as anna@example.com.</p></div>
             <div class="wui-grid gallery-pair">
               <div class="wui-field"><label class="wui-label" for="q-type">Type</label><select class="wui-input" id="q-type" name="type"><option>Invoice</option><option>Offer</option><option>Credit note</option></select></div>
               <div class="wui-field"><label class="wui-label" for="q-date">Deliver on</label><div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" id="q-date" name="date" value="2026-12-29"></div></div>

@@ -1,0 +1,91 @@
+{layout:layouts/main}
+<div class="wui-stack wui-sift" id="log">
+<header class="wui-card wui-banner">
+  <div class="wui-card-body">
+    <p class="wui-kicker">The shop and its website</p>
+    <h1>What is new</h1>
+    <p class="wui-lede">What we have added, made better and put right, newest first.</p>
+    <form class="wui-row wui-field-row" method="post" action="/changelog/subscribe">
+      {csrf}
+      <input class="wui-input" type="email" name="email" autocomplete="email" aria-label="Your e-mail" placeholder="you@example.com" required>
+      <button class="wui-button" type="submit">Tell me about changes</button>
+    </form>
+  </div>
+</header>
+<div class="wui-row wui-chips wui-middle" role="radiogroup" aria-label="Show">
+  <label class="wui-chip"><input type="radio" name="log-show" class="wui-sift-any" checked>Everything</label>
+  <label class="wui-chip"><input type="radio" name="log-show" class="wui-sift-1">New</label>
+  <label class="wui-chip"><input type="radio" name="log-show" class="wui-sift-2">Better</label>
+  <label class="wui-chip"><input type="radio" name="log-show" class="wui-sift-3">Fixed</label>
+</div>
+<div class="wui-beside">
+<ol class="wui-releases">
+<li data-sift="1 2 3" id="log-46">
+  <p class="wui-release-when"><time datetime="2026-12-18">18 December</time><span class="wui-badge wui-neutral">4.6</span></p>
+  <article class="wui-card">
+      <img class="wui-cover" src="{asset:reading-bench.svg}" alt="A workbench with a plane and shavings" width="640" height="400" loading="lazy">
+    <div class="wui-card-body">
+      <h2 class="wui-h3">Follow your table while it is made</h2>
+      <p class="wui-muted">Every made-to-order piece now has its own page, with a photograph from the bench at each step.</p>
+      <ul class="wui-changes"><li data-sift="1"><span class="wui-badge wui-success">New</span><span>A page for each order, from boards to delivery.</span></li><li data-sift="1"><span class="wui-badge wui-success">New</span><span>A message when the last coat of oil is dry.</span></li><li data-sift="2"><span class="wui-badge wui-info">Better</span><span>Receipts can be fetched as one file for the whole year.</span></li><li data-sift="3"><span class="wui-badge wui-warning">Fixed</span><span>The basket no longer forgets a chosen wood after signing in.</span></li></ul>
+      <p><a href="/article">See how a table is made</a></p>
+    </div>
+  </article>
+</li>
+<li data-sift="1 2 3" id="log-45">
+  <p class="wui-release-when"><time datetime="2026-11-27">27 November</time><span class="wui-badge wui-neutral">4.5</span></p>
+  <article class="wui-card">
+      <img class="wui-cover" src="{asset:reading-lamp.svg}" alt="A brass lantern glowing on a shelf" width="640" height="400" loading="lazy">
+    <div class="wui-card-body">
+      <h2 class="wui-h3">Lamps, and a quicker checkout</h2>
+      <p class="wui-muted">The signal lamps are in the shop, and paying takes one page instead of three.</p>
+      <ul class="wui-changes"><li data-sift="1"><span class="wui-badge wui-success">New</span><span>Signal lamps, each with a photograph of the one you get.</span></li><li data-sift="2"><span class="wui-badge wui-info">Better</span><span>Checkout on one page.</span></li><li data-sift="2"><span class="wui-badge wui-info">Better</span><span>Delivery week is shown before you pay, not after.</span></li><li data-sift="3"><span class="wui-badge wui-warning">Fixed</span><span>Gift cards with øre in the amount are accepted again.</span></li></ul>
+    </div>
+  </article>
+</li>
+<li data-sift="1 2 3" id="log-44">
+  <p class="wui-release-when"><time datetime="2026-10-30">30 October</time><span class="wui-badge wui-neutral">4.4</span></p>
+  <article class="wui-card">
+    <div class="wui-card-body">
+      <h2 class="wui-h3">Book a class without ringing</h2>
+      <p class="wui-muted">Choose an evening, pay, and get the address with what to wear.</p>
+      <ul class="wui-changes"><li data-sift="1"><span class="wui-badge wui-success">New</span><span>Booking for the evening classes.</span></li><li data-sift="2"><span class="wui-badge wui-info">Better</span><span>The search finds “table” when you write “desk”.</span></li><li data-sift="3"><span class="wui-badge wui-warning">Fixed</span><span>Pictures turn the right way on older telephones.</span></li></ul>
+    </div>
+  </article>
+</li>
+<li data-sift="2 3" id="log-43">
+  <p class="wui-release-when"><time datetime="2026-09-18">18 September</time><span class="wui-badge wui-neutral">4.3</span></p>
+  <article class="wui-card">
+    <div class="wui-card-body">
+      <h2 class="wui-h3">Small things that bothered us</h2>
+      <p class="wui-muted">No new rooms in the house, only doors that now close properly.</p>
+      <ul class="wui-changes"><li data-sift="2"><span class="wui-badge wui-info">Better</span><span>Larger text in the order confirmation.</span></li><li data-sift="3"><span class="wui-badge wui-warning">Fixed</span><span>The date picker starts the week on Monday.</span></li><li data-sift="3"><span class="wui-badge wui-warning">Fixed</span><span>Two e-mails are no longer sent for one order.</span></li></ul>
+    </div>
+  </article>
+</li>
+</ol>
+<aside class="wui-aside wui-stack" aria-label="Versions and plans">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>On the way</h2></div>
+    <div class="wui-card-body">
+      <ul class="wui-soon">
+        <li><span>The café on the quay</span><progress class="wui-progress wui-success" max="100" value="80">80 %</progress></li>
+        <li><span>Repairs booked online</span><progress class="wui-progress" max="100" value="55">55 %</progress></li>
+        <li><span>A catalogue on paper</span><progress class="wui-progress wui-warning" max="100" value="20">20 %</progress></li>
+      </ul>
+    </div>
+  </section>
+  <nav class="wui-card wui-toc" aria-labelledby="log-versions">
+    <div class="wui-card-head"><h2 id="log-versions">Versions</h2></div>
+    <div class="wui-card-body">
+      <ul class="wui-nav" data-wui="spy">
+        <li><a href="#log-46">4.6 · December</a></li>
+        <li><a href="#log-45">4.5 · November</a></li>
+        <li><a href="#log-44">4.4 · October</a></li>
+        <li><a href="#log-43">4.3 · September</a></li>
+      </ul>
+    </div>
+  </nav>
+</aside>
+</div>
+</div>

@@ -1,0 +1,16 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split wui-full-mirror" data-wui="full">
+<div class="wui-full-art wui-full-contain">
+<img class="wui-full-picture" src="{asset:screen-500.svg}" width="480" height="320" alt="A small robot in pieces">
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-code">Error 500</p>
+<h1>Something broke on our side</h1>
+<p class="wui-lead">The fault is ours, not yours. It has been written down.</p>
+<p class="wui-muted">Try again in a moment.</p>
+{if:model:trace_id}<p class="wui-muted wui-full-note">If you write to us, quote <code>{model:trace_id}</code></p>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-refresh" href="" data-screen-reload>Try again</a><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a></div>
+</div>
+</div>
+</main>

@@ -1,0 +1,18 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel wui-card">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<span class="wui-emblem" aria-hidden="true"><i class="wui-icon-mobile"></i></span>
+<h1>Enter the code</h1>
+<p class="wui-muted">Open the app on your phone and write the six digits it shows.</p>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/two-step" data-demo-next="screen-welcome">
+{csrf}
+<input type="hidden" name="returnUrl" value="{model:Return_url}">
+<div class="wui-field"><label class="wui-label" for="s-code">Code</label><input class="wui-code" id="s-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+<button class="wui-button wui-large wui-icon-check" type="submit">Confirm</button>
+</form>
+<p class="wui-full-foot">No phone at hand? <a href="/screen/sign-in">Sign in another way</a></p>
+<p class="wui-full-note" data-own>In this gallery every code but <code>000000</code> is right.</p>
+</div>
+</main>

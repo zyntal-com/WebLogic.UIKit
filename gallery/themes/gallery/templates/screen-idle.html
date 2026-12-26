@@ -1,0 +1,18 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Still here?</h1>
+<p>This is a signed-in page. After 40 seconds with no key, click or scroll, a warning opens and counts down for 30 more. Then you are signed out.</p>
+<div data-wui="idle" data-after="40" data-warn="30" data-every="20">
+<div class="wui-full-actions"><button class="wui-button wui-large wui-icon-clock" type="button" data-idle-try>Show the warning now</button></div>
+<dialog class="wui-dialog" data-idle-dialog aria-labelledby="s-idle-title" aria-describedby="s-idle-text">
+<div class="wui-dialog-head"><h2 id="s-idle-title">Are you still there?</h2></div>
+<div class="wui-dialog-body"><p id="s-idle-text">For your safety you are signed out when the time runs out.</p><p class="wui-full-clock" role="timer"><strong data-idle-left>30</strong> <span>seconds left</span></p></div>
+<div class="wui-dialog-foot"><button class="wui-button wui-line" type="button" data-idle-go>Sign out now</button><button class="wui-button" type="button" data-idle-stay autofocus>Stay signed in</button></div>
+</dialog>
+<form method="post" action="/screen/idle-out" data-idle-leave data-demo-next="screen-signed-out-idle" hidden>{csrf}</form>
+<form method="post" action="/screen/keep" data-idle-keep hidden>{csrf}</form>
+</div>
+</div>
+</main>

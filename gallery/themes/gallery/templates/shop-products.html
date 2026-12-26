@@ -1,0 +1,143 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas">
+<ol class="wui-crumbs"><li><a href="/shop">Harbour</a></li><li aria-current="page">All products</li></ol>
+<div class="wui-page-head"><div><h1>All products</h1><span class="wui-muted">Eight things we would have at home ourselves.</span></div></div>
+<div class="wui-with-aside wui-facets">
+  <aside class="wui-aside" aria-label="Filters">
+    <form class="wui-card" action="/shop/products">
+      <div class="wui-card-head"><h2>Filter</h2><button class="wui-button wui-plain wui-small" type="reset">Clear</button></div>
+      <div class="wui-card-body wui-stack">
+        <div class="wui-adorn wui-icon-search"><input class="wui-input" type="search" name="q" placeholder="Search here" aria-label="Search the products" data-wui="filter" data-of="shop-catalogue"></div>
+        <fieldset class="wui-field wui-choices"><legend class="wui-label">Kind</legend>
+          <label class="wui-check"><input class="wui-box" type="radio" name="kind" value="all" checked><span>Everything</span></label>
+          <label class="wui-check"><input class="wui-box" type="radio" name="kind" value="lighting" data-facet="1"><span>Lighting</span></label>
+          <label class="wui-check"><input class="wui-box" type="radio" name="kind" value="furniture" data-facet="2"><span>Furniture</span></label>
+          <label class="wui-check"><input class="wui-box" type="radio" name="kind" value="table" data-facet="3"><span>For the table</span></label>
+          <label class="wui-check"><input class="wui-box" type="radio" name="kind" value="textiles" data-facet="4"><span>Textiles</span></label>
+        </fieldset>
+        <fieldset class="wui-field wui-choices"><legend class="wui-label">Only</legend>
+          <label class="wui-check"><input class="wui-box" type="checkbox" name="stock" value="stock" data-facet="s"><span>In the shop now</span></label>
+          <label class="wui-check"><input class="wui-box" type="checkbox" name="sale" value="sale" data-facet="o"><span>On sale</span></label>
+        </fieldset>
+        <noscript><button class="wui-button">Show</button></noscript>
+      </div>
+    </form>
+  </aside>
+  <div class="wui-content">
+    <div class="wui-products" id="shop-catalogue">
+<article class="wui-card wui-product wui-facet-item" data-facets="1 s o" data-words="lighting light">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-lamp.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Quay pendant lamp</a></h2>
+    <p class="wui-muted">Spun steel with an oak collar</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(48)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="quay">
+      <span class="wui-price"><strong>1,290 kr.</strong> <s><span class="wui-sr">Was </span>1,490 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Quay pendant lamp to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="1 s" data-words="lighting light">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-table-lamp.svg}" width="600" height="450" alt=""></a>
+  
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Buoy table lamp</a></h2>
+    <p class="wui-muted">Glazed foot, linen shade</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(31)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="buoy">
+      <span class="wui-price"><strong>740 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Buoy table lamp to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="2 s o" data-words="furniture wood">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-stool.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Jetty oak stool</a></h2>
+    <p class="wui-muted">Solid oak, oiled by hand</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(62)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="jetty">
+      <span class="wui-price"><strong>890 kr.</strong> <s><span class="wui-sr">Was </span>1,050 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Jetty oak stool to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="2" data-words="furniture wood">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-side-table.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-neutral wui-product-flag">2 weeks</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Slipway side table</a></h2>
+    <p class="wui-muted">Two shelves, no screws showing</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(17)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="slip">
+      <span class="wui-price"><strong>1,650 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Slipway side table to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="3 s o" data-words="table kitchen">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-mugs.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Skipper mugs, two</a></h2>
+    <p class="wui-muted">Stoneware, safe in the dishwasher</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(104)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="skip">
+      <span class="wui-price"><strong>340 kr.</strong> <s><span class="wui-sr">Was </span>420 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Skipper mugs, two to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="3 s" data-words="table kitchen">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-jug.svg}" width="600" height="450" alt=""></a>
+  
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Tide jug</a></h2>
+    <p class="wui-muted">One litre, hand painted</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(26)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="tide">
+      <span class="wui-price"><strong>420 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Tide jug to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="4 s o" data-words="textiles home">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-throw.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-danger wui-product-flag">Sale</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Ketch wool throw</a></h2>
+    <p class="wui-muted">Lambswool, 130 by 180 cm</p>
+    <div><span class="wui-stars" role="img" aria-label="5 of 5 stars"><span aria-hidden="true">★★★★★<span></span></span></span> <small class="wui-muted">(57)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="ketch">
+      <span class="wui-price"><strong>780 kr.</strong> <s><span class="wui-sr">Was </span>960 kr.</s></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Ketch wool throw to the basket"></button>
+    </form>
+  </div>
+</article>
+<article class="wui-card wui-product wui-facet-item" data-facets="4" data-words="textiles home">
+  <a class="wui-product-picture" href="/shop/product" tabindex="-1" aria-hidden="true"><img src="{asset:shop-basket.svg}" width="600" height="450" alt=""></a>
+  <span class="wui-badge wui-neutral wui-product-flag">2 weeks</span>
+  <div class="wui-card-body">
+    <h2><a href="/shop/product">Hawser rope basket</a></h2>
+    <p class="wui-muted">Cotton rope, two handles</p>
+    <div><span class="wui-stars" role="img" aria-label="4 of 5 stars"><span aria-hidden="true">★★★★<span>★</span></span></span> <small class="wui-muted">(39)</small></div>
+    <form class="wui-product-buy" method="post" action="/shop/basket">{csrf}
+      <input type="hidden" name="product" value="rope">
+      <span class="wui-price"><strong>390 kr.</strong></span>
+      <button class="wui-button wui-soft wui-square wui-icon-cart" aria-label="Add Hawser rope basket to the basket"></button>
+    </form>
+  </div>
+</article>
+    </div>
+  </div>
+</div>
+</div>

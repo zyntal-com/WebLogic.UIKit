@@ -1,0 +1,40 @@
+@use "sass:list";
+@use "sass:map";
+@use "breakpoints" as *;
+
+// .wui-container: centred, with a widest width at each breakpoint. .wui-md:container: full width below md.
+// .wui-container-fluid: always full width. The padding is --wui-container-pad.
+@mixin rules {
+  $names: map.keys($breakpoints);
+  $every: ".wui-container", ".wui-container-fluid";
+  @each $at in $names {
+    @if $at != xs {
+      $every: list.append($every, cls($at, "container"), comma);
+    }
+  }
+
+  #{$every} {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--wui-container-pad, calc(var(--wui-space) * 3));
+  }
+
+  @each $at, $max in $containers {
+    $list: ".wui-container";
+    $done: false;
+    @each $name in $names {
+      @if $name != xs and not $done {
+        $list: list.append($list, cls($name, "container"), comma);
+      }
+      @if $name == $at {
+        $done: true;
+      }
+    }
+
+    @media (width >= #{map.get($breakpoints, $at)}) {
+      #{$list} {
+        max-width: $max;
+      }
+    }
+  }
+}

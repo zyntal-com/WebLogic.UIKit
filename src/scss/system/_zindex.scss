@@ -1,0 +1,20 @@
+// One scale for everything that lies over the page. The kit's own overlays use it; a site can too (.wui-z-fixed, or var(--wui-z-fixed)).
+// Stacking inside a component uses the small numbers 1, 2 and 3.
+$levels: (
+  menu: 1000,
+  sticky: 1010,
+  fixed: 1020,
+  drawer: 1030,
+  dialog: 1040,
+  popover: 1050,
+  tooltip: 1060,
+  toast: 1070
+);
+
+@mixin tokens {
+  :root {
+    @each $name, $z in $levels {
+      --wui-z-#{$name}: #{$z};
+    }
+  }
+}

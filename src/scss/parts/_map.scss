@@ -470,6 +470,30 @@
     }
   }
 
+  // Large text on a narrow screen: the icon stands above the name, which then has the node's whole width.
+  .wui-map-port[data-look="list"][data-narrow] {
+    container: wui-map-list / inline-size;
+  }
+
+  @container wui-map-list (width < 15em) {
+    .wui-map-port[data-look="list"] .wui-map-node {
+      > i,
+      > i ~ :is(.wui-map-name, small, .wui-map-load) {
+        grid-column: 1 / -1;
+        grid-row: auto;
+      }
+
+      > i {
+        justify-self: start;
+      }
+
+      > .wui-map-load {
+        order: 1; // last, under the name and the address
+        justify-self: start;
+      }
+    }
+  }
+
   // ── Below the map ──
   .wui-map-foot {
     display: flex;

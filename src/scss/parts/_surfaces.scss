@@ -43,6 +43,7 @@
     padding: space(4) space(5) 0;
 
     > :is(h2, h3, h4) {
+      min-width: 0;
       margin: 0;
       font-size: 1.125em;
     }
@@ -94,6 +95,8 @@
     border-radius: var(--wui-round-pop);
     background: var(--wui-tone-soft);
     color: var(--wui-ink);
+    // Loose text in a flex box cannot be given a smallest width, and an alert is never what a column is measured by.
+    overflow-wrap: anywhere;
 
     &::before {
       @include icon(info, 1.4em);

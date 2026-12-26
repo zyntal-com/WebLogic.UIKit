@@ -1,0 +1,14 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Table from HTML</h1></div>
+<p class="wui-muted">An ordinary table that the server wrote. The script adds sorting (hold Shift for more than one column), search, pages and choosing. Without it, it is still the whole table.</p>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Orders</h2></div>
+  <div class="wui-card-body">
+    <div class="wui-row" data-wui-bulk="html-orders" hidden><button class="wui-button wui-small wui-soft" type="button" data-action="paid">Mark as paid</button><button class="wui-button wui-small wui-line wui-danger" type="button" data-action="delete">Delete</button></div>
+    <table class="wui-table" id="html-orders" data-wui="grid" data-select data-name="order" data-page-size="8" data-sizes="8 16 32 all" data-remember="gallery-orders">
+      <caption class="wui-sr">Orders</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Order</th><th scope="col" data-field="customer">Customer</th><th scope="col" data-field="city">City</th><th scope="col" data-field="status">Status</th><th scope="col" data-field="amount" data-type="money">Amount</th><th scope="col" data-field="date" data-type="date">Ordered</th><th scope="col" data-type="actions"><template><button type="button" class="wui-icon-edit" data-action="edit">Edit</button><button type="button" class="wui-icon-upload" data-action="send">Send again</button><hr><button type="button" class="wui-icon-trash wui-danger" data-action="delete">Delete</button></template></th></tr></thead>
+      <tbody>{foreach:model:Orders as o}<tr data-key="{o:id}"><td class="wui-number">{o:id}</td><td>{o:customer}</td><td>{o:city}</td><td><span class="wui-badge wui-{o:tone}">{o:status}</span></td><td class="wui-end wui-number" data-value="{o:raw}">{o:amount}</td><td><time datetime="{o:date}">{o:shown}</time></td><td></td></tr>{/foreach}</tbody>
+    </table>
+  </div>
+</section>

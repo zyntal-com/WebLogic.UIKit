@@ -1,0 +1,145 @@
+@use "sass:math";
+@use "breakpoints" as *;
+
+$columns: 12;
+
+// Two grids.
+// .wui-cols is the flex grid of 12 columns (columns follow the width of the window).
+// .wui-cssgrid is a CSS grid; its spans follow the width of the grid itself.
+
+/// The width of $span of 12 columns, with the gaps inside it.
+@function span-width($span) {
+  @return calc((100% + var(--wui-gx)) * #{math.div($span, $columns)} - var(--wui-gx));
+}
+
+@mixin rules {
+  // :where() weighs nothing, so every class below, and any utility, can change these.
+  :where(.wui-cols) {
+    --wui-gx: calc(var(--wui-space) * 6);
+    --wui-gy: 0px;
+  }
+
+  :where(.wui-cssgrid) {
+    --wui-gx: calc(var(--wui-space) * 6);
+    --wui-gy: calc(var(--wui-space) * 6);
+  }
+
+  .wui-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-gy) var(--wui-gx);
+  }
+
+  :where(.wui-cols) > * {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  // No min-width here: a column of equal share grows to its longest word rather than cutting it, and the others move to a
+  // new line. Where content should be cut off or scroll instead, the column takes .wui-min-w-0.
+
+  .wui-cssgrid {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(var(--wui-grid-columns, #{$columns}), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--wui-grid-rows, 1), 1fr);
+    // A wide gutter in a narrow grid gives way: the gaps alone can never push the tracks out of the box.
+    gap: var(--wui-gy) min(var(--wui-gx), 100% / var(--wui-grid-columns, #{$columns}));
+    inline-size: 100%; // a query container has no width of its own to shrink to
+  }
+
+  .wui-grid-rows-2 {
+    --wui-grid-rows: 2;
+  }
+
+  .wui-grid-rows-3 {
+    --wui-grid-rows: 3;
+  }
+
+  @include each-up using ($at) {
+    #{cls($at, "col")} {
+      flex: 1 0 0%;
+      width: auto;
+    }
+
+    #{cls($at, "row-cols-auto")} > * {
+      flex: 0 0 auto;
+      width: auto;
+    }
+
+    @for $i from 1 through 6 {
+      #{cls($at, "row-cols-#{$i}")} > * {
+        flex: 0 0 auto;
+        width: calc((100% + var(--wui-gx, 0px)) / #{$i} - var(--wui-gx, 0px));
+      }
+    }
+
+    #{cls($at, "col-auto")} {
+      flex: 0 0 auto;
+      width: auto;
+    }
+
+    @for $i from 1 through $columns {
+      // Outside .wui-cols a column class is a plain share of its parent.
+      #{cls($at, "col-#{$i}")} {
+        flex: 0 0 auto;
+        width: math.percentage(math.div($i, $columns));
+      }
+
+      :where(.wui-cols) > #{cls($at, "col-#{$i}")} {
+        width: span-width($i);
+      }
+    }
+
+  }
+
+  @include each-up using ($at) {
+    @for $i from 0 through $columns - 1 {
+      @if not ($at == xs and $i == 0) {
+        #{cls($at, "offset-#{$i}")} {
+          margin-inline-start: math.percentage(math.div($i, $columns));
+        }
+
+        @if $i > 0 {
+          :where(.wui-cols) > #{cls($at, "offset-#{$i}")} {
+            margin-inline-start: calc((100% + var(--wui-gx)) * #{math.div($i, $columns)});
+          }
+        }
+      }
+    }
+
+  }
+
+  // Gutters.
+  @include each-up using ($at) {
+    @each $n in $steps {
+      #{cls($at, "g-#{$n}")} {
+        --wui-gx: #{step($n)};
+        --wui-gy: #{step($n)};
+      }
+
+      #{cls($at, "gx-#{$n}")} {
+        --wui-gx: #{step($n)};
+      }
+
+      #{cls($at, "gy-#{$n}")} {
+        --wui-gy: #{step($n)};
+      }
+    }
+  }
+
+  @include each-container-up using ($at) {
+    @for $i from 1 through $columns {
+      #{cls($at, "g-col-#{$i}")} {
+        grid-column: auto / span $i;
+      }
+    }
+
+    @for $i from 1 through $columns - 1 {
+      #{cls($at, "g-start-#{$i}")} {
+        grid-column-start: $i;
+      }
+    }
+  }
+}

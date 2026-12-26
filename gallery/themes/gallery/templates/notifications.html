@@ -1,0 +1,41 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head">
+  <h1>Notifications</h1>
+  <form method="post" action="/notifications/read">{csrf}<button class="wui-button wui-line wui-icon-done" type="submit">Mark all as read</button></form>
+</div>
+<div class="wui-split wui-sift">
+  <section class="wui-card">
+    <div class="wui-card-head">
+      <fieldset class="wui-field">
+        <legend class="wui-sr">Show</legend>
+        <div class="wui-segment">
+          <label><input type="radio" name="show" value="all" data-show="all" checked> All</label>
+          <label><input type="radio" name="show" value="unread" data-show="unread"> Unread</label>
+          <label><input type="radio" name="show" value="order" data-show="order"> Orders</label>
+          <label><input type="radio" name="show" value="message" data-show="message"> People</label>
+          <label><input type="radio" name="show" value="stock" data-show="stock"> Stock</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="wui-card-body wui-notices"><section class="wui-notice-day"><h2>Today</h2><ul><li class="wui-notice wui-success" data-kind="order" data-unread><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-money"></i></span><div><p><strong><span class="wui-sr">Unread: </span>Order 1052 is paid</strong></p><p class="wui-muted">Sofie Dam paid 1,450.00 kr. for a red signal lamp.</p><a class="wui-button wui-line wui-small" href="/profile">Open the order</a></div><span class="wui-notice-time">09:50</span></li><li class="wui-notice wui-info" data-kind="message" data-unread><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-chat"></i></span><div><p><strong><span class="wui-sr">Unread: </span>Sofie Dam wrote to you</strong></p><p class="wui-muted">“Could the foot say 1962?”</p><a class="wui-button wui-line wui-small" href="/messages">Read and answer</a></div><span class="wui-notice-time">09:42</span></li><li class="wui-notice wui-warning" data-kind="stock" data-unread><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-box"></i></span><div><p><strong><span class="wui-sr">Unread: </span>Only two brass hinges left</strong></p><p class="wui-muted">The next box arrives in the new year.</p></div><span class="wui-notice-time">07:00</span></li></ul></section>
+<section class="wui-notice-day"><h2>Yesterday</h2><ul><li class="wui-notice wui-info" data-kind="order"><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-truck"></i></span><div><p><strong>Order 1048 was delivered</strong></p><p class="wui-muted">Omar handed the oak table over at 14:20.</p></div><span class="wui-notice-time">14:20</span></li><li class="wui-notice wui-neutral" data-kind="message"><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-users"></i></span><div><p><strong>Lea Friis joined the team</strong></p><p class="wui-muted">She takes the Saturday counter.</p><a class="wui-button wui-line wui-small" href="/team">Meet the team</a></div><span class="wui-notice-time">11:00</span></li></ul></section>
+<section class="wui-notice-day"><h2>Earlier</h2><ul><li class="wui-notice wui-danger" data-kind="order" data-unread><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-warning"></i></span><div><p><strong><span class="wui-sr">Unread: </span>Invoice 87 is four days late</strong></p><p class="wui-muted">Café on Quay Road, 2,300.00 kr.</p><a class="wui-button wui-line wui-small" href="/messages">Send a friendly word</a></div><span class="wui-notice-time">22 Dec</span></li><li class="wui-notice wui-success" data-kind="stock"><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-done"></i></span><div><p><strong>The oak has been dried</strong></p><p class="wui-muted">Ready for three small tables.</p></div><span class="wui-notice-time">20 Dec</span></li><li class="wui-notice wui-neutral" data-kind="message"><span class="wui-emblem wui-small" aria-hidden="true"><i class="wui-icon-calendar"></i></span><div><p><strong>The knot evening is full</strong></p><p class="wui-muted">Twelve places of twelve are taken.</p></div><span class="wui-notice-time">18 Dec</span></li></ul></section></div>
+    <div class="wui-card-foot"><small class="wui-muted">Kept for thirty days.</small></div>
+  </section>
+  <div class="wui-stack">
+    <section class="wui-card">
+      <div class="wui-card-head"><h2>Tell me about</h2></div>
+      <form class="wui-card-body" method="post" action="/notifications/settings">
+        {csrf}
+        <label class="wui-setting"><span><strong>New orders</strong><small>As soon as they are paid</small></span><input class="wui-box wui-switch" type="checkbox" role="switch" name="orders" checked></label>
+        <label class="wui-setting"><span><strong>Messages</strong><small>From customers and the team</small></span><input class="wui-box wui-switch" type="checkbox" role="switch" name="messages" checked></label>
+        <label class="wui-setting"><span><strong>Low stock</strong><small>Once each morning</small></span><input class="wui-box wui-switch" type="checkbox" role="switch" name="stock" checked></label>
+        <label class="wui-setting"><span><strong>Also by e-mail</strong><small>One summary at 17:00</small></span><input class="wui-box wui-switch" type="checkbox" role="switch" name="mail"></label>
+        <div class="wui-actions"><button class="wui-button" type="submit">Save</button></div>
+      </form>
+    </section>
+    <div class="wui-alert"><p>Quiet hours are on from 18:00 to 08:00. Nothing rings while the shop sleeps.</p></div>
+  </div>
+</div>
+</div>

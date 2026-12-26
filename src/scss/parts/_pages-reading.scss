@@ -1,0 +1,780 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+// Pages that are read: a journal, an article, questions and answers, a help centre and a list of releases.
+@mixin rules {
+  // ── Words above and below a title ──
+  .wui-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    margin: 0 0 space(2);
+    color: var(--wui-tone-text);
+    font-size: 0.8125em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .wui-lede {
+    max-width: 60ch;
+    color: var(--wui-muted);
+    font-size: 1.125em;
+    text-wrap: pretty;
+  }
+
+  .wui-page-head .wui-lede,
+  .wui-page-head .wui-kicker {
+    margin-block-end: space(1);
+  }
+
+  .wui-middle {
+    justify-content: center;
+  }
+
+  // Who wrote it: a picture, a name and a line under it.
+  .wui-byline {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+
+    > span:not(.wui-avatar) {
+      display: grid;
+      line-height: 1.35;
+    }
+
+    small {
+      color: var(--wui-muted);
+    }
+  }
+
+  .wui-avatar > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  .wui-avatar.wui-avatar-big {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  // Large titles shrink before a word is broken, also in themes with huge headings.
+  .wui :is(.wui-banner h1) {
+    max-width: 100%;
+    font-size: min(calc(var(--wui-text) * pow(var(--wui-ratio), 4)), 10vw);
+  }
+
+  .wui :is(.wui-article-head h1, .wui-page-head h1:has(~ .wui-lede), .wui-top-story .wui-h2) {
+    font-size: min(calc(var(--wui-text) * pow(var(--wui-ratio), 3.5)), 9vw);
+  }
+
+  // ── Cards with a picture ──
+  .wui-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  // The whole card is the link; other links and buttons in it stay above.
+  .wui-cover-link {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: 0;
+    }
+
+    &:focus-visible::after {
+      outline: var(--wui-focus) solid var(--wui-tone);
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+  }
+
+  .wui .wui-story {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    > .wui-card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .wui-byline {
+      margin-block-start: auto;
+    }
+
+    &:has(.wui-cover-link:hover) {
+      border-color: var(--wui-tone);
+    }
+
+    &:has(.wui-cover-link:hover) .wui-cover-link {
+      text-decoration: underline 2px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  // The first story of a page: picture and words side by side where there is room.
+  .wui-top-story {
+    display: grid;
+    overflow: hidden;
+
+    > .wui-card-body {
+      align-self: center;
+      padding: space(6);
+    }
+
+    > .wui-cover {
+      height: 100%;
+    }
+
+    @media (width >= #{settings.$narrow * 1.5}) {
+      grid-template-columns: 6fr 5fr;
+
+      > .wui-cover {
+        aspect-ratio: auto;
+        min-height: 20rem;
+      }
+    }
+  }
+
+  // The head of an article.
+  .wui-article-head {
+    overflow: hidden;
+
+    > .wui-cover {
+      max-height: 26rem;
+      aspect-ratio: 15 / 7;
+    }
+
+    > .wui-card-body {
+      padding: space(6);
+    }
+  }
+
+  // ── A banner: a title in the middle, often with a search ──
+  .wui-banner {
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--wui-tone-soft-hover), var(--wui-surface) 75%);
+    text-align: center;
+
+    > .wui-card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: space(3);
+      justify-items: center;
+      padding: space(8) space(5);
+
+      > * {
+        margin: 0;
+      }
+    }
+
+
+    .wui-adorn {
+      width: 100%;
+
+      .wui-input {
+        min-height: calc(var(--wui-control) * 1.35);
+      }
+    }
+
+    .wui-field-row {
+      width: min(100%, 30rem);
+    }
+  }
+
+  .wui-banner-picture > .wui-cover {
+    height: clamp(8rem, 18vw, 13rem);
+    aspect-ratio: auto;
+  }
+
+  // A search and how much it found; nothing is counted before something is typed.
+  .wui-find {
+    width: min(100%, 20rem);
+
+    .wui-input {
+      width: 100%;
+    }
+
+    .wui-filter-count {
+      display: block;
+      margin-block-start: space(1);
+      text-align: center;
+    }
+
+    &:has(:placeholder-shown) .wui-filter-count {
+      display: none;
+    }
+  }
+
+  .wui-banner .wui-find {
+    width: min(100%, 34rem);
+  }
+
+  .wui-banner-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(3);
+    justify-content: center;
+  }
+
+  // A field with its button: one line where it fits.
+  .wui-field-row {
+    > .wui-input {
+      flex: 1 1 12em;
+      min-width: 0;
+      width: auto;
+    }
+
+    > .wui-button {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
+  }
+
+  // ── A column beside the content ──
+  .wui-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(5);
+    align-items: start;
+
+    @media (width >= #{settings.$narrow * 1.5}) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 19em);
+
+      > * {
+        grid-area: 1 / 1;
+      }
+
+      > .wui-aside {
+        position: sticky;
+        inset-block-start: space(4);
+        grid-area: 1 / 2;
+      }
+
+      &.wui-beside-narrow {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 16em);
+      }
+    }
+  }
+
+  .wui-toc .wui-nav a {
+    min-height: calc(var(--wui-control) * 0.8);
+    font-size: 0.9375em;
+  }
+
+  .wui-toc .wui-card-body {
+    padding-inline: space(2);
+  }
+
+  // Names and values under each other, with a line between.
+  .wui-facts {
+    margin: 0;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1) space(3);
+      justify-content: space-between;
+      padding-block: space(2);
+    }
+
+    > div + div {
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    }
+
+    dt {
+      color: var(--wui-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+    }
+  }
+
+  // Rows of links inside a card, from edge to edge.
+  .wui .wui-links {
+    margin: space(3) 0 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+      justify-content: space-between;
+      min-height: calc(var(--wui-control) * 1.2);
+      padding: space(2) space(5);
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      &:focus-visible {
+        outline-offset: calc(var(--wui-focus) * -1);
+      }
+    }
+
+    a[class] {
+      justify-content: start;
+    }
+
+    a > span {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+    }
+
+    a > span::before,
+    a[class]::before {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  // ── Long text ──
+  .wui-prose.wui-long {
+    max-width: none;
+    padding: space(6) max(#{space(5)}, calc(50% - 34ch));
+    font-size: 1.0625em;
+    line-height: calc(var(--wui-leading) + 0.1);
+
+    .wui-figure {
+      margin-block: space(6);
+    }
+
+    h2 {
+      scroll-margin-block-start: space(5);
+    }
+
+    .wui-alert {
+      margin-block: space(5);
+    }
+
+    .wui-chips .wui-badge {
+      text-decoration: none;
+    }
+  }
+
+  .wui .wui-pull {
+    margin: space(6) 0;
+    padding: space(2) 0 space(2) space(5);
+    padding-inline: space(5) 0;
+    border-inline-start: max(4px, var(--wui-box-line)) solid var(--wui-tone);
+    font-family: var(--wui-font-head);
+    font-size: 1.375em;
+    line-height: 1.35;
+
+    > p {
+      margin: 0 0 space(2);
+      text-wrap: balance;
+    }
+
+    > footer {
+      color: var(--wui-muted);
+      font-family: var(--wui-font);
+      font-size: 0.6875em;
+    }
+  }
+
+  .wui-author {
+    gap: space(5);
+    align-items: center;
+
+    > div {
+      flex: 1 1 14em;
+
+      > * {
+        margin-block-end: space(1);
+      }
+    }
+  }
+
+  // ── Comments, with their answers ──
+  .wui .wui-discussion {
+    display: grid;
+    gap: space(5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      gap: space(3);
+      align-items: start;
+
+      > div {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    p {
+      margin: 0 0 space(2);
+    }
+
+    .wui-discussion {
+      margin-block-start: space(4);
+      padding-inline-start: space(4);
+      border-inline-start: 2px var(--wui-line-style) var(--wui-line);
+    }
+  }
+
+  .wui-discussion-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(2);
+    align-items: center;
+  }
+
+  .wui-reply {
+    > summary {
+      display: inline-flex;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    > form {
+      gap: space(2);
+      margin-block-start: space(2);
+    }
+  }
+
+  .wui-discussion-tools {
+    margin-block-end: space(1);
+  }
+
+  .wui-discussion-form {
+    gap: space(3);
+    padding-block-start: space(5);
+    border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+
+    .wui-help {
+      margin: 0;
+    }
+  }
+
+  // ── Questions in groups ──
+  .wui-faq {
+    overflow: hidden;
+
+    > .wui-card-head {
+      justify-content: start;
+      padding-block-end: space(3);
+
+      h2 {
+        display: flex;
+        gap: space(3);
+        align-items: center;
+
+        &::before {
+          color: var(--wui-tone-text);
+        }
+      }
+    }
+
+    > .wui-accordion {
+      align-self: stretch;
+      border: 0;
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  // "Did this help?": the answer chooses what comes next, without a script.
+  .wui-helpful {
+    h2 {
+      margin: 0;
+    }
+
+    .wui-helpful-yes,
+    .wui-helpful-no {
+      display: none;
+      gap: space(3);
+      margin-block: space(4) 0;
+    }
+
+    &:has(input[value="yes"]:checked) .wui-helpful-yes {
+      display: block;
+    }
+
+    &:has(input[value="no"]:checked) .wui-helpful-no {
+      display: grid;
+    }
+  }
+
+  // ── Subjects and ways to reach somebody ──
+  .wui-topic-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-block-end: space(3);
+    border-radius: var(--wui-round-field);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font-size: 1.25em;
+  }
+
+  .wui .wui-topic {
+    > .wui-card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      height: 100%;
+    }
+
+    ul {
+      margin: 0 0 space(4);
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding-block: space(0.5);
+    }
+
+    .wui-topic-all {
+      margin-block-start: auto;
+      font-weight: 650;
+    }
+  }
+
+  .wui-way-in > .wui-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+
+    > :last-child {
+      margin-block-start: auto;
+    }
+  }
+
+  // ── Releases along a line ──
+  .wui .wui-releases {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      position: relative;
+      padding-block-end: space(6);
+      padding-inline-start: space(7);
+      scroll-margin-block-start: space(4);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.4em;
+        inset-inline-start: 0;
+        width: 0.9em;
+        height: 0.9em;
+        border: 3px solid var(--wui-tone);
+        border-radius: var(--wui-round-knob);
+        background: var(--wui-surface);
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: 1.6em 0;
+        inset-inline-start: calc(0.45em - 1px);
+        border-inline-start: 2px var(--wui-line-style) var(--wui-line);
+      }
+    }
+
+    > li > .wui-card {
+      overflow: hidden;
+
+      > .wui-cover {
+        aspect-ratio: 16 / 6;
+      }
+    }
+
+    @media (width >= #{settings.$narrow * 1.75}) {
+      > li {
+        display: grid;
+        grid-template-columns: 8em minmax(0, 1fr);
+        gap: space(4);
+      }
+
+      .wui-release-when {
+        flex-direction: column;
+        align-items: start;
+      }
+    }
+  }
+
+  .wui .wui-changes + p {
+    margin: space(4) 0 0;
+  }
+
+  .wui-release-when {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    align-self: start;
+    margin: 0 0 space(3);
+    font-weight: 650;
+  }
+
+  .wui .wui-changes {
+    container-type: inline-size;
+    display: grid;
+    gap: space(3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: grid;
+      grid-template-columns: 4.5em minmax(0, 1fr);
+      gap: space(3);
+      align-items: baseline;
+    }
+
+    .wui-badge {
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    // In a narrow column the words go under their badge.
+    @container (width < 18em) {
+      > li {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+        gap: space(1);
+      }
+    }
+  }
+
+  .wui .wui-soon {
+    display: grid;
+    gap: space(4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: grid;
+      gap: space(1.5);
+    }
+  }
+
+  // ── Choosing and paging without a script ──
+  // In .wui-sift a checked .wui-sift-3 shows what has 3 in data-sift. .wui-sift-any shows everything; with it chosen and an
+  // empty search field, .wui-sift-page-2 shows what has data-page="2".
+  .wui-sift-none {
+    display: none;
+    text-align: center;
+  }
+
+  @for $i from 1 through 12 {
+    .wui-sift:has(input.wui-sift-#{$i}:checked) [data-sift]:not([data-sift~="#{$i}"]) {
+      display: none;
+    }
+
+    .wui-sift:has(input.wui-sift-#{$i}:checked):not(:has([data-sift~="#{$i}"])) .wui-sift-none {
+      display: block;
+    }
+  }
+
+  @for $i from 1 through 6 {
+    .wui-sift:has(input.wui-sift-any:checked):has(input.wui-sift-page-#{$i}:checked):not(:has(input[type="search"]:not(:placeholder-shown))) [data-page]:not([data-page="#{$i}"]) {
+      display: none;
+    }
+  }
+
+  .wui-sift-pager {
+    display: flex;
+    justify-content: center;
+  }
+
+  .wui-sift:has(input[type="search"]:not(:placeholder-shown)) .wui-sift-pager,
+  .wui-sift:has(input.wui-sift-any:not(:checked)) .wui-sift-pager {
+    display: none;
+  }
+
+  .wui-pager label {
+    display: grid;
+    place-items: center;
+    min-width: calc(var(--wui-control) * 0.95);
+    min-height: calc(var(--wui-control) * 0.95);
+    border-radius: var(--wui-round-button);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    > input {
+      @include hidden-text;
+    }
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &:has(:checked) {
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+      font-weight: 650;
+    }
+
+    &:has(:focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+}
+
+/// What has to win over the kit's grid; included in the layer of the layout classes.
+@mixin layout {
+  // Filled rather than stretched: one card that is left after a search stays a card.
+  .wui-grid.wui-stories {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr));
+  }
+
+  .wui-grid.wui-wide-cells {
+    --wui-min: 20em;
+  }
+
+  .wui-grid.wui-topics {
+    --wui-min: 17em;
+  }
+}
+
+/// Paper shows every story and every answer, without the choosing.
+@mixin paper {
+  @media print {
+    .wui :is(.wui-chips[role="radiogroup"], .wui-sift-pager, .wui-find, .wui-reply, .wui-discussion-form, .wui-helpful) {
+      display: none;
+    }
+
+    .wui-beside {
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas">
+<div class="wui-page-head"><div><h1>Checkout</h1><span class="wui-muted">Four small steps. Nothing is charged before the last one.</span></div></div>
+<form hidden id="shop-basket" method="post" action="/shop/basket">{csrf}</form>
+<form hidden id="shop-order" method="post" action="/shop/order">{csrf}</form>
+<div class="wui-checkout">
+  <nav aria-label="Steps" class="wui-checkout-nav">
+    <ol class="wui-steps">
+      <li class="wui-step"><a href="#shop-step-basket">Basket</a></li>
+      <li class="wui-step"><a href="#shop-step-delivery">Delivery</a></li>
+      <li class="wui-step"><a href="#shop-step-payment">Payment</a></li>
+      <li class="wui-step"><a href="#shop-step-check">Check</a></li>
+    </ol>
+  </nav>
+  <div class="wui-with-aside">
+    <div class="wui-content wui-checkout-steps">
+      <section class="wui-card wui-checkout-step" id="shop-step-basket" aria-labelledby="shop-step-basket-title"><div class="wui-card-head"><h2 id="shop-step-basket-title">Your basket</h2></div><div class="wui-card-body wui-stack"><ul class="wui-lines"><li>
+  <img src="{asset:shop-lamp.svg}" width="120" height="90" alt="">
+  <div class="wui-line-what"><strong><a href="/shop/product">Quay pendant lamp</a></strong><small class="wui-muted">Deep sea</small><small class="wui-muted">1,290 kr. each</small></div>
+  <div class="wui-group wui-counter" data-wui="counter"><input class="wui-input" type="number" name="quantity-quay" value="1" min="1" max="9" aria-label="Quantity of Quay pendant lamp" form="shop-basket"></div>
+  <strong class="wui-line-total">1,290 kr.</strong>
+  <button class="wui-close" form="shop-basket" formaction="/shop/basket/remove" name="remove" value="quay" aria-label="Remove Quay pendant lamp"></button>
+</li><li>
+  <img src="{asset:shop-stool.svg}" width="120" height="90" alt="">
+  <div class="wui-line-what"><strong><a href="/shop/product">Jetty oak stool</a></strong><small class="wui-muted">Oiled oak</small><small class="wui-muted">890 kr. each</small></div>
+  <div class="wui-group wui-counter" data-wui="counter"><input class="wui-input" type="number" name="quantity-jetty" value="2" min="1" max="9" aria-label="Quantity of Jetty oak stool" form="shop-basket"></div>
+  <strong class="wui-line-total">1,780 kr.</strong>
+  <button class="wui-close" form="shop-basket" formaction="/shop/basket/remove" name="remove" value="jetty" aria-label="Remove Jetty oak stool"></button>
+</li><li>
+  <img src="{asset:shop-mugs.svg}" width="120" height="90" alt="">
+  <div class="wui-line-what"><strong><a href="/shop/product">Skipper mugs, two</a></strong><small class="wui-muted">One blue, one coral</small><small class="wui-muted">340 kr. each</small></div>
+  <div class="wui-group wui-counter" data-wui="counter"><input class="wui-input" type="number" name="quantity-skip" value="1" min="1" max="9" aria-label="Quantity of Skipper mugs, two" form="shop-basket"></div>
+  <strong class="wui-line-total">340 kr.</strong>
+  <button class="wui-close" form="shop-basket" formaction="/shop/basket/remove" name="remove" value="skip" aria-label="Remove Skipper mugs, two"></button>
+</li></ul></div><div class="wui-card-foot wui-row wui-spread"><a class="wui-button wui-plain wui-neutral wui-icon-left" href="/shop/products">Keep shopping</a><a class="wui-button wui-large" href="#shop-step-delivery">To delivery</a></div></section>
+      <section class="wui-card wui-checkout-step" id="shop-step-delivery" aria-labelledby="shop-step-delivery-title"><div class="wui-card-head"><h2 id="shop-step-delivery-title">Where to?</h2></div><div class="wui-card-body wui-stack"><div class="wui-fields"><div class="wui-field wui-wide"><label class="wui-label" for="co-name">Name</label><input class="wui-input" id="co-name" name="name" type="text" value="" autocomplete="name" form="shop-order"></div><div class="wui-field"><label class="wui-label" for="co-email">Email</label><input class="wui-input" id="co-email" name="email" type="email" value="" autocomplete="email" form="shop-order"></div><div class="wui-field"><label class="wui-label" for="co-phone">Phone</label><input class="wui-input" id="co-phone" name="phone" type="tel" value="" autocomplete="tel" form="shop-order"></div><div class="wui-field wui-wide"><label class="wui-label" for="co-street">Street and number</label><input class="wui-input" id="co-street" name="street" type="text" value="" autocomplete="street-address" form="shop-order"></div><div class="wui-field"><label class="wui-label" for="co-zip">Postcode</label><input class="wui-input" id="co-zip" name="zip" type="text" value="" autocomplete="postal-code" form="shop-order" inputmode="numeric"></div><div class="wui-field"><label class="wui-label" for="co-city">Town</label><input class="wui-input" id="co-city" name="city" type="text" value="" autocomplete="address-level2" form="shop-order"></div></div><fieldset class="wui-field wui-choices wui-options"><legend class="wui-label">How it gets to you</legend><label class="wui-option-card"><input class="wui-box" type="radio" name="delivery" value="van" form="shop-order" checked><span><strong>Our van</strong><small class="wui-muted">Friday between 8 and 12</small></span><strong class="wui-option-cost">Free</strong></label><label class="wui-option-card"><input class="wui-box" type="radio" name="delivery" value="post" form="shop-order"><span><strong>The post</strong><small class="wui-muted">Two to three days</small></span><strong class="wui-option-cost">Free</strong></label><label class="wui-option-card"><input class="wui-box" type="radio" name="delivery" value="shop" form="shop-order"><span><strong>Collect on the quay</strong><small class="wui-muted">Ready tomorrow from 10</small></span><strong class="wui-option-cost">Free</strong></label></fieldset></div><div class="wui-card-foot wui-row wui-spread"><a class="wui-button wui-plain wui-neutral wui-icon-left" href="#shop-step-basket">Basket</a><a class="wui-button wui-large" href="#shop-step-payment">To payment</a></div></section>
+      <section class="wui-card wui-checkout-step" id="shop-step-payment" aria-labelledby="shop-step-payment-title"><div class="wui-card-head"><h2 id="shop-step-payment-title">How would you like to pay?</h2></div><div class="wui-card-body wui-stack"><fieldset class="wui-field wui-choices wui-options"><legend class="wui-sr">Payment</legend><label class="wui-option-card"><input class="wui-box" type="radio" name="payment" value="card" form="shop-order" checked><span><strong>Card</strong><small class="wui-muted">You are sent to your bank to approve it</small></span></label><label class="wui-option-card"><input class="wui-box" type="radio" name="payment" value="mobile" form="shop-order"><span><strong>Mobile payment</strong><small class="wui-muted">Approve on your phone</small></span></label><label class="wui-option-card"><input class="wui-box" type="radio" name="payment" value="invoice" form="shop-order"><span><strong>Invoice</strong><small class="wui-muted">14 days to pay, for members</small></span></label></fieldset><p class="wui-muted wui-icon-shield wui-inline-icon">We never see or keep your card number.</p></div><div class="wui-card-foot wui-row wui-spread"><a class="wui-button wui-plain wui-neutral wui-icon-left" href="#shop-step-delivery">Delivery</a><a class="wui-button wui-large" href="#shop-step-check">Check the order</a></div></section>
+      <section class="wui-card wui-checkout-step" id="shop-step-check" aria-labelledby="shop-step-check-title"><div class="wui-card-head"><h2 id="shop-step-check-title">One last look</h2></div><div class="wui-card-body wui-stack"><p>Three things, five pieces in all, delivered by our van on <strong>Friday</strong>. You can change your mind for 60 days.</p><div class="wui-field"><label class="wui-label" for="co-note">A note for the driver</label><textarea class="wui-input" id="co-note" name="note" rows="3" form="shop-order" placeholder="Ring twice, the bell is shy"></textarea></div><label class="wui-check"><input class="wui-box" type="checkbox" name="terms" value="yes" form="shop-order"><span>I have read the terms of sale</span></label></div><div class="wui-card-foot wui-row wui-spread"><a class="wui-button wui-plain wui-neutral wui-icon-left" href="#shop-step-payment">Payment</a><button class="wui-button wui-large wui-icon-lock" form="shop-order">Pay 3,410 kr.</button></div></section>
+    </div>
+    <aside class="wui-aside" aria-label="Summary">
+      <section class="wui-card"><div class="wui-card-head"><h2>Summary</h2></div><div class="wui-card-body wui-stack">
+        <dl class="wui-sum"><div><dt>Goods</dt><dd>3,410 kr.</dd></div><div><dt>Delivery</dt><dd>Free</dd></div><div><dt>VAT, included</dt><dd>682 kr.</dd></div><div class="wui-sum-total"><dt>To pay</dt><dd>3,410 kr.</dd></div></dl>
+        <div class="wui-group"><input class="wui-input" name="code" aria-label="Discount code" placeholder="Discount code" form="shop-basket"><button class="wui-button wui-line" form="shop-basket" formaction="/shop/basket/code">Use</button></div>
+        <p class="wui-muted wui-icon-truck wui-inline-icon">Delivery is free over 1,500 kr.</p>
+      </div></section>
+    </aside>
+  </div>
+</div>
+</div>

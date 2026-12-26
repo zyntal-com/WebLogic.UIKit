@@ -22,7 +22,7 @@
   }
 
   .wui .wui-user-menu[popover] {
-    min-width: 17rem;
+    min-width: min(17em, 100vw - 2rem);
 
     > .wui-user-head {
       display: grid;
@@ -60,6 +60,14 @@
   .wui-user-head > .wui-avatar {
     width: calc(var(--wui-control) * 1.25);
     height: calc(var(--wui-control) * 1.25);
+  }
+
+  // On a phone the picture gives the name and the e-mail a little more of the line.
+  @media (width < 26rem) {
+    .wui-user-head > .wui-avatar {
+      width: var(--wui-control);
+      height: var(--wui-control);
+    }
   }
 
   // ── The window ──
@@ -174,13 +182,17 @@
     justify-content: space-between;
     padding-block: space(3);
 
+    > * {
+      min-width: 0;
+    }
+
     + .wui-setting {
       border-block-start: 1px var(--wui-line-style) var(--wui-line);
     }
 
     > :first-child {
       display: grid;
-      flex: 1 1 14rem;
+      flex: 1 1 14em;
     }
 
     small {

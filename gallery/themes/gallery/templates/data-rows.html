@@ -1,0 +1,3 @@
+<tbody data-total="{model:total}" data-page="{model:page}">
+{foreach:model:rows as o}<tr data-key="{o:id}"><td class="wui-number">{o:id}</td><td>{o:customer}</td><td>{o:city}</td><td><span class="wui-badge wui-{o:tone}">{o:status}</span></td><td class="wui-end wui-number">{o:amount}</td><td><time datetime="{o:date}">{o:shown}</time></td></tr>
+{/foreach}</tbody>

@@ -1,6 +1,6 @@
 # Getting started
 
-You need a CL.WebLogic site on version 5.2.33-preview or newer, and Node to run the copy script. If you have no site yet,
+You need a CL.WebLogic site on version 5.2.35-preview or newer, and Node to run the copy script. If you have no site yet,
 start with [CL.WebLogic's getting started](https://github.com/zyntal-com/CL.WebLogic2/blob/main/docs/getting-started.md).
 
 ## 1. Copy the kit into your site

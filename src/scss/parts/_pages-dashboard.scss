@@ -1,0 +1,897 @@
+@use "../core/mixins" as *;
+
+// The dashboard pages: only what the kit does not have. Rows of equal height that leave no holes, and a few small layouts
+// inside widgets. Everything takes its colours, lines and corners from the theme.
+@mixin rules {
+  // ── The board: twelfths instead of columns ──
+  // A row of a grid is as high as what it was given; here every widget in a row is as high as the highest, and a row that
+  // lost a widget (closed, or moved away) is shared by the rest.
+  .wui-board.dash-board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    row-gap: space(5);
+    column-gap: space(5);
+
+    > * {
+      --d: 4;
+      --s: var(--d);
+
+      flex: var(--s) 1 calc((100% + #{space(5)}) * var(--s) / 12 - #{space(5)} - 0.5px);
+      min-width: 0;
+    }
+
+    @each $span in 2, 3, 4, 6, 8, 9, 12 {
+      > .dash-#{$span} {
+        --d: #{$span};
+      }
+    }
+
+    // The kit's "wider" button doubles the share.
+    > [data-wide] {
+      --s: min(12, var(--d) * 2);
+    }
+
+    @container (width < 62rem) {
+      > .dash-2 {
+        --d: 4;
+      }
+
+      > :is(.dash-3, .dash-4) {
+        --d: 6;
+      }
+
+      > :is(.dash-8, .dash-9) {
+        --d: 12;
+      }
+    }
+
+    @container (width < 40rem) {
+      // As strong as the rules above, and later.
+      > [class] {
+        --d: 12;
+      }
+    }
+
+    > .wui-widget:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    // While the layout is edited there are five buttons in a head: they go under a title that needs the room.
+    @at-root .wui-arrange[data-editing] .dash-board > .wui-widget > .wui-card-head {
+      flex-wrap: wrap;
+    }
+
+    > .wui-widget[data-collapsed]:not([popover]) {
+      align-self: flex-start;
+    }
+
+    > .wui-widget > .wui-card-body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      gap: space(3);
+      min-width: 0;
+
+      > * {
+        min-width: 0;
+        margin-block: 0;
+      }
+    }
+
+    > .dash-spaced > .wui-card-body {
+      justify-content: space-between;
+    }
+  }
+
+  .dash .wui-timeline [class*="wui-icon-"]::before {
+    margin-inline-end: space(2);
+    vertical-align: -0.15em;
+  }
+
+  .dash-board .wui-feed {
+    max-height: none;
+  }
+
+  .dash > .wui-arrange-bar {
+    margin-block-end: space(4);
+  }
+
+  .dash-head {
+    align-items: flex-end;
+
+    .wui-crumbs {
+      margin: 0 0 space(1);
+      font-size: 0.875em;
+    }
+  }
+
+  // ── Key figures ──
+  .dash-kpi {
+    container-type: inline-size; // the figure is measured by its own tile
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: space(2);
+    justify-content: space-between;
+
+    .wui-spark {
+      height: 2.75rem;
+    }
+  }
+
+  .dash-big {
+    font: var(--wui-head-weight) 2.25em / 1.05 var(--wui-font-number);
+    font-size: min(2.25em, 15cqi); // a long figure shrinks before it breaks
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+
+  .dash-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+    gap: space(3);
+    margin: 0;
+
+    dt {
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+    }
+
+    dd {
+      margin: 0;
+      font: var(--wui-head-weight) 1.35em / 1.2 var(--wui-font-number);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // ── Lists inside a widget: lines between, no box of their own ──
+  .dash-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      flex: 1 0 auto;
+      gap: space(3);
+      align-items: center;
+      max-height: 4.5rem;
+      padding-block: space(2);
+    }
+
+    > li + li {
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    }
+
+    > li > :last-child:not(:first-child):not(.dash-text) {
+      margin-inline-start: auto;
+    }
+  }
+
+  .dash-text {
+    display: grid;
+    flex: 1 1 0;
+    min-width: 0;
+    line-height: 1.35;
+
+    > * {
+      overflow-wrap: break-word;
+    }
+  }
+
+  .dash-dot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font-style: normal;
+  }
+
+  .dash-tasks > li {
+    justify-content: space-between;
+
+    .wui-check {
+      flex: 1;
+      min-width: 0;
+    }
+
+    :checked + span {
+      color: var(--wui-muted);
+      text-decoration: line-through;
+    }
+  }
+
+  .dash-summary {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    white-space: nowrap;
+
+    > .wui-progress {
+      flex: 1;
+    }
+  }
+
+  .dash-add > .wui-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  // A name, what there is, and a bar below.
+  .dash-meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: space(1) space(3);
+    font-size: 0.9375em;
+
+    > b {
+      font-family: var(--wui-font-number);
+      font-variant-numeric: tabular-nums;
+    }
+
+    > progress {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .dash-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    justify-content: space-around;
+
+    > * {
+      flex: 1 1 7em;
+      max-width: 12rem;
+    }
+  }
+
+  .dash-centre {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    align-content: center;
+    justify-items: stretch;
+    text-align: center;
+  }
+
+  .dash-bar {
+    gap: space(3);
+  }
+
+  .dash-sum > strong {
+    font: var(--wui-head-weight) 1.35em / 1 var(--wui-font-number);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dash-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: auto;
+    padding-block-start: space(2);
+  }
+
+  .dash-actions {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr));
+    gap: space(2);
+
+    > .wui-button {
+      flex-direction: column;
+      min-width: 0;
+      padding-block: space(3);
+
+      &::before {
+        font-size: 1.35em;
+      }
+    }
+  }
+
+  // ── Lanes of cards to pull across ──
+  .dash-lanes {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    gap: space(3);
+  }
+
+  .dash-lane {
+    display: flex;
+    flex-direction: column;
+    gap: space(2);
+    min-width: 0;
+    padding: space(2);
+    border-block-start: max(3px, var(--wui-box-line)) solid var(--wui-tone);
+    border-radius: var(--wui-round-pop);
+    background: color-mix(in oklab, var(--wui-ink) 5%, var(--wui-surface));
+
+    > h3 {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      justify-content: space-between;
+      margin: 0;
+      padding-inline: space(1);
+      font-size: 0.9375em;
+    }
+
+    > .wui-drag {
+      flex: 1;
+      margin: 0;
+      padding: 0;
+    }
+
+    [data-id] {
+      display: grid;
+      gap: space(2);
+      padding: space(2.5) space(3);
+      background: var(--wui-surface);
+      border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      border-radius: var(--wui-round-pop);
+      line-height: 1.35;
+    }
+  }
+
+  .dash-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+
+    > .wui-avatar {
+      margin-inline-start: auto;
+    }
+  }
+
+  // ── A day, hour by hour ──
+  .dash-agenda {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      flex: 1 0 auto;
+      gap: space(3);
+      align-items: center;
+      padding: space(2) space(3);
+      border-inline-start: max(3px, var(--wui-box-line)) solid var(--wui-tone);
+
+      > time {
+        flex: none;
+        width: 3.5em;
+        color: var(--wui-muted);
+        font-family: var(--wui-font-number);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    > li + li {
+      margin-block-start: space(1.5);
+    }
+
+    > .dash-now {
+      background: var(--wui-tone-soft);
+    }
+  }
+
+  .dash-pad {
+    flex: 1;
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  // ── My day: a calmer, narrower page with a greeting ──
+  .dash-day {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+
+  .dash-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(6);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: space(5);
+    padding: space(7) space(6);
+    background: var(--wui-tone-soft);
+
+    > :first-child {
+      flex: 1 1 20em;
+
+      h2 {
+        margin-block: space(1) space(2);
+        font-size: 2em;
+      }
+    }
+  }
+
+  .dash-eyebrow {
+    margin: 0;
+    color: var(--wui-tone-text);
+    font-weight: 700;
+  }
+
+  .dash-weather {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+
+    > i {
+      font-size: 3.5em;
+      color: var(--wui-tone-text);
+    }
+
+    > strong {
+      font: var(--wui-head-weight) 2.5em / 1.1 var(--wui-font-number);
+    }
+  }
+
+  // ── The wall: always dark, everything larger, read from across the room ──
+  .dash-wall {
+    min-height: 100%;
+    margin: calc(var(--wui-space) * -6) calc(var(--wui-space) * -5);
+    padding: space(6) space(5);
+    background: var(--wui-page);
+    color: var(--wui-ink);
+
+    .dash-big {
+      font-size: min(3.5em, 16cqi);
+    }
+
+    .wui-card-head h2 {
+      color: var(--wui-muted);
+    }
+
+    &:fullscreen {
+      margin: 0;
+      overflow: auto;
+    }
+  }
+
+  .dash-clock {
+    font: var(--wui-head-weight) 2em / 1 var(--wui-font-number);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dash-wall .dash-huge {
+    --wui-dial: 100%;
+
+    align-self: center;
+    width: min(100%, 17rem);
+    font-size: 1.35em;
+  }
+
+  .dash-crew {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+    gap: space(3);
+
+    > div {
+      display: grid;
+      gap: space(1);
+      place-content: center;
+      justify-items: center;
+      padding: space(3) space(2);
+      border-radius: var(--wui-round-pop);
+      background: color-mix(in oklab, var(--wui-ink) 6%, var(--wui-surface));
+      text-align: center;
+    }
+  }
+
+  // ── Smart home ──
+  .dash-scenes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: space(5);
+    padding: space(5) space(6);
+
+    h2 {
+      margin-block: space(1);
+    }
+
+    p {
+      margin-block-end: 0;
+    }
+
+    .wui-segment label {
+      gap: space(2);
+    }
+  }
+
+  .dash-tiles {
+    --wui-min: 9em;
+  }
+
+  .dash-board .wui-spark {
+    flex: none;
+  }
+
+  .dash-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+    gap: space(3);
+  }
+
+  .dash-cameras {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: space(3);
+
+    @container (width >= 56rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @container (width < 24rem) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // The pictures are drawn, in the theme's own colours: a real site puts its camera's picture here.
+  .dash-camera {
+    display: flex;
+    flex-direction: column;
+    gap: space(2);
+    margin: 0;
+
+    > svg {
+      flex: 1;
+      width: 100%;
+      min-height: 7rem;
+      border-radius: var(--wui-round-pop);
+    }
+
+    figcaption {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(2);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    figcaption > .wui-state {
+      flex: 1 1 100%;
+    }
+
+    .dash-far {
+      fill: color-mix(in oklab, var(--wui-info) 28%, var(--wui-surface));
+    }
+
+    .dash-near {
+      fill: color-mix(in oklab, var(--wui-ink) 30%, var(--wui-surface));
+    }
+
+    .dash-mid {
+      fill: color-mix(in oklab, var(--wui-ink) 55%, var(--wui-surface));
+    }
+
+    .dash-light {
+      fill: var(--wui-warning);
+    }
+
+    .dash-line {
+      fill: none;
+      stroke: var(--wui-surface);
+      stroke-width: 2;
+    }
+  }
+
+  .dash-node {
+    fill: var(--wui-surface);
+    stroke: var(--wui-line);
+    stroke-width: 2;
+  }
+
+  .dash-node-text {
+    fill: currentcolor;
+    font-size: 11px;
+    text-anchor: middle;
+  }
+
+  .dash-weatherline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4);
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  .dash-quote {
+    margin: 0;
+    padding-inline-start: space(4);
+    border-inline-start: max(3px, var(--wui-box-line)) solid var(--wui-tone);
+
+    cite {
+      display: block;
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+  }
+
+  // ── Finance: figures first, like a ledger ──
+  .dash-ledger .dash-tile {
+    border-block-start: max(3px, var(--wui-box-line)) solid var(--wui-tone);
+  }
+
+  // ── Warehouse ──
+  .dash-level {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    min-width: 7rem;
+
+    > .wui-progress {
+      flex: 1;
+    }
+
+    > b {
+      min-width: 2.5em;
+      text-align: end;
+    }
+  }
+
+  .dash-map {
+    width: 100%;
+    border-radius: var(--wui-round-pop);
+    background: color-mix(in oklab, var(--wui-ink) 5%, var(--wui-surface));
+
+    .dash-water {
+      fill: color-mix(in oklab, var(--wui-info) 22%, var(--wui-surface));
+    }
+
+    .dash-road {
+      fill: none;
+      stroke: color-mix(in oklab, var(--wui-ink) 16%, var(--wui-surface));
+      stroke-width: 9;
+    }
+
+    .dash-route {
+      fill: none;
+      stroke: var(--wui-tone);
+      stroke-width: 4;
+      stroke-linejoin: round;
+    }
+
+    text {
+      fill: currentcolor;
+      font-size: 12px;
+      text-anchor: middle;
+    }
+
+    .dash-stop {
+      circle {
+        fill: var(--wui-tone);
+      }
+
+      text {
+        fill: var(--wui-on-tone);
+        font-weight: 700;
+      }
+    }
+
+    .dash-home rect {
+      fill: var(--wui-surface);
+      stroke: currentcolor;
+      stroke-width: 3;
+    }
+  }
+
+  .dash-routes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+    gap: space(4);
+
+    h3 {
+      margin-block: 0 space(2);
+      font-size: 1em;
+    }
+  }
+
+  // ── Project: a timeline and a month ──
+  .dash-gantt {
+    display: block;
+    width: 100%;
+    min-width: 46rem;
+
+    text {
+      fill: currentcolor;
+      font-size: 13px;
+    }
+
+    .dash-muted {
+      fill: var(--wui-muted);
+      font-size: 11px;
+    }
+
+    .dash-grid {
+      stroke: var(--wui-line);
+      stroke-width: 1;
+    }
+
+    .dash-span {
+      fill: var(--wui-tone-soft);
+      stroke: var(--wui-tone);
+    }
+
+    .dash-done {
+      fill: var(--wui-tone);
+    }
+
+    .dash-today {
+      stroke: var(--wui-danger);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+  }
+
+  .dash-month {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+
+    th {
+      padding-block-end: space(2);
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+    }
+
+    td {
+      height: 2.75rem;
+      padding: space(1) 2px;
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+      text-align: center;
+      vertical-align: top;
+    }
+
+    .dash-out {
+      color: var(--wui-muted);
+    }
+
+    [aria-current] {
+      background: var(--wui-tone-soft);
+      font-weight: 700;
+    }
+  }
+
+  .dash-mark {
+    display: block;
+    overflow: hidden;
+    border-block-end: 3px solid var(--wui-tone);
+    color: var(--wui-tone-text);
+    font-size: 0.625em;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dash-faces {
+    gap: 0;
+
+    > .wui-avatar + .wui-avatar {
+      margin-inline-start: -0.35em;
+    }
+  }
+
+  .dash-meter > span > .wui-avatar {
+    width: 1.75em;
+    height: 1.75em;
+    margin-inline-end: space(1);
+    font-size: 0.75em;
+  }
+
+  // ── The index: a card for each page, with a drawing of its layout ──
+  .dash-previews {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr));
+    gap: space(5);
+  }
+
+  .dash-preview {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    > .wui-card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: space(2);
+      align-items: start;
+
+      > .wui-row {
+        align-self: stretch;
+      }
+
+      h2 {
+        display: flex;
+        gap: space(2);
+        align-items: center;
+        margin: 0;
+        font-size: 1.125em;
+      }
+
+      p {
+        flex: 1;
+        margin: 0;
+      }
+    }
+  }
+
+  .dash-thumb {
+    display: block;
+    width: 100%;
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+
+    .dash-t-page {
+      fill: color-mix(in oklab, var(--wui-tone) 14%, var(--wui-surface));
+    }
+
+    .dash-t-box {
+      fill: var(--wui-surface);
+    }
+
+    .dash-t-ink {
+      fill: var(--wui-ink);
+    }
+
+    .dash-t-mute {
+      fill: color-mix(in oklab, var(--wui-ink) 22%, var(--wui-surface));
+    }
+
+    .dash-t-soft {
+      fill: color-mix(in oklab, var(--wui-tone) 25%, var(--wui-surface));
+    }
+
+    .dash-t-tone {
+      fill: var(--wui-tone);
+    }
+
+    .dash-t-fill {
+      fill: color-mix(in oklab, var(--wui-tone) 35%, var(--wui-surface));
+      stroke: var(--wui-tone);
+      stroke-width: 1.5;
+    }
+
+    .dash-t-line,
+    .dash-t-arc,
+    .dash-t-track {
+      fill: none;
+      stroke: var(--wui-tone);
+      stroke-width: 2;
+    }
+
+    .dash-t-arc,
+    .dash-t-track {
+      stroke-width: 5;
+    }
+
+    .dash-t-track {
+      stroke: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+    }
+  }
+}

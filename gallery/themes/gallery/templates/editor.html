@@ -1,0 +1,41 @@
+{layout:layouts/main}
+<div class="wui-page-head"><div><h1>Editor and upload</h1><span class="wui-muted">Cut, correct and hide things before anything leaves the browser.</span></div></div>
+<section class="wui-card" id="ed-van">
+  <div class="wui-card-head"><h2>This week's delivery photo</h2></div>
+  <div class="wui-card-body">
+    <figure data-wui="editor" data-src="{asset:harbour-van.svg}" data-save="/editor/picture" data-name="picture" aria-label="Delivery photo">
+      <img src="{asset:harbour-van.svg}" alt="Two people beside the Harbour van at the shop door">
+      <figcaption class="wui-muted">Blur the faces and the number plate before it goes on the web.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="wui-card" id="ed-product">
+  <div class="wui-card-head"><h2>New product</h2></div>
+  <div class="wui-card-body">
+    <form class="wui-stack" action="/editor/pictures" method="post" enctype="multipart/form-data">
+      <div class="wui-field"><label class="wui-label" for="ed-title">Name</label><input class="wui-input" id="ed-title" name="title" value="Storm lantern"></div>
+      <div class="wui-field"><label class="wui-label" for="ed-photos">Photos</label><input class="wui-input wui-file" id="ed-photos" type="file" data-wui="dropzone" name="photos" accept="image/*" multiple data-max-files="8" data-save="/editor/pictures"></div>
+    </form>
+    <p><button type="button" class="wui-button wui-plain wui-small wui-icon-sparkle" data-demo-fill="ed-photos" data-pictures="{asset:harbour-lantern.svg} {asset:harbour-rope.svg} {asset:harbour-mug.svg}">Try it with three drawings</button></p>
+  </div>
+</section>
+<div class="wui-grid">
+  <section class="wui-card" id="ed-sign">
+    <div class="wui-card-head"><h2>Badge for the newsletter</h2></div>
+    <div class="wui-card-body">
+      <figure data-wui="editor" data-src="{asset:harbour-mug.svg}" data-open="dialog" data-shape="circle" data-shape-only data-max="640">
+        <img src="{asset:harbour-mug.svg}" alt="A white mug with a red band">
+      </figure>
+    </div>
+  </section>
+  <section class="wui-card" id="ed-window">
+    <div class="wui-card-head"><h2>Window poster</h2></div>
+    <div class="wui-card-body">
+      <form class="wui-stack" action="/editor/picture" method="post" enctype="multipart/form-data">
+        <div class="wui-field"><label class="wui-label" for="ed-poster">A photo for the poster</label><input class="wui-input wui-file" id="ed-poster" type="file" data-wui="editor" name="picture" accept="image/*" data-shape="3:2" data-max="1600"></div>
+        <div><button class="wui-button" type="submit">Send to the printer</button></div>
+      </form>
+      <p><button type="button" class="wui-button wui-plain wui-small wui-icon-sparkle" data-demo-fill="ed-poster" data-pictures="{asset:harbour-quay.svg}">Try it with a drawing</button></p>
+    </div>
+  </section>
+</div>

@@ -134,10 +134,10 @@ These are CSS only: no script, events or keys, and they look the same without th
 To change the smallest column width, set `--wui-min` in your theme's stylesheet (WebLogic's Content-Security-Policy may block inline `style`):
 
 ```css
-.my-small-grid { --wui-min: 10rem; }
+.my-small-grid { --wui-min: 10em; }
 ```
 
-There are no column span classes yet.
+For columns with spans, containers and breakpoints, see [Layout](layout.md).
 
 ## Tables
 

@@ -1,0 +1,43 @@
+{layout:layouts/main}
+<div class="wui-page-head"><div><h1>QR and barcodes</h1><span class="wui-muted">QR codes and bar codes drawn in the browser, and a field that reads them with the camera.</span></div></div>
+<div class="wui-grid">
+<section class="wui-card">
+  <div class="wui-card-head"><h2>The menu on the door</h2></div>
+  <div class="wui-card-body wui-stack">
+    <a data-wui="qr" data-download="menu" href="https://example.com/harbour/menu">example.com/harbour/menu</a>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Guest Wi-Fi</h2></div>
+  <div class="wui-card-body wui-stack">
+    <p data-wui="qr" data-level="Q" data-text="WIFI:T:WPA;S:Harbour guest;P:fair winds 2027;;">Harbour guest · fair winds 2027</p>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Your own</h2></div>
+  <div class="wui-card-body wui-stack">
+    <input class="wui-input" data-wui="qr" data-download="code" data-size="200" value="Fragile. This side up." aria-label="Text or address for the code">
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Price tags</h2></div>
+  <div class="wui-card-body wui-stack">
+    <span data-wui="barcode" data-type="ean13" data-download="rope">570123456789</span>
+    <span data-wui="barcode" data-type="ean13" data-download="pen">400638133393</span>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Parcel label</h2></div>
+  <div class="wui-card-body wui-stack">
+    <span data-wui="barcode" data-height="56" data-download="parcel">HB-004711</span>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Look up a product</h2></div>
+  <div class="wui-card-body wui-stack">
+    <div><label class="wui-label" for="code">Product code</label>
+    <input class="wui-input" id="code" name="code" data-wui="scanner" data-formats="ean_13 code_128 qr_code" data-wui-live="code" data-wui-send="/codes/find" inputmode="numeric" autocomplete="off" placeholder="5701234567899"></div>
+    <span class="wui-muted">Scan a price tag above with your phone, or type 5701234567899. <output data-wui-live="product" aria-live="polite"></output></span>
+  </div>
+</section>
+</div>

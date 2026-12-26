@@ -1,0 +1,78 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head">
+  <h1>Messages</h1>
+  <button class="wui-button wui-icon-edit" type="button" commandfor="msg-new" command="show-modal">New message</button>
+</div>
+<section class="wui-card wui-inbox">
+  <div class="wui-inbox-side">
+    <div class="wui-inbox-search"><div class="wui-adorn wui-icon-search"><input class="wui-input" type="search" data-wui="filter" data-of="msg-list" aria-label="Search the messages" placeholder="Search"></div></div>
+    <nav class="wui-tabs wui-tabs-standing" data-wui="tabs" id="msg-list" aria-label="Conversations"><a class="wui-tab wui-mail" href="#msg-1" data-unread><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-sofie.svg}" alt=""></span><span class="wui-mail-text"><span class="wui-mail-top"><strong>Sofie Dam</strong><span class="wui-mail-time">09:42</span></span><span class="wui-mail-subject">Lamp with the year on it</span><span class="wui-mail-preview">Could the foot say 1962? It is for my parents.</span></span><span class="wui-sr">, unread</span></a>
+<a class="wui-tab wui-mail" href="#msg-2" data-unread><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-bo.svg}" alt=""></span><span class="wui-mail-text"><span class="wui-mail-top"><strong>Bo Kjær</strong><span class="wui-mail-time">08:15</span></span><span class="wui-mail-subject">Oak for order 1057</span><span class="wui-mail-preview">The floor boards from the school are dry enough.</span></span><span class="wui-sr">, unread</span></a>
+<a class="wui-tab wui-mail" href="#msg-3"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-jonas.svg}" alt=""></span><span class="wui-mail-text"><span class="wui-mail-top"><strong>Jonas Vestergaard</strong><span class="wui-mail-time">Yesterday</span></span><span class="wui-mail-subject">Thank you for the repair</span><span class="wui-mail-preview">It lights like new. My daughter thinks it is magic.</span></span></a>
+<a class="wui-tab wui-mail" href="#msg-4"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-mikkel.svg}" alt=""></span><span class="wui-mail-text"><span class="wui-mail-top"><strong>Mikkel Holm</strong><span class="wui-mail-time">Tue</span></span><span class="wui-mail-subject">Knot evening is full</span><span class="wui-mail-preview">Twelve names. Shall we do a second one?</span></span></a>
+<a class="wui-tab wui-mail" href="#msg-5"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-ida.svg}" alt=""></span><span class="wui-mail-text"><span class="wui-mail-top"><strong>Ida Lund</strong><span class="wui-mail-time">Mon</span></span><span class="wui-mail-subject">December figures</span><span class="wui-mail-preview">Better than last year. I put them on your desk.</span></span></a></nav>
+  </div>
+  <div class="wui-inbox-read"><article class="wui-thread" id="msg-1">
+  <header class="wui-thread-head"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-sofie.svg}" alt=""></span><div><h2>Lamp with the year on it</h2><p class="wui-muted">With Sofie Dam</p></div></header>
+  <ol class="wui-messages"><li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-sofie.svg}" alt=""></span><div><p class="wui-message-by"><strong>Sofie Dam</strong> <span>Yesterday, 16:10</span></p><p class="wui-bubble">Hello Anna! My parents met on the north pier in 1962. Is there a lamp from there?</p></div></li>
+<li class="wui-message wui-mine"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-anna.svg}" alt=""></span><div><p class="wui-message-by"><strong>You</strong> <span>Yesterday, 17:02</span></p><p class="wui-bubble">There is one with red glass, from that very pier. I can have it ready by the 8th of January.</p></div></li>
+<li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-sofie.svg}" alt=""></span><div><p class="wui-message-by"><strong>Sofie Dam</strong> <span>09:42</span></p><p class="wui-bubble">Wonderful. Could the foot say 1962? It is for my parents, and they will look for it.</p></div></li></ol>
+  <form class="wui-answer" method="post" action="/messages/reply">
+    {csrf}<input type="hidden" name="thread" value="1">
+    <textarea class="wui-input" name="text" rows="2" required maxlength="2000" aria-label="Reply to Sofie Dam" placeholder="Write a reply"></textarea>
+    <button class="wui-button wui-icon-send" type="submit">Send</button>
+  </form>
+</article>
+<article class="wui-thread" id="msg-2">
+  <header class="wui-thread-head"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-bo.svg}" alt=""></span><div><h2>Oak for order 1057</h2><p class="wui-muted">With Bo Kjær</p></div></header>
+  <ol class="wui-messages"><li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-bo.svg}" alt=""></span><div><p class="wui-message-by"><strong>Bo Kjær</strong> <span>08:15</span></p><p class="wui-bubble">The floor boards from the school are dry enough. I can start on the table Monday, unless you want them for the window shelf first.</p></div></li></ol>
+  <form class="wui-answer" method="post" action="/messages/reply">
+    {csrf}<input type="hidden" name="thread" value="2">
+    <textarea class="wui-input" name="text" rows="2" required maxlength="2000" aria-label="Reply to Bo Kjær" placeholder="Write a reply"></textarea>
+    <button class="wui-button wui-icon-send" type="submit">Send</button>
+  </form>
+</article>
+<article class="wui-thread" id="msg-3">
+  <header class="wui-thread-head"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-jonas.svg}" alt=""></span><div><h2>Thank you for the repair</h2><p class="wui-muted">With Jonas Vestergaard</p></div></header>
+  <ol class="wui-messages"><li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-jonas.svg}" alt=""></span><div><p class="wui-message-by"><strong>Jonas Vestergaard</strong> <span>Yesterday, 12:30</span></p><p class="wui-bubble">It lights like new. My daughter thinks it is magic, and I have not told her otherwise.</p></div></li>
+<li class="wui-message wui-mine"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-anna.svg}" alt=""></span><div><p class="wui-message-by"><strong>You</strong> <span>Yesterday, 13:05</span></p><p class="wui-bubble">Then we will keep the secret. Bring it in after a year and we will check the wiring, free of charge.</p></div></li></ol>
+  <form class="wui-answer" method="post" action="/messages/reply">
+    {csrf}<input type="hidden" name="thread" value="3">
+    <textarea class="wui-input" name="text" rows="2" required maxlength="2000" aria-label="Reply to Jonas Vestergaard" placeholder="Write a reply"></textarea>
+    <button class="wui-button wui-icon-send" type="submit">Send</button>
+  </form>
+</article>
+<article class="wui-thread" id="msg-4">
+  <header class="wui-thread-head"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-mikkel.svg}" alt=""></span><div><h2>Knot evening is full</h2><p class="wui-muted">With Mikkel Holm</p></div></header>
+  <ol class="wui-messages"><li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-mikkel.svg}" alt=""></span><div><p class="wui-message-by"><strong>Mikkel Holm</strong> <span>Tue, 19:48</span></p><p class="wui-bubble">Twelve names for the 9th. Shall we do a second one the week after?</p></div></li>
+<li class="wui-message wui-mine"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-anna.svg}" alt=""></span><div><p class="wui-message-by"><strong>You</strong> <span>Tue, 20:11</span></p><p class="wui-bubble">Yes, the 16th. I will put it on the board.</p></div></li></ol>
+  <form class="wui-answer" method="post" action="/messages/reply">
+    {csrf}<input type="hidden" name="thread" value="4">
+    <textarea class="wui-input" name="text" rows="2" required maxlength="2000" aria-label="Reply to Mikkel Holm" placeholder="Write a reply"></textarea>
+    <button class="wui-button wui-icon-send" type="submit">Send</button>
+  </form>
+</article>
+<article class="wui-thread" id="msg-5">
+  <header class="wui-thread-head"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-ida.svg}" alt=""></span><div><h2>December figures</h2><p class="wui-muted">With Ida Lund</p></div></header>
+  <ol class="wui-messages"><li class="wui-message"><span class="wui-avatar" aria-hidden="true"><img src="{asset:people-ida.svg}" alt=""></span><div><p class="wui-message-by"><strong>Ida Lund</strong> <span>Mon, 15:00</span></p><p class="wui-bubble">Better than last year. I put them on your desk, under the cinnamon bun.</p></div></li></ol>
+  <form class="wui-answer" method="post" action="/messages/reply">
+    {csrf}<input type="hidden" name="thread" value="5">
+    <textarea class="wui-input" name="text" rows="2" required maxlength="2000" aria-label="Reply to Ida Lund" placeholder="Write a reply"></textarea>
+    <button class="wui-button wui-icon-send" type="submit">Send</button>
+  </form>
+</article></div>
+</section>
+<dialog class="wui-dialog wui-divided" id="msg-new" aria-labelledby="msg-new-t">
+  <form method="post" action="/messages/send">
+    {csrf}
+    <div class="wui-dialog-head"><h2 id="msg-new-t">New message</h2><button class="wui-close" type="button" commandfor="msg-new" command="close" aria-label="Close"></button></div>
+    <div class="wui-dialog-body wui-stack">
+      <div class="wui-field"><label class="wui-label" for="msg-to">To</label><select class="wui-input" id="msg-to" name="to" required><option value="">Choose a person</option><option value="bo">Bo Kjær</option><option value="ida">Ida Lund</option><option value="mikkel">Mikkel Holm</option><option value="lea">Lea Friis</option></select></div>
+      <div class="wui-field"><label class="wui-label" for="msg-subject">Subject</label><input class="wui-input" id="msg-subject" name="subject" required maxlength="120"></div>
+      <div class="wui-field"><label class="wui-label" for="msg-text">Message</label><textarea class="wui-input" id="msg-text" name="text" rows="4" required maxlength="2000"></textarea></div>
+    </div>
+    <div class="wui-dialog-foot"><button class="wui-button wui-plain wui-neutral" type="button" commandfor="msg-new" command="close">Cancel</button><button class="wui-button wui-icon-send" type="submit">Send</button></div>
+  </form>
+</dialog>
+</div>

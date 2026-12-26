@@ -10,10 +10,15 @@
 <script src="{asset:gallery.js}"></script>
 <script src="{asset:code.js}"></script>
 <script src="{asset:instruments.js}"></script>
+<script src="{asset:data.js}"></script>
+<script src="{asset:dashboard.js}"></script>
 <script src="{asset:net-map.js}"></script>
 <script src="{asset:net-ports.js}"></script>
 <script src="{asset:net-tables.js}"></script>
 <script src="{asset:net-flow.js}"></script>
+<script src="{asset:editor-demo.js}"></script>
+<script src="{asset:viewing.js}"></script>
+<script src="{asset:albums.js}"></script>
 {weblogic_scripts}
 </head>
 <body class="wui">
@@ -22,19 +27,79 @@
     <a class="wui-brand" href="/"><img src="{asset:wui.svg}" width="26" height="26" alt=""> Harbour</a>
     <nav aria-label="Main">
       <ul class="wui-nav" data-current>
-        <li><a class="wui-icon-home" href="/">Overview</a></li>
-        <li><strong>Shop</strong><ul>
+        <li><strong>Dashboards</strong><ul>
+          <li><a class="wui-icon-trend" href="/dashboards">All dashboards</a></li>
+          <li><a class="wui-icon-dashboard" href="/">Order desk</a></li>
+        </ul></li>
+        <li><strong>Reading pages</strong><ul>
+          <li><a class="wui-icon-news" href="/articles">Journal</a></li>
+          <li><a class="wui-icon-book" href="/article">Article</a></li>
+          <li><a class="wui-icon-help" href="/help">Help centre</a></li>
+          <li><a class="wui-icon-comments" href="/faq">Questions</a></li>
+          <li><a class="wui-icon-history" href="/changelog">What is new</a></li>
+        </ul></li>
+        <li><strong>People pages</strong><ul>
+          <li><a class="wui-icon-user" href="/profile">Profile</a></li>
+          <li><a class="wui-icon-users" href="/team">Team</a></li>
+          <li><a class="wui-icon-chat" href="/messages">Messages</a></li>
+          <li><a class="wui-icon-bell" href="/notifications">Notifications</a></li>
+          <li><a class="wui-icon-mail" href="/contact">Contact</a></li>
+          <li><a class="wui-icon-login" href="/sign-in">Sign in</a></li>
+          <li><a class="wui-icon-useradd" href="/register">Create account</a></li>
+          <li><a class="wui-icon-key" href="/forgot">Forgot password</a></li>
+        </ul></li>
+        <li><strong>Shop pages</strong><ul>
+          <li><a class="wui-icon-store" href="/shop">Landing page</a></li>
+          <li><a class="wui-icon-tag" href="/shop/pricing">Pricing</a></li>
+          <li><a class="wui-icon-grid" href="/shop/products">Products</a></li>
+          <li><a class="wui-icon-box" href="/shop/product">Product</a></li>
+          <li><a class="wui-icon-cart" href="/shop/checkout">Checkout</a></li>
+          <li><a class="wui-icon-done" href="/shop/order">Confirmation</a></li>
+          <li><a class="wui-icon-receipt" href="/shop/invoice">Invoice</a></li>
+          <li><a class="wui-icon-search" href="/shop/search">Search</a></li>
+          <li><a class="wui-icon-help" href="/shop/404">Not found</a></li>
+          <li><a class="wui-icon-warning" href="/shop/500">Server error</a></li>
+          <li><a class="wui-icon-wifioff" href="/shop/offline">Offline</a></li>
+          <li><a class="wui-icon-wrench" href="/shop/maintenance">Maintenance</a></li>
+        </ul></li>
+        <li><strong>Full screen</strong><ul>
+          <li><a class="wui-icon-grid" href="/screens">All screens</a></li>
+          <li><a class="wui-icon-login" href="/screen/sign-in" data-wl-nav="off">Split sign in</a></li>
+          <li><a class="wui-icon-help" href="/screen/error-404" data-wl-nav="off">Error page</a></li>
+        </ul></li>
+        <li><strong>Forms</strong><ul>
           <li><a class="wui-icon-edit" href="/order">New order</a></li>
           <li><a class="wui-icon-settings" href="/setup">Shop setup</a></li>
         </ul></li>
-        <li><strong>Boards</strong><ul>
+        <li><strong>Controls</strong><ul>
           <li><a class="wui-icon-bulb" href="/house">Smart home</a></li>
           <li><a class="wui-icon-network" href="/network">Network</a></li>
           <li><a class="wui-icon-hand" href="/common">Common</a></li>
           <li><a class="wui-icon-grid" href="/arrange">Arrange</a></li>
         </ul></li>
+        <li><strong>Data</strong><ul>
+          <li><a class="wui-icon-table" href="/data">Table from HTML</a></li>
+          <li><a class="wui-icon-code" href="/data-json">From JSON</a></li>
+          <li><a class="wui-icon-server" href="/data-server">From the server</a></li>
+          <li><a class="wui-icon-file" href="/data-partial">Partial pages</a></li>
+          <li><a class="wui-icon-idcard" href="/data-cells">Cell types</a></li>
+        </ul></li>
+        <li><strong>Pictures</strong><ul>
+          <li><a class="wui-icon-crop" href="/editor">Editor and upload</a></li>
+          <li><a class="wui-icon-image" href="/viewing">Galleries and sliders</a></li>
+          <li><a class="wui-icon-frame" href="/pictures">Picture widgets</a></li>
+          <li><a class="wui-icon-comments" href="/albums">Albums</a></li>
+        </ul></li>
+        <li><strong>Files and media</strong><ul>
+          <li><a class="wui-icon-folder" href="/folders">File browser</a></li>
+          <li><a class="wui-icon-video" href="/media" data-wl-nav="off">Video and audio</a></li>
+          <li><a class="wui-icon-file" href="/documents" data-wl-nav="off">Documents and signature</a></li>
+          <li><a class="wui-icon-qrcode" href="/codes" data-wl-nav="off">QR and barcodes</a></li>
+        </ul></li>
         <li><strong>The kit</strong><ul>
           <li><a class="wui-icon-plus" href="/parts">Components</a></li>
+          <li><a class="wui-icon-columns" href="/layout">Layout</a></li>
+          <li><a class="wui-icon-wrench" href="/utilities">Utilities</a></li>
           <li><a class="wui-icon-menu" href="/menus">Menus</a></li>
           <li><a class="wui-icon-chart" href="/charts">Charts</a></li>
           <li><a class="wui-icon-smile" href="/icons">Icons</a></li>

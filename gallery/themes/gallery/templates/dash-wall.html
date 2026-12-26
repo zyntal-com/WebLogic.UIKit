@@ -1,0 +1,59 @@
+{layout:layouts/main}
+<div class="dash dash-wall" data-dash="wall" data-wui-scheme="dark">
+<div class="wui-page-head dash-head"><div><ol class="wui-crumbs"><li><a href="/dashboards">Dashboards</a></li><li>Harbour</li></ol><h1>Operations wall</h1><span class="wui-muted">For the big screen in the back room.</span></div>
+<div class="wui-row"><span class="dash-clock"><time data-dash-clock>10:45:00</time></span><button class="wui-button wui-line wui-icon-expand" type="button" data-dash-full>Full screen</button><div data-wui-arrange-tools="wall-layout"></div></div></div>
+<div data-wui="arrange" id="wall-layout" data-name="wall" data-remember="dash-wall">
+<section data-title="Now" id="wall-now">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-3 dash-tile" id="wall-revenue" data-title="Revenue today" data-icon="money" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" kr." data-wui-live="wall.revenue">76,400 kr.</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">On plan</span><small class="wui-muted">goal 110,000</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="50933,52820,58479,57536,60365,64138,63195,66968,68854,69798,62252,63195,59422,65081,64138,59422,68854,70741,71684,73570,72627,73570,78286,74514,74514,73570,70741,73570,72627,76400" data-wui-live="wall.revenue" data-keep="30" role="img" aria-label="Revenue today over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="wall-queue" data-title="Orders to pack" data-icon="box" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-wui-live="wall.queue">14</strong><div class="wui-row"><span class="wui-badge wui-warning wui-dot">Rising</span><small class="wui-muted">oldest 26 min</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="7,9,10,9,9,11,10,12,11,10,9,9,7,8,8,12,10,14,12,15,14,14,15,11,10,13,11,9,14,14" data-wui-live="wall.queue" data-keep="30" role="img" aria-label="Orders to pack over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="wall-wait" data-title="Wait at the counter" data-icon="timer" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="1" data-unit=" min" data-wui-live="wall.wait">3.4 min</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">Fine</span><small class="wui-muted">minutes, last hour</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="3.0,3.5,3.6,3.8,3.1,3.0,2.7,2.5,2.8,2.1,2.4,2.2,2.4,2.8,3.4,3.4,3.0,3.3,3.1,3.6,3.4,3.2,3.0,2.7,2.8,2.7,2.4,3.0,3.0,3.4" data-wui-live="wall.wait" data-keep="30" role="img" aria-label="Wait at the counter over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="wall-calls" data-title="Unanswered" data-icon="phone" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-wui-live="wall.calls">2</strong><div class="wui-row"><span class="wui-badge wui-danger wui-dot">Answer now</span><small class="wui-muted">calls and messages</small></div><span class="wui-danger"><svg class="wui-spark" data-wui="spark" data-values="2,2,2,2,1,1,1,1,1,1,1,2,1,1,2,2,2,2,2,1,1,1,0,1,1,1,1,1,2,2" data-wui-live="wall.calls" data-keep="30" role="img" aria-label="Unanswered over time"></svg></span></div>
+</section>
+</div>
+</section>
+<section data-title="Flow" id="wall-flow">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="wall-live" data-title="Orders a minute" data-icon="pulse" data-wide>
+<figure data-wui="chart" data-type="area" data-height="300" data-live="wall.web wall.shop" data-keep="50" data-names="wall.web:Web; wall.shop:Shop" data-curve="round" data-animate="none" id="wall-chart"><figcaption>Live, the last minutes</figcaption><script type="application/json">[{"at": 1, "wall.web": 14, "wall.shop": 6}, {"at": 2, "wall.web": 10, "wall.shop": 6}, {"at": 3, "wall.web": 11, "wall.shop": 5}, {"at": 4, "wall.web": 9, "wall.shop": 5}, {"at": 5, "wall.web": 11, "wall.shop": 5}, {"at": 6, "wall.web": 8, "wall.shop": 6}, {"at": 7, "wall.web": 10, "wall.shop": 6}, {"at": 8, "wall.web": 10, "wall.shop": 8}, {"at": 9, "wall.web": 11, "wall.shop": 7}, {"at": 10, "wall.web": 13, "wall.shop": 8}, {"at": 11, "wall.web": 11, "wall.shop": 8}, {"at": 12, "wall.web": 12, "wall.shop": 8}, {"at": 13, "wall.web": 13, "wall.shop": 9}, {"at": 14, "wall.web": 12, "wall.shop": 7}, {"at": 15, "wall.web": 12, "wall.shop": 8}, {"at": 16, "wall.web": 11, "wall.shop": 7}, {"at": 17, "wall.web": 12, "wall.shop": 5}, {"at": 18, "wall.web": 11, "wall.shop": 6}, {"at": 19, "wall.web": 11, "wall.shop": 6}, {"at": 20, "wall.web": 8, "wall.shop": 6}, {"at": 21, "wall.web": 10, "wall.shop": 5}, {"at": 22, "wall.web": 10, "wall.shop": 7}, {"at": 23, "wall.web": 9, "wall.shop": 8}, {"at": 24, "wall.web": 11, "wall.shop": 8}, {"at": 25, "wall.web": 11, "wall.shop": 8}, {"at": 26, "wall.web": 11, "wall.shop": 8}, {"at": 27, "wall.web": 13, "wall.shop": 8}, {"at": 28, "wall.web": 12, "wall.shop": 9}, {"at": 29, "wall.web": 13, "wall.shop": 7}, {"at": 30, "wall.web": 13, "wall.shop": 6}, {"at": 31, "wall.web": 12, "wall.shop": 6}, {"at": 32, "wall.web": 10, "wall.shop": 7}, {"at": 33, "wall.web": 11, "wall.shop": 5}, {"at": 34, "wall.web": 11, "wall.shop": 4}, {"at": 35, "wall.web": 9, "wall.shop": 7}, {"at": 36, "wall.web": 11, "wall.shop": 8}, {"at": 37, "wall.web": 8, "wall.shop": 8}, {"at": 38, "wall.web": 9, "wall.shop": 8}, {"at": 39, "wall.web": 10, "wall.shop": 8}, {"at": 40, "wall.web": 13, "wall.shop": 8}, {"at": 41, "wall.web": 13, "wall.shop": 8}, {"at": 42, "wall.web": 13, "wall.shop": 8}, {"at": 43, "wall.web": 12, "wall.shop": 6}, {"at": 44, "wall.web": 12, "wall.shop": 7}, {"at": 45, "wall.web": 13, "wall.shop": 7}, {"at": 46, "wall.web": 10, "wall.shop": 4}, {"at": 47, "wall.web": 9, "wall.shop": 6}, {"at": 48, "wall.web": 8, "wall.shop": 5}, {"at": 49, "wall.web": 9, "wall.shop": 7}, {"at": 50, "wall.web": 10, "wall.shop": 6}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-4 dash-spaced" id="wall-target" data-title="Day target" data-icon="target">
+<meter data-wui="gauge" min="0" max="100" value="69" data-unit="%" aria-label="of 110,000 kr." data-wui-live="wall.target" class="dash-huge">69%</meter><div class="dash-meter"><span>Packed</span><b>47 of 62</b><progress class="wui-progress wui-success" value="47" max="62" aria-label="Packed">47 of 62</progress></div><div class="dash-meter"><span>Picked up</span><b>21 of 30</b><progress class="wui-progress wui-info" value="21" max="30" aria-label="Picked up">21 of 30</progress></div>
+</section>
+</div>
+</section>
+<section data-title="Floor" id="wall-floor">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-3" id="wall-van" data-title="Next van leaves" data-icon="truck">
+<div class="dash-centre"><output data-wui="countdown" data-seconds="1500" data-name="van" id="wall-count">Van</output></div><ul class="dash-list"><li><i class="dash-dot wui-success wui-icon-done" aria-hidden="true"></i><span class="dash-text"><strong>Packed</strong><small class="wui-muted">11 parcels</small></span></li><li><i class="dash-dot wui-warning wui-icon-box" aria-hidden="true"></i><span class="dash-text"><strong>Still on the bench</strong><small class="wui-muted">3 parcels</small></span></li></ul>
+</section>
+<section data-wui="widget" class="dash-3" id="wall-status" data-title="Systems" data-icon="server">
+<figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1">Web shop</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0.96,1,1,1,1,1,1,1">Card payments</figure><figure data-wui="uptime" data-values="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0.7,1,1,0.55">Label printer</figure>
+</section>
+<section data-wui="widget" class="dash-3" id="wall-regions" data-title="Orders by region" data-icon="map">
+<figure data-wui="chart" data-type="bar" data-height="240" id="wall-region" data-lying data-names="orders:Orders"><figcaption>Today</figcaption><script type="application/json">[{"region":"City","orders":31},{"region":"Harbour","orders":22},{"region":"North","orders":17},{"region":"Islands","orders":9},{"region":"Abroad","orders":5}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-3" id="wall-ticker" data-title="As it happens" data-icon="bell">
+<ul class="wui-timeline wui-feed" data-wui="feed" data-live="wall.events" data-keep="5"><li class="wui-success"><span class="wui-icon-money">1052 paid, 12,400 kr.</span><time>10:42</time></li><li class="wui-info"><span class="wui-icon-truck">Van 2 is back</span><time>10:37</time></li><li class="wui-warning"><span class="wui-icon-phone">Two calls waiting</span><time>10:31</time></li><li class="wui-success"><span class="wui-icon-star">Five stars from Café Nord</span><time>10:22</time></li><li class="wui-neutral"><span class="wui-icon-box">1049 is packed</span><time>10:19</time></li></ul>
+</section>
+</div>
+</section>
+<section data-title="The day" id="wall-day">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4 dash-crew-w" id="wall-crew" data-title="On the floor" data-icon="users" data-wide>
+<div class="dash-crew"><div><span class="wui-avatar wui-primary" aria-hidden="true">AN</span><strong>Anna</strong><small class="wui-muted">Counter</small><span class="wui-badge wui-success wui-dot">3 served</span></div><div><span class="wui-avatar wui-info" aria-hidden="true">JP</span><strong>Jonas</strong><small class="wui-muted">Packing</small><span class="wui-badge wui-success wui-dot">11 packed</span></div><div><span class="wui-avatar wui-success" aria-hidden="true">MK</span><strong>Mette</strong><small class="wui-muted">Workshop</small><span class="wui-badge wui-warning wui-dot">Busy</span></div><div><span class="wui-avatar wui-second" aria-hidden="true">OS</span><strong>Omar</strong><small class="wui-muted">Van 2</small><span class="wui-badge wui-info wui-dot">Out</span></div><div><span class="wui-avatar wui-warning" aria-hidden="true">SB</span><strong>Sara</strong><small class="wui-muted">Web desk</small><span class="wui-badge wui-danger wui-dot">2 waiting</span></div><div><span class="wui-avatar wui-neutral" aria-hidden="true">PT</span><strong>Per</strong><small class="wui-muted">Store room</small><span class="wui-badge wui-neutral wui-dot">Counting</span></div></div>
+</section>
+<section data-wui="widget" class="dash-4" id="wall-hours" data-title="Sales by hour" data-icon="chart" data-wide>
+<figure data-wui="chart" data-type="bar" data-height="220" id="wall-hour" data-kinds="plan:line" data-names="sales:Sales; plan:Plan"><figcaption>Today against the plan, thousand kroner</figcaption><script type="application/json">[{"at":"8:00","sales":1,"plan":2},{"at":"9:00","sales":3,"plan":3},{"at":"10:00","sales":4,"plan":5},{"at":"11:00","sales":7,"plan":6},{"at":"12:00","sales":9,"plan":8},{"at":"13:00","sales":8,"plan":9},{"at":"14:00","sales":8,"plan":9},{"at":"15:00","sales":10,"plan":10},{"at":"16:00","sales":12,"plan":11},{"at":"17:00","sales":9,"plan":9},{"at":"18:00","sales":5,"plan":6}]</script></figure>
+</section>
+</div>
+</section>
+</div>
+</div>

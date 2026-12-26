@@ -1,0 +1,206 @@
+@use "../core/mixins" as *;
+
+// Codes: data-wui="qr", "barcode" and "scanner".
+@mixin rules {
+  .wui-symbol {
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: space(2);
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+    vertical-align: top;
+
+    > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    > :where(a, p, span, strong, small) {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > :where(input, textarea, select) {
+      width: var(--wui-symbol-width, 11rem);
+    }
+
+    // The bars carry the number already; a screen reader has it in the picture's name.
+    > .wui-symbol-source:not(input, textarea, select, a) {
+      @include hidden-text;
+    }
+
+    > .wui-error {
+      margin: 0;
+      text-align: start;
+    }
+  }
+
+  .wui-symbol-place {
+    width: var(--wui-symbol-width, 11rem);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // A code is for machines: dark on light and never mirrored, whatever the page is. The colours are the theme's own light ones.
+  .wui-symbol-plate {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    border-radius: min(var(--wui-round-box), 0.5rem);
+    background: var(--wui-surface);
+    color-scheme: light;
+    direction: ltr;
+    forced-color-adjust: none;
+    shape-rendering: crispEdges;
+    print-color-adjust: exact;
+
+    // Round corners cut into the light edge only, never into the code.
+    .wui-symbol-paper {
+      fill: var(--wui-surface);
+    }
+
+    .wui-symbol-ink {
+      fill: var(--wui-ink);
+    }
+  }
+
+  // A shrunken bar code keeps the bars' widths true to each other; snapped to whole pixels they would not be.
+  .wui-symbol-barcode [data-shrunk] > .wui-symbol-plate {
+    shape-rendering: geometricPrecision;
+  }
+
+  .wui-symbol-save {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    justify-content: center;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  // ── Scanner ──
+  // The field and its buttons share a line where there is room for both; the rest has lines of its own.
+  .wui-scan {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    min-width: 0;
+
+    > :is(input, textarea) {
+      flex: 1 1 11em;
+      min-width: 0;
+      width: auto;
+    }
+
+    > .wui-scan-tools {
+      display: flex;
+      gap: space(2);
+    }
+
+    > :is(.wui-scan-note, .wui-scan-panel) {
+      flex: 0 0 100%;
+    }
+  }
+
+  .wui-scan-note {
+    margin: 0;
+    color: var(--wui-muted);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+
+    &:empty {
+      display: none;
+    }
+
+    &[data-tone="success"] {
+      color: color-mix(in oklab, var(--wui-success) 78%, var(--wui-ink));
+      font-weight: 600;
+    }
+
+    &[data-tone="danger"] {
+      color: color-mix(in oklab, var(--wui-danger) 78%, var(--wui-ink));
+      font-weight: 600;
+    }
+  }
+
+  .wui-scan-panel {
+    display: grid;
+    justify-items: center;
+    gap: space(2);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .wui-scan-view {
+    position: relative;
+    width: min(100%, 26rem);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-ink);
+
+    > video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // The frame to aim with: four corners, and a line that goes over it while the camera looks.
+  // Over a picture that may be anything: light corners with a dark edge, and a bright line, in light and dark alike.
+  .wui-scan-frame {
+    --corner: 1.75rem;
+
+    color-scheme: light;
+
+    position: absolute;
+    inset: 16% 14%;
+    background:
+      linear-gradient(var(--wui-raised) 0 0) top left / var(--corner) 3px,
+      linear-gradient(var(--wui-raised) 0 0) top left / 3px var(--corner),
+      linear-gradient(var(--wui-raised) 0 0) top right / var(--corner) 3px,
+      linear-gradient(var(--wui-raised) 0 0) top right / 3px var(--corner),
+      linear-gradient(var(--wui-raised) 0 0) bottom left / var(--corner) 3px,
+      linear-gradient(var(--wui-raised) 0 0) bottom left / 3px var(--corner),
+      linear-gradient(var(--wui-raised) 0 0) bottom right / var(--corner) 3px,
+      linear-gradient(var(--wui-raised) 0 0) bottom right / 3px var(--corner);
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 2px var(--wui-ink));
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      color-scheme: dark;
+      inset-inline: 6%;
+      top: 50%;
+      height: 2px;
+      background: var(--wui-accent);
+      box-shadow: 0 0 6px 1px var(--wui-accent);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wui-scan-line 2.4s ease-in-out infinite alternate;
+      }
+    }
+  }
+
+  @keyframes wui-scan-line {
+    from {
+      top: 8%;
+    }
+
+    to {
+      top: 92%;
+    }
+  }
+}

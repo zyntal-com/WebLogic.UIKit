@@ -1,0 +1,24 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split wui-full-mirror" data-wui="full">
+<div class="wui-full-art">
+<img src="{asset:screen-art-dawn.svg}" alt="">
+<p class="wui-full-caption"><strong>Join the regulars.</strong><span>Early word on classes, and your receipts in one place.</span></p>
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Create an account</h1>
+<p class="wui-muted">It takes a minute. No card is needed.</p>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/register" data-demo-next="screen-check-email">
+{csrf}
+<div class="wui-field"><label class="wui-label" for="s-reg-name">Your name</label><input class="wui-input" id="s-reg-name" name="name" autocomplete="name" value="{model:Name}" maxlength="120" required></div>
+<div class="wui-field"><label class="wui-label" for="s-reg-mail">E-mail</label><input class="wui-input" id="s-reg-mail" name="email" type="email" autocomplete="username" value="{model:Email}" maxlength="200" required aria-describedby="s-reg-mail-help"><p class="wui-help" id="s-reg-mail-help">We send one message to confirm it is you.</p></div>
+<div class="wui-field"><label class="wui-label" for="s-reg-pass">Password</label><input class="wui-input" id="s-reg-pass" name="password" type="password" autocomplete="new-password" required maxlength="200" data-wui="password" minlength="10" data-strength aria-describedby="s-reg-pass-help"><p class="wui-help" id="s-reg-pass-help">At least 10 characters. A short sentence is a good one.</p></div>
+<label class="wui-check"><input class="wui-box" type="checkbox" name="terms" value="true" required> I accept the terms of the shop</label>
+<button class="wui-button wui-large wui-icon-useradd" type="submit">Create the account</button>
+</form>
+<p class="wui-full-foot">Have an account already? <a href="/screen/sign-in">Sign in</a></p>
+</div>
+</div>
+</main>

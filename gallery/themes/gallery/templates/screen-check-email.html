@@ -1,0 +1,16 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel wui-card">
+<img class="wui-full-picture" src="{asset:screen-mail.svg}" width="480" height="320" alt="A letter on its way">
+<h1>Check your e-mail</h1>
+<p>If there is an account for {if:model:Email}<strong data-screen-email>{model:Email}</strong>{else}<strong data-screen-email>that address</strong>{/if}, a message with a link is on its way. The link works for one hour.</p>
+<p class="wui-muted">Nothing after a few minutes? Look among the junk mail, or send it again.</p>
+{if:model:Sent}<p class="wui-alert wui-success" role="status">{model:Sent}</p>{/if}
+<form class="wui-form" method="post" action="/screen/check-email" data-demo-next="screen-check-email">
+{csrf}
+<input type="hidden" name="email" value="{model:Email}">
+<button class="wui-button wui-line wui-icon-refresh" type="submit">Send it again</button>
+</form>
+<p class="wui-full-foot"><a href="/screen/sign-in">Back to sign in</a></p>
+</div>
+</main>

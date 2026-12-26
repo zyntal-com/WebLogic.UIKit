@@ -1,0 +1,21 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas wui-narrow wui-facets">
+<div class="wui-section-head"><h1>Search</h1></div>
+<form class="wui-row" role="search" action="/shop/search"><div class="wui-group wui-fill"><input class="wui-input" type="search" name="q" value="lamp" aria-label="Search Harbour"><button class="wui-button wui-icon-search">Search</button></div></form>
+<p class="wui-muted" role="status">6 results for <strong>lamp</strong></p>
+<div class="wui-row"><div class="wui-chips" role="radiogroup" aria-label="Show">
+  <label class="wui-chip"><input type="radio" name="shop-type" value="all" checked>All <small>6</small></label>
+  <label class="wui-chip"><input type="radio" name="shop-type" value="product" data-facet="1">Products <small>3</small></label>
+  <label class="wui-chip"><input type="radio" name="shop-type" value="story" data-facet="2">Stories <small>1</small></label>
+  <label class="wui-chip"><input type="radio" name="shop-type" value="help" data-facet="3">Help <small>2</small></label>
+</div></div>
+<ol class="wui-results">
+  <li class="wui-card wui-result wui-facet-item" data-facets="1"><div class="wui-card-body"><img src="{asset:shop-lamp.svg}" width="120" height="90" alt=""><div><h2><a href="/shop/product">Quay pendant <mark>lamp</mark></a></h2><p>A deep steel shade that throws a warm circle on the table.</p><small class="wui-muted">Product · 1,290 kr. · 4 in the shop</small></div></div></li>
+  <li class="wui-card wui-result wui-facet-item" data-facets="1"><div class="wui-card-body"><img src="{asset:shop-table-lamp.svg}" width="120" height="90" alt=""><div><h2><a href="/shop/product">Buoy table <mark>lamp</mark></a></h2><p>A glazed blue foot and a linen shade for the window sill.</p><small class="wui-muted">Product · 740 kr. · In stock</small></div></div></li>
+  <li class="wui-card wui-result wui-facet-item" data-facets="3"><div class="wui-card-body"><span class="wui-result-icon wui-icon-help" aria-hidden="true"></span><div><h2><a href="/shop/search?q=hang">How high should a <mark>lamp</mark> hang?</a></h2><p>About 60 cm from the table top to the edge of the shade, a little more if you are tall.</p><small class="wui-muted">Help · 2 minutes</small></div></div></li>
+  <li class="wui-card wui-result wui-facet-item" data-facets="1"><div class="wui-card-body"><img src="{asset:shop-lamp-night.svg}" width="120" height="90" alt=""><div><h2><a href="/shop/product">Quay pendant <mark>lamp</mark>, coral</a></h2><p>The same shade in a warm coral that glows in the evening.</p><small class="wui-muted">Product · 1,290 kr. · In stock</small></div></div></li>
+  <li class="wui-card wui-result wui-facet-item" data-facets="2"><div class="wui-card-body"><span class="wui-result-icon wui-icon-news" aria-hidden="true"></span><div><h2><a href="/shop/search?q=shade">A day with the man who spins our <mark>lamp</mark> shades</a></h2><p>An hour up the coast, a lathe, a sheet of steel and forty years of practice.</p><small class="wui-muted">Story · 5 minutes</small></div></div></li>
+  <li class="wui-card wui-result wui-facet-item" data-facets="3"><div class="wui-card-body"><span class="wui-result-icon wui-icon-wrench" aria-hidden="true"></span><div><h2><a href="/shop/search?q=cord">Changing the cord on an old <mark>lamp</mark></a></h2><p>Bring it in, or follow these six steps if you are handy.</p><small class="wui-muted">Help · 4 minutes</small></div></div></li>
+</ol>
+<nav aria-label="Pages" class="wui-row wui-middle"><ul class="wui-pager"><li><span aria-current="page">1</span></li><li><a href="/shop/search?q=lamp&amp;page=2">2</a></li><li><a href="/shop/search?q=lamp&amp;page=2">Next</a></li></ul></nav>
+</div>

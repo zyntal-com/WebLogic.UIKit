@@ -1,0 +1,66 @@
+{layout:layouts/main}
+<div class="dash dash-fin dash-ledger" data-dash="fin">
+<div class="wui-page-head dash-head"><div><ol class="wui-crumbs"><li><a href="/dashboards">Dashboards</a></li><li>Harbour</li></ol><h1>Finance</h1><span class="wui-muted">Money in, money out, and what is waiting. All amounts are made up.</span></div>
+<div class="wui-row"><button type="button" class="wui-button wui-line wui-icon-print" data-dash-say="The month would be printed.">Print the month</button><div data-wui-arrange-tools="fin-layout"></div></div></div>
+<div data-wui="arrange" id="fin-layout" data-name="fin" data-remember="dash-fin">
+<section data-title="Where we stand" id="fin-now">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-3 dash-tile" id="fin-cash" data-title="Cash in the bank" data-icon="bank" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" kr.">1,284,500 kr.</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">6.2% up</span><small class="wui-muted">since October</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="92,94,91,97,103,101,108,112,110,118,121,128" role="img" aria-label="Cash in the bank over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="fin-in" data-title="Money in, December" data-icon="down" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" kr.">482,900 kr.</strong><div class="wui-row"><span class="wui-badge wui-success wui-dot">8.3% up</span><small class="wui-muted">last year 446,000</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="38,40,44,46,51,49,51,54,53,55,51,52" role="img" aria-label="Money in, December over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="fin-out" data-title="Money out, December" data-icon="up" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" kr.">371,200 kr.</strong><div class="wui-row"><span class="wui-badge wui-warning wui-dot">4.1% up</span><small class="wui-muted">budget 385,000</small></div><span class="wui-primary"><svg class="wui-spark" data-wui="spark" data-values="34,38,39,42,42,41,40,37,40,37,38,37" role="img" aria-label="Money out, December over time"></svg></span></div>
+</section>
+<section data-wui="widget" class="dash-3 dash-tile" id="fin-due" data-title="Owed to us" data-icon="receipt" data-tools="close">
+<div class="dash-kpi"><strong class="dash-big" data-wui="tally" data-decimals="0" data-unit=" kr.">86,430 kr.</strong><div class="wui-row"><span class="wui-badge wui-danger wui-dot">3 overdue</span><small class="wui-muted">of 11 invoices</small></div><span class="wui-danger"><svg class="wui-spark" data-wui="spark" data-values="77,82,73,75,68,73,66,67,73,66,70,75" role="img" aria-label="Owed to us over time"></svg></span></div>
+</section>
+</div>
+</section>
+<section data-title="The year" id="fin-year">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="fin-flow" data-title="Cash flow" data-icon="chart" data-wide>
+<figure data-wui="chart" data-type="bar" data-height="280" id="fin-flow-chart" data-kinds="Left:line" data-curve="round"><figcaption>Thousand kroner: in, out, and what was left</figcaption><script type="application/json">[{"month":"Jan","In":286,"Out":268,"Left":18},{"month":"Feb","In":301,"Out":288,"Left":13},{"month":"Mar","In":342,"Out":297,"Left":45},{"month":"Apr","In":388,"Out":330,"Left":58},{"month":"May","In":451,"Out":362,"Left":89},{"month":"Jun","In":512,"Out":390,"Left":122},{"month":"Jul","In":468,"Out":371,"Left":97},{"month":"Aug","In":433,"Out":366,"Left":67},{"month":"Sep","In":397,"Out":341,"Left":56},{"month":"Oct","In":418,"Out":352,"Left":66},{"month":"Nov","In":461,"Out":360,"Left":101},{"month":"Dec","In":483,"Out":371,"Left":112}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-4 dash-spaced" id="fin-budgets" data-title="Budgets" data-icon="target">
+<div class="dash-pair"><meter data-wui="gauge" min="0" max="120" value="92" data-unit="%" aria-label="Purchases" data-wui-tones="0:success 85:warning 100:danger">92%</meter><meter data-wui="gauge" min="0" max="120" value="78" data-unit="%" aria-label="Wages" data-wui-tones="0:success 85:warning 100:danger">78%</meter><meter data-wui="gauge" min="0" max="120" value="84" data-unit="%" aria-label="Marketing" data-wui-tones="0:success 85:warning 100:danger">84%</meter><meter data-wui="gauge" min="0" max="120" value="104" data-unit="%" aria-label="Rent" data-wui-tones="0:success 85:warning 100:danger">104%</meter></div><small class="wui-muted">Share of the year’s budget used by 26 December.</small>
+</section>
+</div>
+</section>
+<section data-title="Profit and ahead" id="fin-ahead">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="fin-bridge" data-title="From sales to profit" data-icon="trend" data-wide>
+<figure data-wui="chart" data-type="waterfall" data-height="260" id="fin-bridge-chart" data-names="change:Change"><figcaption>December, thousand kroner</figcaption><script type="application/json">[{"step":"Sales","change":483},{"step":"Goods","change":-196},{"step":"Wages","change":-118},{"step":"Rent","change":-31},{"step":"Marketing","change":-18},{"step":"Other","change":-8}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-4" id="fin-forecast" data-title="Forecast" data-icon="compass">
+<figure data-wui="chart" data-type="line" data-height="260" id="fin-fore" data-dashed="Forecast" data-goal="1000:Buffer"><figcaption>Cash in the bank, thousand kroner</figcaption><script type="application/json">[{"month":"Sep","Actual":1103,"Forecast":null},{"month":"Oct","Actual":1121,"Forecast":null},{"month":"Nov","Actual":1213,"Forecast":null},{"month":"Dec","Actual":1285,"Forecast":1285},{"month":"Jan","Actual":null,"Forecast":1190},{"month":"Feb","Actual":null,"Forecast":1162},{"month":"Mar","Actual":null,"Forecast":1208},{"month":"Apr","Actual":null,"Forecast":1294}]</script></figure>
+</section>
+</div>
+</section>
+<section data-title="Owed and owing" id="fin-owed">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="fin-invoices" data-title="Invoices" data-icon="receipt" data-wide>
+<div class="wui-table-wrap" tabindex="0" role="region" aria-label="Invoices"><table class="wui-table wui-table-stack"><thead><tr><th scope="col">Invoice</th><th scope="col">Customer</th><th scope="col">Due</th><th scope="col">State</th><th scope="col" class="wui-end">Amount</th></tr></thead><tbody><tr><td data-label="Invoice">2087</td><td data-label="Customer">Fjord Outdoor</td><td data-label="Due">22 Nov</td><td data-label="State"><span class="wui-badge wui-danger wui-dot">34 days over</span></td><td data-label="Amount" class="wui-end wui-number">3,981</td></tr><tr><td data-label="Invoice">2094</td><td data-label="Customer">Skovgaard</td><td data-label="Due">12 Dec</td><td data-label="State"><span class="wui-badge wui-danger wui-dot">14 days over</span></td><td data-label="Amount" class="wui-end wui-number">12,650</td></tr><tr><td data-label="Invoice">2101</td><td data-label="Customer">Delta Print</td><td data-label="Due">19 Dec</td><td data-label="State"><span class="wui-badge wui-warning wui-dot">7 days over</span></td><td data-label="Amount" class="wui-end wui-number">21,880</td></tr><tr><td data-label="Invoice">2108</td><td data-label="Customer">Café Nord</td><td data-label="Due">28 Dec</td><td data-label="State"><span class="wui-badge wui-info wui-dot">Due Monday</span></td><td data-label="Amount" class="wui-end wui-number">860</td></tr><tr><td data-label="Invoice">2110</td><td data-label="Customer">Lund Møbler</td><td data-label="Due">4 Jan</td><td data-label="State"><span class="wui-badge wui-neutral wui-dot">Sent</span></td><td data-label="Amount" class="wui-end wui-number">38,400</td></tr><tr><td data-label="Invoice">2111</td><td data-label="Customer">Birk and Søn</td><td data-label="Due">9 Jan</td><td data-label="State"><span class="wui-badge wui-neutral wui-dot">Sent</span></td><td data-label="Amount" class="wui-end wui-number">8,659</td></tr><tr><td data-label="Invoice">2106</td><td data-label="Customer">Vestkysten Brød</td><td data-label="Due">18 Dec</td><td data-label="State"><span class="wui-badge wui-success wui-dot">Paid</span></td><td data-label="Amount" class="wui-end wui-number">27,400</td></tr></tbody></table></div><div class="dash-foot"><small class="wui-muted">Overdue: 38,511 kr.</small><button type="button" class="wui-button wui-soft wui-small wui-icon-send" data-wui="sure" data-dash-say="Three reminders are sent.">Send reminders</button></div>
+</section>
+<section data-wui="widget" class="dash-4 dash-spaced" id="fin-vat" data-title="VAT" data-icon="bank">
+<p class="dash-eyebrow">To pay by 1 March</p><strong class="dash-big">78,240 kr.</strong><dl class="dash-facts"><div><dt>Charged on sales</dt><dd>241,450</dd></div><div><dt>Paid on goods</dt><dd>163,210</dd></div></dl><div class="dash-meter"><span>Set aside</span><b>62,000 kr.</b><progress class="wui-progress wui-success" value="62000" max="78240" aria-label="Set aside">62,000 kr.</progress></div><div class="dash-meter"><span>The quarter gone</span><b>86 of 90 days</b><progress class="wui-progress wui-info" value="86" max="90" aria-label="The quarter gone">86 of 90 days</progress></div><div class="dash-foot"><small class="wui-muted">Q4, 2026</small><button type="button" class="wui-button wui-line wui-small wui-icon-download" data-dash-say="The VAT report is being made.">Report</button></div>
+</section>
+</div>
+</section>
+<section data-title="Costs and payments" id="fin-spend">
+<div data-wui="board" class="dash-board">
+<section data-wui="widget" class="dash-4" id="fin-costs" data-title="Where it goes" data-icon="pie">
+<figure data-wui="chart" data-type="treemap" data-height="270" id="fin-tree"><figcaption>Costs this year, thousand kroner</figcaption><script type="application/json">[{"cost":"Goods","sum":1980},{"cost":"Wages","sum":1420},{"cost":"Rent","sum":372},{"cost":"Marketing","sum":214},{"cost":"Vans","sum":168},{"cost":"Power","sum":96},{"cost":"Insurance","sum":74},{"cost":"IT","sum":52}]</script></figure>
+</section>
+<section data-wui="widget" class="dash-4" id="fin-pay" data-title="Waiting for your yes" data-icon="check">
+<ul class="dash-list"><li><i class="dash-dot wui-info wui-icon-truck" aria-hidden="true"></i><span class="dash-text"><strong>Oak from the sawmill</strong><small class="wui-muted">due 30 Dec</small></span><b class="wui-number">46,200</b></li><li><i class="dash-dot wui-warning wui-icon-bolt" aria-hidden="true"></i><span class="dash-text"><strong>Power, November</strong><small class="wui-muted">due 2 Jan</small></span><b class="wui-number">7,940</b></li><li><i class="dash-dot wui-second wui-icon-megaphone" aria-hidden="true"></i><span class="dash-text"><strong>Harbour paper</strong><small class="wui-muted">due 5 Jan</small></span><b class="wui-number">3,200</b></li><li><i class="dash-dot wui-neutral wui-icon-server" aria-hidden="true"></i><span class="dash-text"><strong>Web hosting</strong><small class="wui-muted">due 8 Jan</small></span><b class="wui-number">890</b></li></ul><div class="dash-foot"><small class="wui-muted">58,230 kr.</small><button type="button" class="wui-button wui-small" data-wui="sure" data-dash-say="Four payments are approved.">Approve all</button></div>
+</section>
+<section data-wui="widget" class="dash-4" id="fin-accounts" data-title="Accounts" data-icon="card">
+<ul class="dash-list"><li><span class="wui-avatar wui-primary" aria-hidden="true">OP</span><span class="dash-text"><strong>Daily account</strong><small class="wui-muted">4021 884</small></span><b class="wui-number">482,300</b></li><li><span class="wui-avatar wui-success" aria-hidden="true">SA</span><span class="dash-text"><strong>Buffer</strong><small class="wui-muted">4021 885</small></span><b class="wui-number">640,000</b></li><li><span class="wui-avatar wui-warning" aria-hidden="true">VT</span><span class="dash-text"><strong>VAT aside</strong><small class="wui-muted">4021 886</small></span><b class="wui-number">62,000</b></li><li><span class="wui-avatar wui-info" aria-hidden="true">WA</span><span class="dash-text"><strong>Wages</strong><small class="wui-muted">4021 887</small></span><b class="wui-number">100,200</b></li></ul><div class="dash-foot"><small class="wui-muted">All together</small><b class="wui-number">1,284,500 kr.</b></div>
+</section>
+</div>
+</section>
+</div>
+</div>

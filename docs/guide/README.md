@@ -3,7 +3,7 @@
 For web developers who build server-rendered sites with [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2). The kit is one
 stylesheet and one script. You write ordinary HTML, and an element says what it is with a class or with `data-wui="…"`.
 
-The kit is an early preview (0.1.0). Names may still change before 1.0.
+The kit is an early preview (0.2.0). Names may still change before 1.0.
 
 ## Start here
 
@@ -14,11 +14,38 @@ The kit is an early preview (0.1.0). Names may still change before 1.0.
 - [Forms](forms.md)
 - [Menus](menus.md)
 - [Navigation and layout](navigation-and-layout.md)
+- [Layout](layout.md): breakpoints, containers, a 12-column grid, CSS grid, z-index
+- [Utilities](utilities.md): spacing, flex, colours, borders, text and more, as classes
 - [Widgets and boards](widgets-and-boards.md)
+
+## Whole pages
+
+Finished pages in the gallery and the demo, under **Dashboards**, **Reading pages**, **People pages** and **Shop pages** in the menu.
+
+- [Dashboard pages](pages-dashboard.md): ten dashboards and the page that lists them
+- [Reading pages](pages-reading.md): journal, article, help centre, questions, list of releases
+- [People pages](pages-people.md): profile, team, messages, notifications, contact, signing in
+- [Shop pages](pages-shop.md): landing page, pricing, products, checkout, invoice, error pages
+- [Full-screen pages](screens.md): signing in in several layouts, error and state pages, and how a WebLogic site uses them
+
+## Pictures
+
+- [Editor and upload](editor.md): crop, correct, hide and draw before a picture leaves the browser
+- [Galleries and sliders](viewing.md): grids, the large view, sliders and stories
+- [Picture widgets](pictures.md): photo frame, memories, camera wall, numbered points, loupe, 360°, collage, faces
+- [Albums and comments](albums.md): a shared album, comments, replies and reactions
+
+## Files and media
+
+- [File browser](folders.md): folders and files from your server
+- [Video and audio](media.md): player, playlist, voice recorder
+- [Documents and signature](documents.md): PDF files, Markdown, signing
+- [QR and barcodes](codes.md): drawing codes and reading them with the camera
 
 ## Show and control things
 
 - [Controls and readings](controls-and-readings.md)
+- [Data tables](data.md): sorting, search and pages for HTML, JSON and server rows
 - [Charts](charts.md)
 - [Network](network.md)
 - [Live values and state](live-and-state.md)
@@ -26,7 +53,7 @@ The kit is an early preview (0.1.0). Names may still change before 1.0.
 ## Looks
 
 - [Themes](themes.md): 16 themes, light and dark, sizes, your own theme, colour scales, dividers
-- [Icons](icons.md): 756 icons, colour, movement, your own SVG
+- [Icons](icons.md): 758 icons, colour, movement, your own SVG
 
 ## See everything at once
 

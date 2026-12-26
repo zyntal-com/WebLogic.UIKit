@@ -14,7 +14,8 @@
     background-color: var(--wui-page);
     background-image: var(--wui-page-image);
     color: var(--wui-ink);
-    overflow-wrap: anywhere; // long addresses and words stay inside
+    // A word is cut only when it is longer than its own box; it never lets a column shrink below it.
+    overflow-wrap: break-word;
     font: 400 var(--wui-text) / var(--wui-leading) var(--wui-font);
     font-variant-numeric: lining-nums;
     accent-color: var(--wui-accent);
@@ -46,6 +47,11 @@
     .wui :where(h#{$i}, .wui-h#{$i}) {
       font-size: calc(1em * pow(var(--wui-ratio), #{4.5 - $i}));
     }
+  }
+
+  // On a narrow screen the largest heading gives way, so that its longest word still has a line to itself.
+  .wui :where(h1, .wui-h1) {
+    font-size: min(calc(1em * pow(var(--wui-ratio), 3.5)), 10.5vw);
   }
 
   .wui :where(p, ul, ol, dl, pre, blockquote) {

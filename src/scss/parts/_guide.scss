@@ -81,7 +81,7 @@
 
     // Choices as large targets.
     .wui-choices {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
       gap: space(2);
     }
 
@@ -285,7 +285,7 @@
 
   .wui-booking-times {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(5em, 1fr));
     gap: space(2);
     max-height: 18rem;
     overflow: auto;

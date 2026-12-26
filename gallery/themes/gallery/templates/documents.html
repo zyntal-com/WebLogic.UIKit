@@ -1,0 +1,46 @@
+{layout:layouts/main}
+<div class="wui-page-head">
+  <h1>Documents and signature</h1>
+</div>
+<div class="wui-grid">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>PDF files</h2></div>
+    <div class="wui-card-body wui-stack">
+      <a data-wui="pdf" href="/documents/price-list.pdf" data-height="22">Price list 2027</a>
+      <a data-wui="pdf" href="/documents/terms.pdf">Terms of sale</a>
+    </div>
+  </section>
+
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Sign the delivery</h2></div>
+    <form class="wui-card-body wui-stack" method="post" action="/documents/sign">
+      {csrf}
+      <p class="wui-muted">12 parcels from Havnens Fragt, received in good order.</p>
+      <input class="wui-input" data-wui="signature" name="signature" aria-label="Your signature" required maxlength="20000">
+      <div><button class="wui-button wui-icon-check" type="submit">Sign and send</button></div>
+    </form>
+  </section>
+</div>
+
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Product text</h2></div>
+  <div class="wui-card-body">
+    <textarea class="wui-input" data-wui="markdown" name="description" rows="14" aria-label="Product text" data-top="3">## Brass lamp
+
+A **small** lamp for the quay, made to *last*.
+
+- Burns paraffin
+- 32 cm high
+- [x] Wick included
+
+> Light it outside the first time.
+</textarea>
+  </div>
+</section>
+
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Staff handbook</h2></div>
+  <div class="wui-card-body">
+    <div data-wui="markdown" data-src="/documents/handbook.md" data-toc><a href="/documents/handbook.md">Read the handbook</a></div>
+  </div>
+</section>

@@ -3,6 +3,7 @@
 
 @mixin rules {
   .wui-table-wrap {
+    position: relative; // a hidden heading is placed in here, not beside the page
     overflow-x: auto;
   }
 

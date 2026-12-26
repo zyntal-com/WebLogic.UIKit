@@ -208,7 +208,7 @@
     @include list;
 
     position: absolute;
-    z-index: 30;
+    z-index: var(--wui-z-menu);
     inset: 100% 0 auto;
     list-style: none;
 

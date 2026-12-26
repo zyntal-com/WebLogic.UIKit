@@ -1,0 +1,210 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Layout</h1></div>
+<p class="wui-muted">Breakpoints, containers, a 12-column grid, a CSS grid and the z-index scale. Point at an example to copy its code.</p>
+
+<h2>Breakpoints</h2>
+<p class="wui-muted">xs from 0, sm 36rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem. Make the window wider and narrower: only one of these shows.</p>
+
+<div id="at" data-demo-code>
+  <span class="wui-d-block wui-sm:d-none wui-p-3 wui-rounded wui-theme-subtle" data-at="xs">The window is xs</span>
+  <span class="wui-d-none wui-sm:d-block wui-md:d-none wui-p-3 wui-rounded wui-theme-subtle" data-at="sm">The window is sm</span>
+  <span class="wui-d-none wui-md:d-block wui-lg:d-none wui-p-3 wui-rounded wui-theme-subtle" data-at="md">The window is md</span>
+  <span class="wui-d-none wui-lg:d-block wui-xl:d-none wui-p-3 wui-rounded wui-theme-subtle" data-at="lg">The window is lg</span>
+  <span class="wui-d-none wui-xl:d-block wui-2xl:d-none wui-p-3 wui-rounded wui-theme-subtle" data-at="xl">The window is xl</span>
+  <span class="wui-d-none wui-2xl:d-block wui-p-3 wui-rounded wui-theme-subtle" data-at="2xl">The window is 2xl</span>
+</div>
+<h2>Containers</h2>
+<p class="wui-muted">A container is centred and has a widest width at each breakpoint: 33.75, 45, 60, 75 and 90rem.</p>
+
+<div class="wui-container wui-theme-muted wui-rounded wui-py-3" data-demo-code><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">container</div></div>
+<div class="wui-md:container wui-theme-muted wui-rounded wui-py-3" data-demo-code><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">md:container</div></div>
+<div class="wui-xl:container wui-theme-muted wui-rounded wui-py-3" data-demo-code><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">xl:container</div></div>
+<div class="wui-container-fluid wui-theme-muted wui-rounded wui-py-3" data-demo-code><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">container-fluid</div></div>
+<h2>Grid</h2>
+<p class="wui-muted">Twelve columns in a .wui-cols row. Spans, equal shares, automatic widths, row columns, offsets, order and alignment.</p>
+
+<h3>Equal width</h3>
+<div id="g-equal" class="wui-cols" data-demo-code>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+</div>
+<h3>Spans, and one that takes the rest</h3>
+<div id="g-span" class="wui-cols" data-demo-code>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+  <div class="wui-col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-3</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+</div>
+<h3>By breakpoint: full, half from md, a third from lg</h3>
+<div id="g-resp" class="wui-cols" data-demo-code>
+  <div class="wui-col-12 wui-md:col-6 wui-lg:col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-12 md:col-6 lg:col-4</div></div>
+  <div class="wui-col-12 wui-md:col-6 wui-lg:col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-12 md:col-6 lg:col-4</div></div>
+  <div class="wui-col-12 wui-md:col-6 wui-lg:col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-12 md:col-6 lg:col-4</div></div>
+</div>
+<h3>As wide as its content</h3>
+<div id="g-auto" class="wui-cols" data-demo-code>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col-auto"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-auto</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+</div>
+<h3>Row columns: set once on the row</h3>
+<div id="g-rows" class="wui-cols wui-row-cols-2 wui-md:row-cols-3 wui-xl:row-cols-6" data-demo-code>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col</div></div>
+</div>
+<h3>Offsets</h3>
+<div id="g-off" class="wui-cols wui-gy-3" data-demo-code>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4 wui-offset-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4 offset-4</div></div>
+  <div class="wui-col-6 wui-offset-3 wui-md:col-4 wui-md:offset-8"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6 offset-3 md:col-4 md:offset-8</div></div>
+</div>
+<h3>Order</h3>
+<div id="g-order" class="wui-cols" data-demo-code>
+  <div class="wui-col wui-order-last"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">first in the HTML, shown last</div></div>
+  <div class="wui-col"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">second in the HTML</div></div>
+  <div class="wui-col wui-order-first"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">third in the HTML, shown first</div></div>
+</div>
+<h3>Alignment: across and down</h3>
+<div id="g-align" class="wui-cols wui-justify-content-center wui-align-items-end" data-demo-code>
+  <div class="wui-col-4 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">a<br>taller<br>one</div></div>
+  <div class="wui-col-4 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">end</div></div>
+  <div class="wui-col-4 wui-md:col-3 wui-align-self-start"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">align-self-start</div></div>
+</div>
+<h3>A new line in the middle</h3>
+<div class="wui-cols wui-gy-3" data-demo-code>
+  <div class="wui-col-6 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6 md:col-3</div></div>
+  <div class="wui-col-6 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6 md:col-3</div></div>
+  <div class="wui-w-100 wui-d-none wui-md:d-block"></div>
+  <div class="wui-col-6 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6 md:col-3</div></div>
+  <div class="wui-col-6 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6 md:col-3</div></div>
+</div>
+<h3>Nesting</h3>
+<div id="g-nest" class="wui-cols" data-demo-code>
+  <div class="wui-col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-3</div></div>
+  <div class="wui-col-9">
+    <div class="wui-cols">
+      <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+      <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+    </div>
+  </div>
+</div>
+<h3>A column class without a row: a share of its parent</h3>
+<div id="g-alone" data-demo-code>
+  <p class="wui-col-6 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</p>
+  <p class="wui-col-4 wui-offset-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4 offset-4</p>
+</div>
+<h2>Columns</h2>
+<p class="wui-muted">Columns are the children of a row. The classes above size, move and order them; these align them across.</p>
+
+<div class="wui-cols wui-justify-content-start" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">start</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">start</div></div>
+</div>
+<div class="wui-cols wui-justify-content-center" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">center</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">center</div></div>
+</div>
+<div class="wui-cols wui-justify-content-end" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">end</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">end</div></div>
+</div>
+<div class="wui-cols wui-justify-content-between" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">between</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">between</div></div>
+</div>
+<div class="wui-cols wui-justify-content-around" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">around</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">around</div></div>
+</div>
+<div class="wui-cols wui-justify-content-evenly" data-demo-code>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">evenly</div></div>
+  <div class="wui-col-5 wui-md:col-3"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">evenly</div></div>
+</div>
+<h2>Gutters</h2>
+<p class="wui-muted">The space between columns, 1.5rem unless you say else: g- both ways, gx- across, gy- down, steps 0 to 12, per breakpoint.</p>
+
+<h3>Across only</h3>
+<div id="gu-x" class="wui-cols wui-gx-12" data-demo-code>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+</div>
+<h3>Down only, between wrapped lines</h3>
+<div id="gu-y" class="wui-cols wui-gy-2" data-demo-code>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+  <div class="wui-col-6"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-6</div></div>
+</div>
+<h3>Both, growing with the window</h3>
+<div id="gu-both" class="wui-cols wui-g-1 wui-md:g-4 wui-xl:g-8" data-demo-code>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+</div>
+<h3>None</h3>
+<div id="gu-none" class="wui-cols wui-g-0" data-demo-code>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+  <div class="wui-col-4"><div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">col-4</div></div>
+</div>
+<h2>CSS Grid</h2>
+<p class="wui-muted">A .wui-cssgrid has twelve tracks. g-col- spans them, g-start- chooses where to begin, and both follow the width of the grid itself, not of the window.</p>
+
+<h3>Spans</h3>
+<div id="c-three" class="wui-cssgrid" data-demo-code>
+  <div class="wui-g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-4</div>
+  <div class="wui-g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-4</div>
+  <div class="wui-g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-4</div>
+</div>
+<h3>Two across, three when the grid is 48rem wide</h3>
+<div id="c-resp" class="wui-cssgrid" data-demo-code>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+</div>
+<h3>The same grid in half a row stays narrow</h3>
+<div class="wui-cols">
+  <div class="wui-col-12 wui-lg:col-6">
+<div id="c-half" class="wui-cssgrid" data-demo-code>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+  <div class="wui-g-col-6 wui-md:g-col-4 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-6 md:g-col-4</div>
+</div>
+  </div>
+</div>
+<h3>Starts, and children with no class</h3>
+<div id="c-start" class="wui-cssgrid" data-demo-code>
+  <div class="wui-g-col-3 wui-g-start-2 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-3 g-start-2</div>
+  <div class="wui-g-col-4 wui-g-start-7 wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">g-col-4 g-start-7</div>
+</div>
+<div id="c-auto" class="wui-cssgrid" data-demo-code>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">1</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">2</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">3</div>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">4</div>
+</div>
+<h3>Three tracks, and a grid inside a grid</h3>
+<div class="wui-cssgrid wui-grid-cols-3 wui-gap-3" data-demo-code>
+  <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">one</div>
+  <div class="wui-cssgrid wui-grid-cols-subgrid wui-g-col-2 wui-gap-3">
+    <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">two</div>
+    <div class="wui-py-3 wui-px-1 wui-border wui-rounded wui-bg-subtle-primary">three</div>
+  </div>
+</div>
+<h2>Z-index</h2>
+<p class="wui-muted">What lies over the page uses one scale, menu 1000 to toast 1070; the kit uses it for its own overlays. Inside a component, z-1 to z-3.</p>
+
+<div id="z" class="wui-position-relative wui-z-0 wui-h-fit wui-pb-12 wui-ps-12" data-demo-code>
+  <div class="wui-position-absolute wui-top-0 wui-start-0 wui-z-3 wui-p-5 wui-rounded wui-theme-contrast wui-primary">z-3</div>
+  <div class="wui-position-relative wui-z-2 wui-p-6 wui-mt-5 wui-rounded wui-theme-contrast wui-second wui-w-8">z-2</div>
+</div>
+<table class="wui-table"><thead><tr><th scope="col">Class</th><th scope="col" class="wui-end">z-index</th></tr></thead><tbody><tr><td><code>wui-z-menu</code></td><td class="wui-end">1000</td></tr><tr><td><code>wui-z-sticky</code></td><td class="wui-end">1010</td></tr><tr><td><code>wui-z-fixed</code></td><td class="wui-end">1020</td></tr><tr><td><code>wui-z-drawer</code></td><td class="wui-end">1030</td></tr><tr><td><code>wui-z-dialog</code></td><td class="wui-end">1040</td></tr><tr><td><code>wui-z-popover</code></td><td class="wui-end">1050</td></tr><tr><td><code>wui-z-tooltip</code></td><td class="wui-end">1060</td></tr><tr><td><code>wui-z-toast</code></td><td class="wui-end">1070</td></tr></tbody></table>
+</div>

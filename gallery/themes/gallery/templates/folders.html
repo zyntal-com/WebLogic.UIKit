@@ -1,0 +1,17 @@
+{layout:layouts/main}
+<div class="wui-page-head"><div><h1>File browser</h1><span class="wui-muted">Harbour's pictures, price lists and posters. Drag files onto a folder, drop your own in, or right-click.</span></div></div>
+<section class="wui-card">
+  <div class="wui-card-body">
+    <div data-wui="explorer" id="files" data-src="/folders/files" data-title="Harbour" data-max-bytes="1000000" data-accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.md,.csv,.pdf" data-live="demo.files">
+      <a href="/folders/files?path=/">The list of files</a>
+    </div>
+  </div>
+</section>
+<section class="wui-card">
+    <div class="wui-card-head"><h2>Only to look at</h2></div>
+    <div class="wui-card-body">
+      <div data-wui="explorer" id="posters" data-src="/folders/posters" data-title="Posters" data-view="list" data-link="" data-preview="off">
+        <a href="/folders/posters?path=/">The list of posters</a>
+      </div>
+    </div>
+</section>

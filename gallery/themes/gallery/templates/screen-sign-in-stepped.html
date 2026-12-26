@@ -1,0 +1,17 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel wui-card">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<h1>Sign in</h1>
+<p class="wui-muted">First your e-mail address.</p>
+<ol class="wui-full-steps" aria-label="Step 1 of 2"><li aria-current="step">E-mail</li><li>Password</li></ol>
+{if:model:Error}<p class="wui-alert wui-danger" role="alert">{model:Error}</p>{/if}
+<form class="wui-form" method="post" action="/screen/sign-in-stepped" data-demo-next="screen-sign-in-password">
+{csrf}
+<input type="hidden" name="returnUrl" value="{model:Return_url}">
+<div class="wui-field"><label class="wui-label" for="s-step-mail">E-mail</label><input class="wui-input" id="s-step-mail" name="email" type="email" autocomplete="username" value="{model:Email}" maxlength="200" required></div>
+<button class="wui-button wui-large wui-icon-right" type="submit">Next</button>
+</form>
+<p class="wui-full-foot">New at Harbour? <a href="/screen/register">Create an account</a></p>
+</div>
+</main>

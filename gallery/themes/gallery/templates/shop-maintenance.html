@@ -1,0 +1,13 @@
+{layout:layouts/main}
+<div class="wui-stack wui-canvas">
+<section class="wui-card wui-status">
+  <div class="wui-card-body">
+    <img src="{asset:shop-maintenance.svg}" width="480" height="300" alt="A boat pulled up on the slipway for repairs">
+    <span class="wui-kicker">Back soon</span>
+    <h1>Pulled ashore for a fresh coat</h1>
+    <p class="wui-lead">The web shop is being looked after and is expected back at <strong>07:00</strong>. The shop on the quay is open as usual.</p>
+    <div class="wui-row wui-middle"><a class="wui-button wui-large" href="/shop">Look again</a></div>
+    <div class="wui-status-form"><label class="wui-label" for="shop-progress">Work done: 70%</label><progress class="wui-progress" id="shop-progress" value="70" max="100">70%</progress></div><form class="wui-status-form" method="post" action="/shop/letter">{csrf}<div class="wui-group"><input class="wui-input" type="email" name="email" autocomplete="email" aria-label="Your email" placeholder="you@example.com" required><button class="wui-button wui-line">Tell me when</button></div></form>
+  </div>
+</section>
+</div>

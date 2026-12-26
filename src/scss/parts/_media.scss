@@ -1,0 +1,718 @@
+@use "../core/mixins" as *;
+
+// The player (data-wui="player") and the recorder (data-wui="recorder"). The script builds the parts; without it the browser's
+// own player and file field are there. Theme values only, so both take the shape of the theme.
+@mixin rules {
+  // ── Player ──
+  .wui-media {
+    @include box;
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    container-type: inline-size;
+    overflow: hidden;
+
+    > audio {
+      display: none;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  .wui-media-stage {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    // A screen is dark in every theme, light or dark.
+    background: color-mix(in oklab, var(--wui-ink) 8%, #000);
+
+    > video {
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(70vh, 40rem);
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      cursor: pointer;
+    }
+  }
+
+  .wui-media-big {
+    grid-area: 1 / 1;
+    place-self: center;
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 15cqi, 4.5rem);
+    aspect-ratio: 1;
+    padding: 0;
+    border: var(--wui-button-line) solid var(--wui-button-edge, var(--wui-tone));
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-tone) var(--wui-gloss);
+    box-shadow: var(--wui-pop);
+    color: var(--wui-on-tone);
+    font-size: 1.5rem;
+    cursor: pointer;
+    @include motion(transform, background-color);
+
+    &:hover {
+      background-color: var(--wui-tone-hover);
+      transform: scale(1.06);
+    }
+  }
+
+  // Subtitles: white on a dark plate, whatever the theme, as they lie on a picture.
+  .wui-media-video .wui-media-cue {
+    position: absolute;
+    inset-inline: 4%;
+    bottom: 4%;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0.15em 0.6em;
+    border-radius: var(--wui-round-small);
+    background: rgb(0 0 0 / 0.78);
+    color: #fff;
+    font-size: clamp(0.75rem, 3.4cqi, 1.75rem);
+    line-height: 1.35;
+    text-align: center;
+    white-space: pre-line;
+    pointer-events: none;
+  }
+
+  .wui-media-audio .wui-media-cue {
+    padding: space(3) space(4) 0;
+    text-align: center;
+    white-space: pre-line;
+  }
+
+  .wui-media-cue[hidden],
+  .wui-media-big[hidden] {
+    display: none;
+  }
+
+  .wui-media-note {
+    margin: 0;
+    padding: space(3) space(4) 0;
+    color: var(--wui-danger);
+    font-weight: var(--wui-label-weight);
+
+    > a {
+      font-weight: 400;
+    }
+  }
+
+  .wui-media-bar {
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+    padding: space(2) space(3) space(3);
+  }
+
+  // ── Timeline ── a real slider; for sound it lies over the waveform.
+  .wui-media-line {
+    --thumb: max(1rem, calc(var(--wui-control) * 0.4));
+
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: calc(var(--wui-control) * 0.75);
+  }
+
+  .wui-media-seek {
+    --track: linear-gradient(
+      to right,
+      var(--wui-tone) calc(var(--thumb) / 2 + var(--wui-at, 0) * (100% - var(--thumb))),
+      color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) 0
+    );
+
+    position: relative;
+    width: 100%;
+    height: calc(var(--wui-control) * 0.75);
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+
+    &:dir(rtl) {
+      --track: linear-gradient(
+        to left,
+        var(--wui-tone) calc(var(--thumb) / 2 + var(--wui-at, 0) * (100% - var(--thumb))),
+        color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) 0
+      );
+    }
+
+    &:disabled {
+      cursor: default;
+
+      &::-webkit-slider-thumb {
+        visibility: hidden;
+      }
+
+      &::-moz-range-thumb {
+        visibility: hidden;
+      }
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 0.375rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-moz-range-track {
+      height: 0.375rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-webkit-slider-thumb {
+      @include thumb;
+
+      appearance: none;
+      margin-top: calc((0.375rem - var(--thumb)) / 2);
+    }
+
+    &::-moz-range-thumb {
+      @include thumb;
+
+      box-sizing: border-box;
+    }
+  }
+
+  .wui-media-marks {
+    position: absolute;
+    inset: 0 calc(var(--thumb) / 2);
+    pointer-events: none;
+
+    > i {
+      position: absolute;
+      inset-inline-start: calc(var(--wui-mark) * 100%);
+      top: calc(50% - 0.375rem);
+      width: 2px;
+      height: 0.75rem;
+      margin-inline-start: -1px;
+      background: var(--wui-ink);
+      opacity: 0.55;
+      z-index: 1;
+    }
+  }
+
+  .wui-wave {
+    position: absolute;
+    inset: 0 calc(var(--thumb, 1rem) / 2);
+    width: calc(100% - var(--thumb, 1rem));
+    height: 100%;
+    fill: color-mix(in oklab, var(--wui-ink) 30%, var(--wui-surface));
+    pointer-events: none;
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+
+    > .wui-wave-done {
+      fill: var(--wui-tone);
+      clip-path: inset(0 calc(100% - var(--wui-at, 0) * 100%) 0 0);
+    }
+  }
+
+  // Over a waveform the slider is only a thin needle; the bars are the track.
+  .wui-media-waved {
+    min-height: 4rem;
+
+    > .wui-media-seek {
+      height: 100%;
+      min-height: 4rem;
+
+      &::-webkit-slider-runnable-track {
+        height: 100%;
+        background: none;
+      }
+
+      &::-moz-range-track {
+        background: none;
+      }
+
+      &::-webkit-slider-thumb {
+        width: var(--thumb);
+        height: 4rem;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(var(--wui-ink) 0 0) center / 2px 100% no-repeat;
+        box-shadow: none;
+      }
+
+      &::-moz-range-thumb {
+        width: var(--thumb);
+        height: 4rem;
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(var(--wui-ink) 0 0) center / 2px 100% no-repeat;
+        box-shadow: none;
+      }
+
+      &:focus-visible {
+        outline-offset: 0;
+      }
+    }
+
+    // Nothing to draw (yet, or not at all): a plain line.
+    &.wui-media-flat > .wui-wave {
+      height: 0.375rem;
+      top: calc(50% - 0.1875rem);
+    }
+  }
+
+  // ── Buttons and choices ──
+  .wui-media-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: space(1) space(2);
+
+    > .wui-tool,
+    > span > .wui-tool {
+      flex: none;
+    }
+  }
+
+  .wui-media .wui-tool,
+  .wui-media-pick {
+    min-width: max(2rem, var(--wui-tool));
+    min-height: max(2rem, var(--wui-tool));
+  }
+
+  .wui-media .wui-media-play {
+    width: var(--wui-control);
+    height: var(--wui-control);
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-tone) var(--wui-gloss);
+    color: var(--wui-on-tone);
+
+    &:hover {
+      background-color: var(--wui-tone-hover);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  // Previous, play, next and a timeline read the same way in any language; the icons point as the sound goes.
+  // In right-to-left the buttons change places, so their pictures turn with them.
+  .wui-media-row > :is(.wui-icon-previous, .wui-icon-next):dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .wui-media-time {
+    color: var(--wui-muted);
+    font-size: 0.875em;
+    white-space: nowrap;
+  }
+
+  .wui-media-title {
+    flex: 1 1 6rem;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--wui-label-weight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wui-media-sound {
+    display: flex;
+    align-items: center;
+    gap: space(1);
+  }
+
+  .wui-media-volume {
+    --thumb: 0.875rem;
+    --track: linear-gradient(
+      to right,
+      var(--wui-tone) calc(var(--wui-at, 1) * 100%),
+      color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) 0
+    );
+
+    width: 5rem;
+    height: 2rem;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+
+    &:dir(rtl) {
+      --track: linear-gradient(
+        to left,
+        var(--wui-tone) calc(var(--wui-at, 1) * 100%),
+        color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) 0
+      );
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 0.3rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-moz-range-track {
+      height: 0.3rem;
+      border-radius: var(--wui-round-small);
+      background: var(--track);
+    }
+
+    &::-webkit-slider-thumb {
+      @include thumb;
+
+      appearance: none;
+      margin-top: calc((0.3rem - var(--thumb)) / 2);
+    }
+
+    &::-moz-range-thumb {
+      @include thumb;
+
+      box-sizing: border-box;
+    }
+  }
+
+  .wui-media-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: space(1);
+    margin-inline-start: auto;
+  }
+
+  // A list to choose from that looks like a button: an icon, and the browser's own select on it.
+  .wui-media-rate {
+    padding-inline: space(1);
+
+    > select {
+      appearance: none;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wui-media-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: space(1);
+    max-width: 11rem;
+    padding-inline-start: space(2);
+    border-radius: var(--wui-round-button);
+    color: var(--wui-muted);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover,
+    &.wui-media-chosen {
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+    }
+
+    > select {
+      min-width: 0;
+      max-width: 100%;
+      min-height: max(2rem, var(--wui-tool));
+      padding: 0;
+      border: 0;
+      border-radius: var(--wui-round-small);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.875em;
+      text-overflow: ellipsis;
+      cursor: pointer;
+
+      > option {
+        background: var(--wui-raised);
+        color: var(--wui-ink);
+      }
+    }
+  }
+
+  // Full screen: the picture takes what the controls leave.
+  .wui-media:fullscreen {
+    border: 0;
+    border-radius: 0;
+
+    > .wui-media-stage {
+      flex: 1;
+
+      > video {
+        height: 100%;
+        max-height: none;
+        aspect-ratio: auto;
+      }
+    }
+  }
+
+  @container (width < 22rem) {
+    .wui-media-row,
+    .wui-media-sound {
+      column-gap: space(0.5);
+    }
+  }
+
+  @container (width < 34rem) {
+    .wui-media-volume {
+      display: none;
+    }
+
+    // The name has a line of its own, above the buttons.
+    .wui-media-title {
+      order: -1;
+      flex-basis: 100%;
+      text-align: start;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    // Only the icon; the list opens from the whole of it. The speed stays readable: it is short.
+    .wui-media-pick:not(.wui-media-rate) {
+      position: relative;
+      justify-content: center;
+      padding: 0;
+
+      > select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+      }
+
+      &:focus-within {
+        @include focus-ring;
+      }
+    }
+  }
+
+  // ── Playlist ──
+  .wui-playlist {
+    display: grid;
+    gap: space(1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: wui-playlist;
+
+    > li {
+      counter-increment: wui-playlist;
+
+      > a {
+        display: flex;
+        align-items: center;
+        gap: space(3);
+        min-height: var(--wui-control);
+        padding: space(1) space(3);
+        border-radius: var(--wui-round-field);
+        color: var(--wui-ink);
+        text-decoration: none;
+
+        &::before {
+          content: counter(wui-playlist);
+          min-width: 1.5em;
+          color: var(--wui-muted);
+          font-variant-numeric: tabular-nums;
+          text-align: end;
+        }
+
+        &:hover {
+          background: var(--wui-hover);
+        }
+
+        &[aria-current="true"] {
+          background: var(--wui-tone-soft);
+          color: var(--wui-tone-text);
+          font-weight: var(--wui-label-weight);
+
+          &::before {
+            @include icon("play", 1.5em);
+            content: "";
+            min-width: 0;
+            height: 1em;
+          }
+        }
+      }
+    }
+  }
+
+  // ── Recorder ──
+  .wui-recorder {
+    @include box;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    padding: space(4);
+    container-type: inline-size;
+  }
+
+  .wui-recorder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(2);
+    min-height: 2rem;
+  }
+
+  .wui-recorder-state {
+    display: inline-flex;
+    align-items: center;
+    gap: space(2);
+    color: var(--wui-muted);
+    font-weight: var(--wui-label-weight);
+
+    [data-state="recording"] > .wui-recorder-head > &::before {
+      content: "";
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: var(--wui-danger);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wui-rec 1.4s ease-in-out infinite;
+      }
+    }
+  }
+
+  .wui-recorder-time {
+    margin-inline-start: auto;
+    font-size: 1.75rem;
+    font-weight: var(--wui-head-weight);
+    line-height: 1.2;
+  }
+
+  .wui-recorder-screen {
+    --wui-tone: var(--wui-accent);
+
+    position: relative;
+    height: 5rem;
+    border-radius: var(--wui-round-field);
+    background: color-mix(in oklab, var(--wui-ink) 5%, var(--wui-surface));
+
+    > .wui-media-line {
+      position: absolute;
+      inset: 0.5rem 0;
+
+      > .wui-media-seek {
+        min-height: 0;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    > .wui-recorder-live {
+      --thumb: 1rem;
+
+      // At rest: a quiet line where the sound will be drawn.
+      opacity: 0.6;
+
+      [data-state="recording"] &,
+      [data-state="paused"] & {
+        opacity: 1;
+      }
+
+      inset-block: 0.5rem;
+      height: calc(100% - 1rem);
+
+      // New sound comes in at the end of the line.
+      [data-state="recording"] &,
+      [data-state="paused"] & {
+        fill: var(--wui-danger);
+      }
+    }
+  }
+
+  .wui-recorder-level {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--wui-round-small);
+    background: color-mix(in oklab, var(--wui-ink) 12%, var(--wui-surface));
+
+    &[hidden] {
+      display: none;
+    }
+
+    > i {
+      display: block;
+      width: calc(var(--wui-level, 0) * 100%);
+      height: 100%;
+      background: linear-gradient(to right, var(--wui-success) 60%, var(--wui-warning) 85%, var(--wui-danger)) 0 / 100cqi 100%;
+      @include motion(width);
+    }
+
+    &:dir(rtl) > i {
+      background-image: linear-gradient(to left, var(--wui-success) 60%, var(--wui-warning) 85%, var(--wui-danger));
+      background-position: 100%;
+    }
+  }
+
+  .wui-recorder-note {
+    margin: 0;
+    padding: space(2) space(3);
+    border-inline-start: 3px solid var(--wui-tone);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone-soft);
+    color: var(--wui-ink);
+  }
+
+  .wui-recorder-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: space(2);
+
+    > [hidden] {
+      display: none;
+    }
+  }
+
+  // The field itself stays, unseen: it carries the file and the form's validation.
+  .wui-recorder > input[type="file"] {
+    @include hidden-text;
+  }
+
+  @container (width < 20rem) {
+    .wui-recorder-tools > * {
+      flex: 1 1 100%;
+    }
+  }
+
+  @keyframes wui-rec {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  // Colours a person chose replace ours: bars and lines are said again with theirs.
+  @media (forced-colors: active) {
+    .wui-wave {
+      fill: GrayText;
+
+      > .wui-wave-done {
+        fill: Highlight;
+      }
+    }
+
+    .wui-recorder-level > i {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .wui-media-seek,
+    .wui-media-volume {
+      forced-color-adjust: none;
+    }
+  }
+}

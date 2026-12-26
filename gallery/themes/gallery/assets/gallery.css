@@ -1,15 +1,15 @@
 /* Only for the gallery's own pages. */
 .gallery-look select { width: auto; }
-.gallery-stats { margin: 0; --wui-min: 12rem; }
-.gallery-pair { --wui-min: 11.5rem; gap: 1rem; }
+.gallery-stats { margin: 0; --wui-min: 12em; }
+.gallery-pair { --wui-min: 11.5em; gap: 1rem; }
 .gallery-foot { margin-top: 1rem; }
 .gallery-form { max-width: 46rem; }
-.gallery-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; }
+.gallery-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22em), 1fr)); gap: 1.25rem; }
 .gallery-panel { padding: 1.25rem; }
 .gallery-panel h2 { text-transform: capitalize; }
-.gallery-parts { --wui-min: 20rem; }
-.menus-grid { --wui-min: min(18rem, 100%); align-items: start; }
-.charts-grid { --wui-min: min(24rem, 100%); }
+.gallery-parts { --wui-min: min(20em, 100%); }
+.menus-grid { --wui-min: min(18em, 100%); align-items: start; }
+.charts-grid { --wui-min: min(24em, 100%); }
 .charts-grid + :is(h2, .wui-page-head) { margin-top: 2.5rem; }
 .charts-wide { grid-column: 1 / -1; }
 .site-two { grid-auto-columns: minmax(8rem, 1fr); }
@@ -19,9 +19,23 @@
 #sizes-card .wui-slide-choice { width: 9em; }
 .icons-search { margin-block-end: 1.5rem; }
 .icons-search > .wui-adorn { flex: 0 1 26rem; }
-@media (width >= 48rem) { .arrange-links { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; } .arrange-links > .wui-arrange-bar { grid-column: 1 / -1; } }
+@media (width >= 48rem) { .arrange-links { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); align-items: start; } .arrange-links > .wui-arrange-bar { grid-column: 1 / -1; } }
 /* "Copy code" beside the example that is pointed at */
-.code-bar { position: fixed; z-index: 90; box-shadow: var(--wui-pop); border-radius: var(--wui-round-button); background: var(--wui-raised); }
+.code-bar { position: fixed; z-index: var(--wui-z-popover); box-shadow: var(--wui-pop); border-radius: var(--wui-round-button); background: var(--wui-raised); }
 .code-bar[hidden] { display: none; }
 .code-view { width: min(52rem, 100vw - 2rem); }
 .code-view pre { max-height: 60vh; margin: 0; overflow: auto; font-size: 0.8125em; white-space: pre; }
+/* Galleries and sliders: two columns where there is room, galleries across both. */
+#viewing { --wui-min: min(24em, 100%); align-items: start; }
+#viewing > [data-wide] { grid-column: 1 / -1; }
+/* Video and audio: two to a row where there is room for a player. */
+.media-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26em), 1fr)); align-items: start; }
+/* On a phone the long menu keeps to a small box of its own, so the page starts near the top. */
+@media (width < 48rem) { .wui-side > nav { max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; border-block-end: 1px solid var(--wui-line); } }
+/* Layout and utilities: a fixed height, for the examples that need one to show what they do. */
+.gallery-tall { height: 10rem; }
+/* The index of the full-screen pages. */
+.screens-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr)); gap: 1rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+.screens-list > li { min-width: 0; padding: 0.75rem; }
+.screens-list a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; color: inherit; text-decoration: none; }
+.screens-list small { color: var(--wui-muted); }

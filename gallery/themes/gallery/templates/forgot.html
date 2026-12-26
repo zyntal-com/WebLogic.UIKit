@@ -1,0 +1,28 @@
+{layout:layouts/main}
+<div class="wui-stack wui-slim">
+<section class="wui-card">
+  <div class="wui-gate-form wui-center">
+    <span class="wui-emblem" aria-hidden="true"><i class="wui-icon-key"></i></span>
+    <h1>Forgotten password</h1>
+    <p class="wui-muted">Write the e-mail address of your account. We send you a code of six digits.</p>
+    <form class="wui-form" method="post" action="/forgot">
+      {csrf}
+      <div class="wui-field"><label class="wui-label" for="fp-mail">E-mail</label><input class="wui-input" id="fp-mail" name="email" type="email" autocomplete="username" required></div>
+      <button class="wui-button wui-large wui-icon-send" type="submit">Send the code</button>
+    </form>
+    <p class="wui-gate-foot"><a href="/sign-in">Back to sign in</a></p>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Got the code?</h2></div>
+  <div class="wui-card-body">
+    <form class="wui-form" method="post" action="/forgot/reset">
+      {csrf}
+      <div class="wui-field"><label class="wui-label" for="fp-code">Code from the e-mail</label><input class="wui-code" id="fp-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div>
+      <div class="wui-field"><label class="wui-label" for="fp-new">New password</label><input class="wui-input" id="fp-new" name="password" type="password" autocomplete="new-password" minlength="10" required data-wui="password" data-strength></div>
+      <button class="wui-button wui-icon-lockcheck" type="submit">Save the new password</button>
+    </form>
+  </div>
+  <div class="wui-card-foot"><small class="wui-muted">Nothing arrived after a few minutes? Look among the junk mail, or <a href="/contact">ask us</a>.</small></div>
+</section>
+</div>

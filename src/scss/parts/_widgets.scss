@@ -473,7 +473,7 @@
     @supports (animation-timeline: scroll()) {
       display: block;
       position: fixed;
-      z-index: 80;
+      z-index: var(--wui-z-fixed);
       inset: 0 0 auto;
       height: 4px;
       background: var(--wui-tone);
@@ -492,7 +492,7 @@
   // ── Icons to choose from ──
   .wui-icons {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(calc(var(--wui-control) * 2.6), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(calc(var(--wui-control) * 2.6), 8.5em)), 1fr));
     gap: space(2);
 
     > button {

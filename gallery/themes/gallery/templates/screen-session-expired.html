@@ -1,0 +1,10 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-cover">
+<img class="wui-full-bg" src="{asset:screen-art-wide.svg}" alt="">
+<div class="wui-full-panel wui-card">
+<img class="wui-full-picture" src="{asset:screen-expired.svg}" width="480" height="320" alt="An alarm clock that has run out">
+<h1>Your session has ended</h1>
+<p class="wui-muted">You were signed in for as long as a session lasts. Sign in again and you come back to where you were.</p>
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-login" href="/screen/sign-in{if:model:Return_url}?returnUrl={model:Return_url}{/if}">Sign in again</a></div>
+</div>
+</main>

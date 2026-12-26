@@ -1,0 +1,21 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-split wui-full-mirror" data-wui="full">
+<div class="wui-full-art">
+<img src="{asset:screen-art-garden.svg}" alt="">
+<p class="wui-full-caption"><strong>Good things take a moment.</strong><span>A person looks at every new account.</span></p>
+</div>
+<div class="wui-full-side">
+<div class="wui-full-panel">
+<p class="wui-full-brand"><img src="{asset:wui.svg}" width="28" height="28" alt=""> Harbour</p>
+<img class="wui-full-picture" src="{asset:screen-approval.svg}" width="480" height="320" alt="A clipboard waiting for a stamp">
+<h1>Waiting for approval</h1>
+<p class="wui-muted">Your account is made. Somebody in the shop has to open the door to this part before you can see it. We write to you when it is done.</p>
+<ol class="wui-full-steps"><li>Account made</li><li aria-current="step">Being looked at</li><li>Access</li></ol>
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-refresh" href="/screen/approval">Check again</a></div>
+<form method="post" action="/screen/sign-out" data-demo-next="screen-signed-out">
+{csrf}
+<button class="wui-button wui-plain" type="submit">Sign out</button>
+</form>
+</div>
+</div>
+</main>

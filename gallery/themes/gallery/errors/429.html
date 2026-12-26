@@ -1,0 +1,12 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel">
+<img class="wui-full-picture" src="{asset:screen-429.svg}" width="480" height="320" alt="Too many paper planes in one funnel">
+<p class="wui-full-code">Error 429</p>
+<h1>Slow down a little</h1>
+<p class="wui-lead">Too many requests came from here in a short time.</p>
+<p class="wui-muted">{if:model:wait}Wait until the time is up{else}Wait a few minutes{/if}, then try again.</p>
+{if:model:wait}<output data-wui="countdown" data-seconds="{model:wait}">Try again in</output>{/if}
+<div class="wui-full-actions"><a class="wui-button wui-large wui-icon-refresh" href="" data-screen-reload data-when-ready>Try again</a><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a></div>
+</div>
+</main>

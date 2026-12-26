@@ -1,0 +1,820 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+// Pages about people: a profile's cover, a team, signing in, messages, contact and notifications.
+@mixin rules {
+  // ── Words at the top of a page ──
+  .wui-intro {
+    max-width: 46rem;
+
+    > * {
+      margin-block: 0 space(2);
+    }
+  }
+
+  .wui-eyebrow {
+    color: var(--wui-tone-text);
+    font-size: 0.8125em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  // Small facts, each with its icon.
+  .wui-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(4);
+    color: var(--wui-muted);
+    font-size: 0.875em;
+
+    > * {
+      display: inline-flex;
+      gap: space(1.5);
+      align-items: center;
+    }
+  }
+
+  // An icon in a soft round mark.
+  .wui-emblem {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font-size: 1em;
+
+    > i {
+      display: grid;
+      font-size: 1.5rem;
+    }
+
+    &.wui-small {
+      width: 2.5rem;
+      height: 2.5rem;
+      min-height: 0;
+      padding: 0;
+
+      > i {
+        font-size: 1.125rem;
+      }
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid CanvasText;
+    }
+  }
+
+  .wui-avatar.wui-large {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+  }
+
+  // ── A profile: a wide picture, the person over its edge, and a few numbers ──
+  .wui-masthead {
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .wui-masthead-picture {
+    display: block;
+    width: 100%;
+    height: clamp(8rem, 24cqi, 17rem);
+    object-fit: cover;
+  }
+
+  .wui-masthead-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3) space(5);
+    align-items: start;
+    padding: 0 space(5) space(4);
+  }
+
+  .wui-avatar.wui-masthead-avatar {
+    width: clamp(6rem, 18cqi, 9rem);
+    height: clamp(6rem, 18cqi, 9rem);
+    margin-block-start: clamp(-4.5rem, -9cqi, -3rem);
+    border: 5px solid var(--wui-surface);
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .wui-masthead-name {
+    flex: 1 1 16em;
+    min-width: 0;
+    padding-block-start: space(3);
+
+    > * {
+      margin: 0 0 space(1);
+    }
+  }
+
+  .wui-masthead-actions {
+    margin: 0;
+    padding-block-start: space(4);
+  }
+
+  .wui-counts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    text-align: center;
+
+    > div {
+      display: flex;
+      flex-direction: column-reverse; // the number first to the eye, the name first in the page
+      padding: space(3);
+    }
+
+    dt {
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+    }
+
+    dd {
+      margin: 0;
+      font: var(--wui-head-weight) 1.5em / 1.2 var(--wui-font-number);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @container (width >= 30rem) {
+    .wui-counts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  // Pictures of one size in even rows.
+  .wui-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13em), 1fr));
+    gap: space(4);
+
+    img {
+      aspect-ratio: 4 / 3;
+      height: auto;
+      object-fit: cover;
+    }
+  }
+
+  // People or things in rows: picture, two lines, a button.
+  .wui-members {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24em), 1fr));
+    gap: 0 space(6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-member {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
+    padding-block: space(3);
+    border-block-end: 1px var(--wui-line-style) var(--wui-line);
+
+    > .wui-avatar {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+    }
+
+    > span:not(.wui-avatar, .wui-emblem) {
+      display: grid;
+      flex: 1 1 9em;
+      min-width: 0;
+    }
+
+    small {
+      color: var(--wui-muted);
+    }
+  }
+
+  // ── A team ──
+  .wui-people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr));
+    gap: space(5);
+  }
+
+  .wui-person {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    > .wui-card-body {
+      flex: 1;
+
+      > h3,
+      > p {
+        margin: 0 0 space(2);
+      }
+    }
+  }
+
+  .wui-person-picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    height: auto;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .wui .wui-person-role {
+    color: var(--wui-tone-text);
+    font-weight: 650;
+  }
+
+  .wui-person-open {
+    justify-content: center;
+    border-style: dashed;
+    text-align: center;
+
+    > .wui-card-body {
+      flex: none;
+      justify-items: center;
+    }
+  }
+
+  // A large picture beside words.
+  .wui-spotlight {
+    display: grid;
+    overflow: hidden;
+
+    > img {
+      width: 100%;
+      height: 100%;
+      min-height: 12rem;
+      max-height: 24rem;
+      object-fit: cover;
+    }
+
+    > .wui-card-body {
+      display: grid;
+      gap: space(5);
+      align-content: center;
+      padding: space(6);
+    }
+
+    blockquote {
+      margin: 0;
+      font: var(--wui-head-weight) 1.35em / 1.4 var(--wui-font-head);
+    }
+
+    @media (width >= #{settings.$narrow * 1.25}) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  // Names and what they are, side by side.
+  .wui-details {
+    margin: 0;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1) space(4);
+      justify-content: space-between;
+      padding-block: space(2.5);
+
+      + div {
+        border-block-start: 1px var(--wui-line-style) var(--wui-line);
+      }
+    }
+
+    dt {
+      color: var(--wui-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 650;
+    }
+  }
+
+  // Choices in a line, with air between them.
+  .wui-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(6);
+  }
+
+  .wui .wui-stat dd {
+    margin: 0;
+  }
+
+  // ── Signing in: a picture beside the form ──
+  .wui-gate {
+    display: grid;
+    width: 100%;
+    max-width: 62rem;
+    margin-inline: auto;
+    overflow: hidden;
+
+    @media (width >= #{settings.$narrow * 1.25}) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+
+  .wui-gate-art {
+    position: relative;
+    display: grid;
+    align-content: end;
+    min-height: 11rem;
+    margin: 0;
+    overflow: hidden;
+
+    > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    // On a band of the surface, so the words read on any picture and in every theme.
+    > figcaption {
+      position: relative;
+      display: grid;
+      gap: space(1);
+      margin: space(4);
+      padding: space(3) space(4);
+      border-radius: var(--wui-round-pop);
+      background: color-mix(in oklab, var(--wui-surface) 92%, transparent);
+      color: var(--wui-ink);
+
+      > strong {
+        font: var(--wui-head-weight) 1.25em / 1.3 var(--wui-font-head);
+      }
+    }
+
+    @media (width < #{settings.$narrow * 1.25}) {
+      height: 11rem;
+
+      > figcaption {
+        display: none;
+      }
+    }
+  }
+
+  .wui-gate-form {
+    align-content: center;
+    padding: space(7) clamp(#{space(4)}, 5%, #{space(9)});
+
+    > h1 {
+      margin-block-end: space(1);
+    }
+  }
+
+  .wui-gate-form .wui-form > .wui-divider {
+    margin: 0;
+  }
+
+  .wui .wui-gate-foot {
+    margin: space(5) 0 0;
+    text-align: center;
+  }
+
+  .wui-center {
+    text-align: center;
+
+    .wui-field {
+      text-align: start;
+    }
+
+    .wui-label {
+      margin-inline: 0;
+    }
+
+    > .wui-emblem {
+      margin-block-end: space(3);
+    }
+  }
+
+  .wui-slim {
+    width: 100%;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .wui-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+    gap: space(5) space(4);
+    align-items: start;
+  }
+
+  .wui .wui-perks {
+    display: grid;
+    gap: space(1.5);
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      gap: space(2.5);
+      align-items: center;
+
+      &::before {
+        color: var(--wui-tone-text);
+      }
+    }
+  }
+
+  // ── Messages: the list and the one being read ──
+  .wui-inbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+
+    @media (width >= #{settings.$narrow * 1.4}) {
+      grid-template-columns: minmax(16em, 2fr) minmax(0, 3fr);
+    }
+  }
+
+  .wui-inbox-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+    > .wui-muted {
+      padding: space(3);
+    }
+
+    .wui-filter-count {
+      display: none;
+    }
+
+    @media (width >= #{settings.$narrow * 1.4}) {
+      border-block-end: 0;
+      border-inline-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    }
+  }
+
+  .wui-inbox-search {
+    padding: space(3);
+    border-block-end: 1px solid var(--wui-line);
+  }
+
+  .wui-inbox .wui-tabs.wui-tabs-standing {
+    grid-auto-rows: max-content; // rows keep their height and the list moves
+    align-content: start;
+    gap: 0;
+    max-height: 22rem;
+    overflow-y: auto;
+
+    @media (width >= #{settings.$narrow * 1.4}) {
+      max-height: 36rem;
+    }
+
+    > .wui-tab.wui-mail {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: space(3);
+      align-items: start;
+      padding: space(3) space(4);
+      border-block-end: 1px solid var(--wui-line);
+      border-radius: 0;
+      color: var(--wui-ink);
+      font-weight: 400;
+      letter-spacing: normal;
+      text-align: start;
+      text-transform: none;
+
+      > .wui-avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 50%;
+      }
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      &[aria-selected="true"] {
+        background: var(--wui-tone-soft);
+      }
+    }
+  }
+
+  .wui-mail-text {
+    display: grid;
+    min-width: 0;
+
+    > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .wui-mail-top {
+    display: flex;
+    gap: space(2);
+    justify-content: space-between;
+
+    > strong {
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .wui-mail-time,
+  .wui-mail-preview {
+    font-size: 0.8125em;
+    opacity: 0.85;
+  }
+
+  // Unread: a dot and weight, not colour alone.
+  .wui-mail[data-unread] {
+    .wui-mail-subject {
+      font-weight: 700;
+    }
+
+    .wui-mail-subject::before {
+      content: "";
+      display: inline-block;
+      width: 0.55em;
+      height: 0.55em;
+      margin-inline-end: space(1.5);
+      border-radius: 50%;
+      background: var(--wui-tone);
+    }
+  }
+
+  .wui-inbox-read {
+    min-width: 0;
+  }
+
+  .wui-thread {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    & + & {
+      border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    }
+  }
+
+  .wui-thread-head {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    padding: space(4) space(5);
+    border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+    > .wui-avatar {
+      border-radius: 50%;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.125em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.875em;
+    }
+  }
+
+  .wui .wui-messages {
+    display: grid;
+    flex: 1;
+    gap: space(4);
+    align-content: start;
+    margin: 0;
+    padding: space(5);
+    list-style: none;
+  }
+
+  .wui-message {
+    display: flex;
+    gap: space(3);
+    align-items: end;
+    justify-self: start;
+    max-width: min(34rem, 92%);
+
+    > .wui-avatar {
+      border-radius: 50%;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .wui-message-by {
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+
+    > strong {
+      color: var(--wui-ink);
+    }
+  }
+
+  .wui .wui-bubble {
+    padding: space(2.5) space(4);
+    border: 1px solid var(--wui-line);
+    border-radius: var(--wui-round-pop);
+    border-end-start-radius: 0;
+    background: var(--wui-raised);
+  }
+
+  .wui-message.wui-mine {
+    flex-direction: row-reverse;
+    justify-self: end;
+
+    .wui-message-by {
+      text-align: end;
+    }
+
+    .wui-bubble {
+      border-color: var(--wui-tone-edge);
+      border-radius: var(--wui-round-pop);
+      border-end-end-radius: 0;
+      background: var(--wui-tone-soft);
+    }
+  }
+
+  .wui-answer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: end;
+    margin: 0;
+    padding: space(3) space(5) space(4);
+    border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+    > textarea.wui-input {
+      flex: 1 1 14em;
+      width: auto;
+      min-height: var(--wui-control);
+    }
+
+    > .wui-button {
+      margin-inline-start: auto;
+    }
+  }
+
+  // ── Contact ──
+  .wui-reach {
+    text-align: center;
+
+    h2 {
+      margin: space(3) 0 space(1);
+      font-size: 1.125em;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      font-weight: 650;
+    }
+  }
+
+  .wui-hours {
+    th {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+
+    tr[data-closed] :is(th, td) {
+      color: var(--wui-muted);
+      font-weight: 400;
+    }
+
+    tr:last-child > * {
+      border-block-end: 0;
+    }
+  }
+
+  .wui-place {
+    overflow: hidden;
+
+    h2 {
+      font-size: 1.125em;
+    }
+
+    > img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  // ── Notifications ──
+  .wui-notices {
+    container-type: inline-size;
+
+    // In a narrow list the words take the whole width, under the icon and the time.
+    @container (width < 17em) {
+      .wui-notice {
+        flex-wrap: wrap;
+      }
+
+      .wui-notice > div {
+        flex-basis: 100%;
+        order: 1;
+      }
+
+      .wui-notice-time {
+        margin-inline-start: auto;
+      }
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    h2 {
+      margin: space(4) 0 space(1);
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+
+    > :first-child h2 {
+      margin-block-start: 0;
+    }
+  }
+
+  .wui-notice {
+    display: flex;
+    gap: space(3);
+    align-items: start;
+    padding: space(3);
+    border-block-end: 1px var(--wui-line-style) var(--wui-line);
+
+    > div {
+      flex: 1;
+      min-width: 0;
+
+      > p {
+        margin: 0;
+      }
+
+      > .wui-button {
+        margin-block-start: space(2);
+      }
+    }
+
+    &[data-unread] {
+      background: var(--wui-tone-soft);
+      box-shadow: inset 3px 0 0 var(--wui-tone);
+
+      &:dir(rtl) {
+        box-shadow: inset -3px 0 0 var(--wui-tone);
+      }
+
+      .wui-emblem {
+        background: var(--wui-surface);
+      }
+
+      // Muted words are only checked for contrast on the plain surfaces.
+      .wui-muted,
+      .wui-notice-time {
+        color: var(--wui-ink);
+      }
+    }
+  }
+
+  .wui-notice-time {
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    white-space: nowrap;
+  }
+
+  // Radios with data-show choose which rows with data-kind are seen; no script.
+  @each $kind in (order, message, stock) {
+    .wui-sift:has([data-show="#{$kind}"]:checked) [data-kind]:not([data-kind="#{$kind}"]) {
+      display: none;
+    }
+
+    .wui-sift:has([data-show="#{$kind}"]:checked) .wui-notice-day:not(:has([data-kind="#{$kind}"])) {
+      display: none;
+    }
+  }
+
+  .wui-sift:has([data-show="unread"]:checked) {
+    [data-kind]:not([data-unread]),
+    .wui-notice-day:not(:has([data-unread])) {
+      display: none;
+    }
+  }
+}

@@ -1,16 +1,25 @@
 // What a server does on a real site (saving, sending new content) is played here, so every button answers.
 import '../../gallery/themes/gallery/assets/code.js'; // first: it keeps the source before the kit builds it
+import './assets.js'; // then the pictures go in, and the page learns to answer for its server
+import './server.js';
+import { FULL } from './full.js';
 import '../../src/js/wui.js';
 import './notes.js';
+import '../../gallery/themes/gallery/assets/data.js';
+import './grid-server.js';
 import '../../gallery/themes/gallery/assets/instruments.js';
+import '../../gallery/themes/gallery/assets/dashboard.js';
 import '../../gallery/themes/gallery/assets/net-map.js';
 import '../../gallery/themes/gallery/assets/net-ports.js';
 import '../../gallery/themes/gallery/assets/net-tables.js';
 import '../../gallery/themes/gallery/assets/net-flow.js';
+import '../../gallery/themes/gallery/assets/editor-demo.js';
+import '../../gallery/themes/gallery/assets/viewing.js';
+import '../../gallery/themes/gallery/assets/albums.js';
 
 // What menus fetch.
 const soon = (data) => new Promise((resolve) => setTimeout(() => resolve(new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })), 400));
-const pictures = JSON.parse(document.querySelector('#pictures').textContent);
+const pictures = JSON.parse(document.querySelector('#menu-pictures').textContent);
 wui.answerFor('/notes', () => soon({ count: 2, items: [{ id: '1', title: 'Order 1048 is paid', text: '12,400 kr. from Lund Møbler', icon: 'money', tone: 'success', at: new Date(Date.now() - 24e4).toISOString() }, { id: '2', title: 'Delivery tomorrow', text: 'The van leaves at 8', icon: 'truck', tone: 'info', at: new Date(Date.now() - 72e5).toISOString() }, { id: '3', title: 'Anna joined the shop', icon: 'users', read: true }] }));
 wui.answerFor('/menu/customers', () => soon([{ text: 'Lund Møbler', badge: 3, src: '/menu/more' }, { text: 'Café Nord', href: '#menus' }]));
 wui.answerFor('/menu/more', () => soon([{ text: 'Open', items: [{ text: '1048 Tables', href: '#menus' }] }]));
@@ -77,13 +86,22 @@ function play(on) {
 }
 
 // ── Pages ──
-const PAGES = { themes: 'Themes', dashboard: 'Dashboard', home: 'Smart home', order: 'Order form', components: 'Components', common: 'Common', network: 'Network', icons: 'Icons', arrange: 'Arrange', examples: 'Examples', menus: 'Menus', charts: 'Charts' };
+const PAGES = { themes: 'Themes', dashboard: 'Order desk', home: 'Smart home', order: 'Order form', components: 'Components', layout: 'Layout', utilities: 'Utilities', common: 'Common', network: 'Network', icons: 'Icons', arrange: 'Arrange', examples: 'Examples', menus: 'Menus', charts: 'Charts', editor: 'Editor', viewing: 'Galleries', pictures: 'Picture widgets', albums: 'Albums', folders: 'Files', media: 'Media', documents: 'Documents', codes: 'Codes', data: 'Table from HTML', 'data-json': 'From JSON', 'data-server': 'From the server', 'data-partial': 'Partial pages', 'data-cells': 'Cell types' };
+// The dashboards and the example pages.
+const EXAMPLES = { dashboards: 'Dashboards', 'dash-shop': 'Shop overview', 'dash-wall': 'Operations wall', 'dash-day': 'My day', 'dash-home': 'Home', 'dash-sales': 'Sales and marketing', 'dash-network': 'Network and servers', 'dash-support': 'Support desk', 'dash-finance': 'Finance', 'dash-warehouse': 'Warehouse', 'dash-project': 'Project and team', articles: 'Journal', article: 'Article', help: 'Help centre', faq: 'Questions', changelog: 'What is new', profile: 'Profile', team: 'Team', messages: 'Messages', notifications: 'Notifications', contact: 'Contact', 'sign-in': 'Sign in', register: 'Create account', forgot: 'Forgot password', shop: 'Landing page', 'shop-pricing': 'Pricing', 'shop-products': 'Products', 'shop-product': 'Product', 'shop-checkout': 'Checkout', 'shop-order': 'Confirmation', 'shop-invoice': 'Invoice', 'shop-search': 'Search', 'shop-404': 'Not found', 'shop-500': 'Server error', 'shop-offline': 'Offline', 'shop-maintenance': 'Maintenance' };
+Object.assign(EXAMPLES, FULL); // the full-screen pages
+Object.assign(PAGES, EXAMPLES);
+// These pages work by themselves: the dashboard's stand-ins below keep their hands off them.
+const SELF = ['layout', 'utilities', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'data', 'data-json', 'data-server', 'data-partial', 'data-cells'];
+// A link to a place on a page changes the address too, so the page that is seen says it.
+const onOwnPage = () => { const view = $('#main > [data-view]:not([hidden])')?.dataset.view; return SELF.includes(view) || Object.hasOwn(EXAMPLES, view); };
 function page() {
   const name = location.hash.slice(1);
   if (name && !PAGES[name]) return; // a link to a place on the page
   const now = name || 'themes';
-  $$('[data-view]').forEach((view) => { view.hidden = view.dataset.view !== now; });
-  $$('.demo-pages a').forEach((link) => (link.hash.slice(1) === now ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
+  $$('#main > [data-view]').forEach((view) => { view.hidden = view.dataset.view !== now; });
+  const marked = now.startsWith('dash-') ? 'dashboards' : now;
+  $$('.demo-pages a').forEach((link) => (link.hash.slice(1) === marked ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
   scrollTo(0, 0);
 }
 addEventListener('hashchange', page);
@@ -116,6 +134,8 @@ document.addEventListener('click', (event) => {
   if (playing && !on('[data-play]')) play(false);
   if (target.dataset.step) step(+target.dataset.step, event);
   else if (on('[data-play]')) play(!playing);
+  else if (on('[data-demo="print"]')) print();
+  else if (onOwnPage()) return;
   else if (on('.demo-tile')) theme(on('.demo-tile').dataset.wuiTheme, event);
   else if (on('#picker')) theme(target.dataset.wuiTheme, event);
   else if (on('.wui-join')) $$('button', on('.wui-join')).forEach((button) => button.setAttribute('aria-pressed', String(button === target)));
@@ -176,16 +196,22 @@ form.addEventListener('submit', (event) => {
 form.addEventListener('change', (event) => event.target.matches('[aria-invalid]') && test(event.target));
 form.addEventListener('reset', () => { $$('.wui-error', form).forEach((node) => node.remove()); $$('[aria-invalid]', form).forEach((node) => node.removeAttribute('aria-invalid')); $('[data-summary]').hidden = true; });
 document.addEventListener('submit', (event) => {
-  if (event.target.method !== 'dialog') event.preventDefault();
+  if (onOwnPage() && event.target.method !== 'dialog') {
+    if (!event.defaultPrevented) say('This demo has no server: nothing was sent.', 'info');
+    event.preventDefault();
+    // A window with a form closes, as it would when the server had taken it.
+    const window_ = Object.hasOwn(EXAMPLES, event.target.closest('#main > [data-view]')?.dataset.view) && event.target.closest('dialog');
+    if (window_) { window_.close(); event.target.reset(); }
+  } else if (event.target.method !== 'dialog') event.preventDefault();
   else if (event.target.closest('#guide-window')) say('That was all. Thank you!');
 });
 
 document.addEventListener('change', ({ target }) => {
-  if (target.name === 'size') {
+  if (target.name === 'size' && target.closest('.demo-size')) {
     keep.set('size', target.value);
     return look(() => { root.dataset.wuiSize = target.value; }, { target: target.parentElement });
   }
-  if (target.name !== 'scheme') return;
+  if (target.name !== 'scheme' || !target.closest('.demo-scheme')) return;
   keep.set('scheme', target.value);
   look(() => { root.dataset.wuiScheme = target.value; }, { target: target.parentElement });
 });
@@ -206,7 +232,8 @@ wui.live.on('*', (value, name) => {
 const drift = (name, step, min, max, digits = 1) => Number(Math.min(max, Math.max(min, now[name] + (Math.random() - 0.5) * 2 * step)).toFixed(digits));
 // Devices answer after a moment, except the garden lamp: what data-wui-send shows is real, only the devices are not.
 wui.way('http', (changes) => new Promise((resolve) => setTimeout(() => {
-  if (!('garden' in changes)) wui.live.set(changes);
+  if ('code' in changes) wui.live.set('product', { '5701234567899': 'Rope, 8 mm, 20 m: 149 kr.', '4006381333931': 'Marking pen: 18 kr.' }[changes.code] ?? (changes.code ? 'No product has that code.' : ''));
+  else if (!('garden' in changes)) wui.live.set(changes);
   resolve();
 }, 900)));
 setInterval(() => {

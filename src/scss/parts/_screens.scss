@@ -1,0 +1,608 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+// Full-screen pages with no menu: signing in, errors and other states. One frame, a few layouts.
+//   .wui-full + .wui-full-center | .wui-full-split (+ .wui-full-mirror) | .wui-full-cover
+@mixin rules {
+  .wui-full {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+  }
+
+  .wui-full-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    width: min(100%, 26rem);
+    margin: auto;
+
+    // What is inside keeps the panel's gap, not its own margins.
+    > :is(h1, p, ol, ul, form, output, dialog) {
+      margin-block: 0;
+    }
+
+    > h1 {
+      font-size: min(calc(1em * pow(var(--wui-ratio), 3)), 9vw);
+    }
+
+    > .wui-emblem,
+    > output {
+      justify-self: center;
+    }
+
+    // The lines stop beside the word, so it needs no patch of colour behind it on a tinted page.
+    .wui-divider {
+      margin-block: space(1);
+
+      &:not(hr) {
+        background: none;
+
+        &::before,
+        &::after {
+          content: "";
+          flex: 1;
+          border-block-start: var(--wui-rule) solid var(--wui-line);
+        }
+
+        > * {
+          padding-inline: 0;
+          background: none;
+        }
+      }
+    }
+  }
+
+  .wui-full-center {
+    padding: space(6) space(4);
+    text-align: center;
+
+    // A faint glow in the theme's own colours, so a page with little on it does not look unfinished.
+    background-image:
+      radial-gradient(70rem 34rem at 50% -10rem, color-mix(in oklab, var(--wui-accent) 14%, transparent), transparent 70%),
+      radial-gradient(44rem 30rem at 100% 110%, color-mix(in oklab, var(--wui-warm) 12%, transparent), transparent 70%),
+      radial-gradient(44rem 30rem at 0% 100%, color-mix(in oklab, var(--wui-info, var(--wui-accent)) 10%, transparent), transparent 70%);
+
+    > .wui-full-panel {
+      width: min(100%, 28rem);
+    }
+
+    > .wui-full-panel.wui-card {
+      padding: clamp(#{space(5)}, 5vw, #{space(7)});
+      box-shadow: var(--wui-pop);
+    }
+
+    @media (forced-colors: active), print {
+      background-image: none;
+    }
+  }
+
+  // ── A picture on one side, the words on the other ──
+  .wui-full-split {
+    grid-template-rows: auto 1fr;
+
+    @media (width >= #{settings.$narrow * 1.25}) {
+      grid-template-columns: minmax(0, 1fr) minmax(24rem, 0.8fr);
+      grid-template-rows: auto;
+
+      &.wui-full-mirror {
+        grid-template-columns: minmax(24rem, 0.8fr) minmax(0, 1fr);
+
+        > .wui-full-art {
+          order: 2;
+        }
+      }
+    }
+  }
+
+  // A picture with controls of its own may come after the words in the page, so the keyboard reaches the form first.
+  .wui-full-side + .wui-full-art {
+    order: -1;
+  }
+
+  .wui-full-side {
+    display: grid;
+    padding: space(7) clamp(#{space(4)}, 4vw, #{space(9)});
+    background: var(--wui-surface);
+  }
+
+  .wui-full-art {
+    position: relative;
+    height: clamp(7rem, 26vh, 14rem);
+    overflow: hidden;
+    background: var(--wui-raised);
+
+    > img,
+    > [data-wui="slider"],
+    .wui-slider,
+    .wui-slider-stage,
+    .wui-slider-track,
+    .wui-slider-track > figure {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    > img,
+    figure > img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    > [data-wui="slider"],
+    > .wui-slider {
+      position: absolute;
+      inset: 0;
+    }
+
+    .wui-slider-stage {
+      position: relative;
+    }
+
+    .wui-slider-track > figure {
+      position: relative;
+      max-height: none;
+
+      > img {
+        aspect-ratio: auto;
+        max-height: none;
+        border-radius: 0;
+      }
+    }
+
+    // Words over a picture stand on a band of the surface, so they read on any picture in every theme.
+    figcaption,
+    > .wui-full-caption {
+      position: absolute;
+      inset: auto space(4) space(4);
+      margin: 0;
+      padding: space(3) space(4);
+      border-radius: var(--wui-round-pop);
+      background: color-mix(in oklab, var(--wui-surface) 92%, transparent);
+      color: var(--wui-ink);
+      text-align: start;
+    }
+
+    > .wui-full-caption {
+      display: grid;
+      gap: space(1);
+
+      > strong {
+        font: var(--wui-head-weight) 1.25em / 1.3 var(--wui-font-head);
+      }
+    }
+
+    // The slider's own dots and buttons stand above the words.
+    .wui-slider-bar {
+      position: absolute;
+      z-index: 1;
+      inset: space(3) space(3) auto auto;
+      width: auto;
+      margin: 0;
+      padding: space(1);
+      border-radius: var(--wui-round-pop);
+      background: color-mix(in oklab, var(--wui-surface) 92%, transparent);
+    }
+
+    @media (width >= #{settings.$narrow * 1.25}) {
+      position: sticky;
+      inset-block-start: 0;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    @media (width < #{settings.$narrow * 1.25}) {
+      figcaption,
+      > .wui-full-caption {
+        display: none;
+      }
+
+      // A low band holds the pause button and the dots; the arrows would cover the picture.
+      .wui-slider-bar {
+        inset: auto space(2) space(2) auto;
+      }
+
+      .wui-slider-step {
+        display: none;
+      }
+
+      > img {
+        object-position: 50% 70%;
+      }
+    }
+
+    // A short screen keeps its height for the form.
+    @media (height < 34rem) and (width < #{settings.$narrow * 1.25}) {
+      display: none;
+    }
+  }
+
+  // A drawing, which is shown whole instead of filling.
+  .wui-full-contain {
+    display: grid;
+    place-items: center;
+    padding: space(4);
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--wui-accent) 18%, transparent), transparent) center / 100% 100% no-repeat var(--wui-raised);
+
+    > img.wui-full-picture {
+      width: min(100%, 34rem);
+      height: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    // Above the words the drawing takes the height it needs, on the same surface, so the two read as one.
+    @media (width < #{settings.$narrow * 1.25}) {
+      display: grid;
+      height: auto;
+      padding-block: 3.5rem 0;
+      background: var(--wui-surface);
+
+      > img.wui-full-picture {
+        width: min(100%, 18rem);
+        height: auto;
+        max-height: 32vh;
+      }
+
+      + .wui-full-side > .wui-full-panel {
+        margin-block: 0 auto;
+      }
+    }
+
+    // A short screen keeps its height for the words and the buttons.
+    @media (height < 34rem) and (width < #{settings.$narrow * 1.25}) {
+      display: none;
+    }
+  }
+
+  // Under or over a drawing that stands in the middle, the words stand in the middle too.
+  .wui-full-split .wui-full-panel:has(> .wui-full-picture) {
+    text-align: center;
+
+    .wui .wui-full-brand,
+    > .wui-full-brand {
+      justify-content: center;
+    }
+  }
+
+  @media (width < #{settings.$narrow * 1.25}) {
+    .wui-full-contain + .wui-full-side > .wui-full-panel {
+      text-align: center;
+    }
+  }
+
+  // ── A card in the middle of a picture, or of slow lights ──
+  .wui-full-cover {
+    position: relative;
+    isolation: isolate;
+    padding: space(6) space(4);
+    text-align: center;
+
+    > .wui-full-panel {
+      width: min(100%, 28rem);
+      padding: clamp(#{space(5)}, 5vw, #{space(7)});
+    }
+  }
+
+  .wui-full-bg {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .wui-full-lights {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+
+    > i {
+      position: absolute;
+      inset-block-start: -20%;
+      inset-inline-start: -15%;
+      width: 75vmax;
+      height: 75vmax;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, color-mix(in oklab, var(--wui-accent) 55%, transparent), transparent);
+
+      + i {
+        inset-block-start: 40%;
+        inset-inline-start: 45%;
+        background: radial-gradient(closest-side, color-mix(in oklab, var(--wui-info, var(--wui-accent)) 55%, transparent), transparent);
+      }
+
+      + i + i {
+        inset-block-start: -10%;
+        inset-inline-start: 55%;
+        width: 55vmax;
+        height: 55vmax;
+        background: radial-gradient(closest-side, color-mix(in oklab, var(--wui-warm) 45%, transparent), transparent);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      > i {
+        animation: wui-full-drift 18s ease-in-out infinite alternate;
+
+        + i {
+          animation-duration: 24s;
+          animation-direction: alternate-reverse;
+        }
+
+        + i + i {
+          animation-duration: 31s;
+        }
+      }
+    }
+  }
+
+  @keyframes wui-full-drift {
+    to {
+      transform: translate(18vmax, 12vmax) scale(1.2);
+    }
+  }
+
+  // Controls and words in a centred panel keep their own reading direction.
+  :is(.wui-full-center, .wui-full-cover) {
+    .wui-field {
+      text-align: start;
+    }
+
+    form {
+      justify-items: stretch;
+    }
+
+    .wui-label {
+      margin-inline: 0;
+    }
+  }
+
+  // ── Inside the panel ──
+  .wui .wui-full-brand {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .wui .wui-full-side .wui-full-brand {
+    justify-content: flex-start;
+  }
+
+  .wui-full-picture {
+    display: block;
+    justify-self: center;
+    width: min(100%, 18rem);
+    height: auto;
+    max-height: 32vh;
+    object-fit: contain;
+
+    @media (height < 34rem) {
+      max-height: 6rem;
+    }
+  }
+
+  // A code field stands in the middle of a centred panel.
+  :is(.wui-full-center, .wui-full-cover) .wui-code {
+    display: block;
+    margin-inline: auto;
+  }
+
+  :is(.wui-full-center, .wui-full-cover) .wui-field:has(> .wui-code) {
+    text-align: center;
+  }
+
+  // Landscape phones: less air, no drawing, so the first button is on the screen.
+  @media (height < 30rem) {
+    .wui-full :is(.wui-full-picture, .wui-emblem) {
+      display: none;
+    }
+
+    .wui-full-center,
+    .wui-full-cover,
+    .wui-full-side {
+      padding-block: space(3);
+    }
+
+    .wui-full-panel {
+      gap: space(2);
+    }
+  }
+
+  .wui .wui-full-code {
+    color: var(--wui-tone-text, var(--wui-muted));
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .wui-full-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    justify-content: center;
+    padding-block-start: space(2);
+
+    // On a phone they stand one above the other, all as wide as the fields.
+    @media (width < 30rem) {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+
+    // Buttons share a row, or fill their own: never a ragged pile when the words are wide.
+    > * {
+      flex: 1 1 auto;
+    }
+
+    > [aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+
+  .wui .wui-full-foot,
+  .wui .wui-full-note,
+  .wui .wui-full-who {
+    text-align: center;
+  }
+
+  .wui .wui-full-note {
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+  }
+
+  .wui-full-avatar.wui-avatar {
+    justify-self: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+  }
+
+  // Where one is, of a few steps.
+  .wui .wui-full-steps {
+    display: flex;
+    gap: space(2);
+    padding: 0;
+    list-style: none;
+    counter-reset: screen-step;
+
+    > li {
+      flex: 1;
+      padding-block-start: space(2);
+      border-block-start: 3px solid var(--wui-line);
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+      text-align: center;
+
+      &[aria-current] {
+        border-block-start-color: var(--wui-accent);
+        color: var(--wui-ink);
+        font-weight: 700;
+      }
+    }
+  }
+
+  .wui .wui-full-list {
+    display: grid;
+    gap: space(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: start;
+
+    > li {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+    }
+  }
+
+  .wui-full-progress {
+    display: grid;
+    gap: space(1);
+  }
+
+  .wui-full-clock {
+    text-align: center;
+
+    > strong {
+      display: block;
+      font: var(--wui-head-weight) 3em / 1.1 var(--wui-font-number);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // ── Small drawings of the layouts, for a page that lists them ──
+  .wui-full-thumb {
+    display: grid;
+    grid-template-columns: 1fr;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--wui-line);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-page);
+
+    > img {
+      display: block;
+      width: 62%;
+      height: auto;
+      max-height: 72%;
+      object-fit: contain;
+    }
+
+    > i {
+      display: block;
+      width: 42%;
+      height: 8%;
+      border-radius: 99px;
+      background: var(--wui-accent);
+    }
+
+    &.wui-full-thumb-center {
+      grid-template-rows: 1fr auto;
+      padding-block-end: 8%;
+    }
+
+    &.wui-full-thumb-split,
+    &.wui-full-thumb-mirror {
+      grid-template-columns: 3fr 2fr;
+      place-items: stretch;
+
+      > img {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        min-height: 0;
+        object-fit: cover;
+        contain: size;
+      }
+
+      > i {
+        place-self: center;
+        width: 70%;
+      }
+    }
+
+    &.wui-full-thumb-mirror {
+      grid-template-columns: 2fr 3fr;
+
+      > img {
+        order: 2;
+      }
+    }
+
+    &.wui-full-thumb-cover {
+      position: relative;
+      grid-template-rows: 1fr;
+
+      > img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: cover;
+      }
+
+      > i {
+        position: relative;
+        width: 40%;
+        height: 56%;
+        border-radius: var(--wui-round-pop);
+        background: var(--wui-surface);
+        box-shadow: var(--wui-pop);
+      }
+    }
+  }
+}

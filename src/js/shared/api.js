@@ -26,6 +26,8 @@ export const api = Object.freeze({
   celebrate,
   /** A chart from code: const chart = await wui.chart(figure, { type: 'line', data }); chart.update(more). */
   chart: async (element, options) => (await module_('chart')).make(element, options),
+  /** The picture editor in a window: const result = await wui.editor(file or address, { shape: '1:1' }); null when closed. */
+  editor: async (source, options) => (await module_('editor')).openEditor(source, options),
   /** Asks for a change and shows how it goes: await wui.send('lamp', true, { to: '/home' }). */
   send,
   /** 'pending' while a change of that name is on its way, otherwise 'idle'. */

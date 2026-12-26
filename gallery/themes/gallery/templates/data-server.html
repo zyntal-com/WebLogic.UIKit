@@ -1,0 +1,13 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Table from the server</h1></div>
+<p class="wui-muted">The server has 1,248 orders and sends one page of JSON at a time. Page, sorting and search are in the address, so the page can be shared and the back button works.</p>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Orders</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="server-orders" data-wui="grid" data-src="/grid/orders" data-mode="server" data-select data-url="history" data-remember="gallery-server" data-page-size="10">
+      <caption class="wui-sr">Orders</caption>
+      <thead><tr><th scope="col" data-field="id">Order</th><th scope="col" data-field="customer" data-title>Customer</th><th scope="col" data-field="city" data-less>City</th><th scope="col" data-field="status" data-less data-type="badge" data-format="open:info:Open, paid:success:Paid, late:danger:Overdue, draft:warning:Draft">Status</th><th scope="col" data-field="amount" data-type="money" data-less>Amount</th><th scope="col" data-field="date" data-type="date" data-less>Ordered</th></tr></thead>
+      <tbody><noscript><tr><td colspan="6">This list needs JavaScript.</td></tr></noscript></tbody>
+    </table>
+  </div>
+</section>

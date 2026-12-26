@@ -1,0 +1,12 @@
+{layout:layouts/screen}
+<main class="wui-full wui-full-center" data-wui="full">
+<div class="wui-full-panel">
+<img class="wui-full-picture" src="{asset:screen-400.svg}" width="480" height="320" alt="A torn letter">
+<p class="wui-full-code">Error 400</p>
+<h1>That request did not make sense</h1>
+<p class="wui-lead">The server could not read what the browser sent.</p>
+<p class="wui-muted">Go back, load the page again and send it once more. If it keeps happening, clear the cookies of this site.</p>
+{if:model:trace_id}<p class="wui-muted wui-full-note">If you write to us, quote <code>{model:trace_id}</code></p>{/if}
+<div class="wui-full-actions"><button class="wui-button wui-line wui-large wui-icon-left" type="button" data-screen-back hidden>Go back</button><a class="wui-button wui-large wui-icon-home" href="/">To the front page</a></div>
+</div>
+</main>

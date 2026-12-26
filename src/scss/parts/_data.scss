@@ -1,0 +1,661 @@
+@use "../core/mixins" as *;
+
+// The data grid (data-wui="grid"). It answers to its own width, not the screen's: a grid in a narrow card behaves like one
+// on a phone.
+@mixin rules {
+  .wui-data {
+    container: wui-data / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: space(3);
+    width: 100%;
+    min-width: 0;
+  }
+
+  // Without its script a list from a file or a server is only a head.
+  .wui-data-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+
+    > :last-child:not(:first-child) {
+      margin-inline-start: auto;
+    }
+
+    .wui-data-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 1.5em;
+      height: 1.5em;
+      padding-inline: 0.3em;
+      border-radius: 1em;
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+      font-size: 0.75em;
+      font-weight: 700;
+      line-height: 1;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  .wui-data-search {
+    position: relative;
+    flex: 0 1 20rem;
+    min-width: min(12rem, 100%);
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--wui-pad);
+      margin-block: auto;
+      color: var(--wui-muted);
+      pointer-events: none;
+    }
+
+    > .wui-input {
+      padding-inline-start: calc(var(--wui-pad) * 1.5 + 1.2em);
+    }
+  }
+
+  .wui-data-selection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(3);
+    align-items: center;
+    padding: space(2) space(3);
+    border: 1px solid var(--wui-tone-edge);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-tone-soft);
+    color: var(--wui-ink);
+
+    > .wui-data-bulk {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(2);
+      margin-inline-start: auto;
+    }
+  }
+
+  .wui-data-scroll {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .wui-data .wui-table {
+    overflow-wrap: break-word; // words stay whole; a table that is too wide scrolls
+
+    @include motion(opacity);
+
+    thead th {
+      vertical-align: bottom;
+
+      .wui-data-sort {
+        display: inline-flex;
+        gap: space(1.5);
+        align-items: center;
+        max-width: 100%;
+        min-height: 1.5rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--wui-round-small);
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: inherit;
+        text-decoration: none;
+        text-transform: inherit;
+        cursor: pointer;
+
+        &::after {
+          @include icon(sort, 0.95em);
+
+          opacity: 0.45;
+        }
+
+        &:hover {
+          color: var(--wui-ink);
+
+          &::after {
+            opacity: 1;
+          }
+        }
+      }
+
+      &.wui-end .wui-data-sort {
+        flex-direction: row-reverse;
+      }
+
+      &[data-sorted] {
+        color: var(--wui-ink);
+
+        .wui-data-sort::after {
+          color: var(--wui-tone-text);
+          opacity: 1;
+        }
+      }
+
+      &[data-way="up"] .wui-data-sort::after {
+        mask-image: url("icons/up.svg");
+      }
+
+      &[data-way="down"] .wui-data-sort::after {
+        mask-image: url("icons/down.svg");
+      }
+    }
+
+    // An empty one would still take its place in the gap before the sort mark.
+    .wui-data-rank:empty {
+      display: none;
+    }
+
+    .wui-data-rank > [aria-hidden] {
+      display: inline-grid;
+      place-items: center;
+      min-width: 1.35em;
+      height: 1.35em;
+      border-radius: 1em;
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+      font-size: 0.85em;
+      line-height: 1;
+    }
+
+    :is(.wui-data-pick, .wui-data-toggle, .wui-data-actions) {
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .wui-data-actions {
+      text-align: end;
+    }
+
+    td:is(.wui-data-is-number, .wui-data-is-money, .wui-data-is-date, .wui-data-is-link, .wui-data-title) {
+      white-space: nowrap;
+    }
+
+    tbody tr.wui-data-on > * {
+      background-color: var(--wui-tone-soft);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      tbody tr.wui-data-new > * {
+        animation: wui-data-new 1.6s ease-out;
+      }
+    }
+
+    .wui-data-toggle,
+    tbody tr.wui-data-detail {
+      display: none;
+    }
+
+    tbody tr.wui-data-detail > td {
+      padding-block: space(2) space(3);
+
+      dl {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), 1fr));
+        gap: space(3);
+        margin: 0;
+      }
+
+      dt {
+        color: var(--wui-muted);
+        font-size: 0.85em;
+        font-weight: 600;
+      }
+
+      dd {
+        margin: 0;
+      }
+    }
+
+    tbody tr.wui-data-note > td {
+      padding: space(8) space(4);
+      border: 0;
+      background: none;
+      text-align: center;
+
+      > div {
+        display: flex;
+        flex-direction: column;
+        gap: space(3);
+        align-items: center;
+        color: var(--wui-muted);
+      }
+
+      span[class*="wui-icon-"]::before {
+        margin-inline-end: space(2);
+        vertical-align: -0.2em;
+        color: var(--wui-tone-text);
+      }
+
+      span[role="alert"] {
+        --wui-tone-text: var(--wui-danger);
+
+        color: var(--wui-ink);
+      }
+    }
+
+    tbody tr.wui-data-ghost > td .wui-skeleton {
+      width: 75%;
+    }
+
+    tbody tr.wui-data-ghost:nth-child(even) > td .wui-skeleton {
+      width: 55%;
+    }
+  }
+
+  .wui-data[data-busy] .wui-table tbody {
+    opacity: 0.55;
+  }
+
+  // ── What a cell can hold ──
+  .wui-data-person {
+    display: inline-flex;
+    gap: space(2.5);
+    align-items: center;
+    text-align: start;
+  }
+
+  .wui-data-picture {
+    display: inline-block;
+    width: 3rem;
+    min-width: 3rem; // a table that is short of room must not squeeze it to a stripe
+    height: 2.25rem;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-hover);
+    object-fit: cover;
+    vertical-align: middle;
+  }
+
+  .wui-data-progress {
+    display: inline-flex;
+    gap: space(2);
+    align-items: center;
+
+    > .wui-progress {
+      width: 4rem;
+    }
+
+    > .wui-number {
+      min-width: 3em;
+      text-align: end;
+    }
+  }
+
+  .wui-data-mark {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5em;
+    min-height: 1.5em;
+
+    &::before {
+      width: 1.3em;
+      height: 1.3em;
+    }
+
+    &:is(.wui-primary, .wui-second, .wui-success, .wui-warning, .wui-danger, .wui-info) {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  // ── Below the rows ──
+  .wui-data-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3) space(5);
+    align-items: center;
+
+    // Said but not shown: the same words stand where the rows would be.
+    > .wui-sr + * {
+      margin-inline-start: auto;
+    }
+
+    > .wui-data-info:not(.wui-sr) {
+      margin: 0 auto 0 0;
+      color: var(--wui-muted);
+      font-variant-numeric: tabular-nums;
+
+      &:dir(rtl) {
+        margin: 0 0 0 auto;
+      }
+    }
+
+    // With "Load more" the button has the first line to itself.
+    &:has(> [data-go="more"]) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+
+      > [data-go="more"] {
+        grid-column: 1 / -1;
+        justify-self: center;
+        min-width: 12rem;
+
+        &[hidden] {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .wui-data-size {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    color: var(--wui-muted);
+    white-space: nowrap;
+
+    &[hidden] {
+      display: none;
+    }
+
+    > select.wui-input {
+      width: auto;
+    }
+  }
+
+  .wui-data-pages {
+    .wui-pager {
+      gap: space(1);
+    }
+
+    button[data-page]:not(.wui-button) {
+      min-width: calc(var(--wui-control) * 0.85);
+      min-height: max(1.75rem, calc(var(--wui-control) * 0.85));
+      padding: 0 space(2);
+      border: 0;
+      border-radius: var(--wui-round-button);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      &[aria-current] {
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+        font-weight: 650;
+      }
+    }
+
+    [aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .wui-data-number > span {
+      min-width: 1.5em;
+      color: var(--wui-muted);
+    }
+
+    .wui-data-of {
+      display: none;
+      min-width: 5em;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // Skip-to-the-end marks point the way the pages run, as the arrows beside them do.
+  .wui-data-pages button:is(.wui-icon-previous, .wui-icon-next):dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  .wui-data-sentinel {
+    height: 1px;
+    margin-block-start: calc(space(3) * -1);
+  }
+
+  .wui-data-sortmenu {
+    max-height: min(24rem, 70dvh);
+    overflow-y: auto;
+
+    .wui-data-sortrow {
+      display: grid;
+      grid-template-columns: minmax(6rem, 1fr) 1.25em auto auto;
+      gap: space(1.5);
+      align-items: center;
+      padding: space(0.5) space(1) space(0.5) space(3);
+
+      > b {
+        color: var(--wui-tone-text);
+        text-align: center;
+      }
+
+      > button.wui-square {
+        justify-content: center;
+        width: max(2rem, calc(var(--wui-control) * 0.85));
+        padding: 0;
+
+        &[aria-pressed="true"] {
+          background: var(--wui-tone);
+          color: var(--wui-on-tone);
+        }
+      }
+    }
+  }
+
+  .wui-data-pickall {
+    display: none;
+  }
+
+  // ── A column or two less: what is marked data-less moves under its row ──
+  @container wui-data (width < 44rem) {
+    .wui-data-detailed .wui-table {
+      .wui-data-toggle {
+        display: table-cell;
+      }
+
+      .wui-data-less {
+        display: none;
+      }
+
+      tbody tr.wui-data-detail {
+        display: table-row;
+      }
+
+      :is(th, td) {
+        padding-inline: space(2);
+      }
+
+      tbody tr:has(+ .wui-data-detail) > td {
+        border-block-end: 0;
+      }
+    }
+
+    // Closed it points on, opened it points down.
+    .wui-data-toggle [aria-expanded="false"]::before {
+      rotate: -90deg;
+    }
+
+    .wui-data-toggle [aria-expanded="false"]:dir(rtl)::before {
+      rotate: 90deg;
+    }
+
+    .wui-data-detailed .wui-table td.wui-data-title {
+      white-space: normal;
+    }
+  }
+
+  // ── A phone: every row is a card ──
+  @container wui-data (width < 36rem) {
+    .wui-data-cards .wui-table {
+      display: block;
+      border: 0;
+
+      thead,
+      tbody {
+        display: block;
+      }
+
+      thead tr {
+        display: flex;
+        margin-block-end: space(2);
+        padding-block: space(1); // room for the box's edge and focus ring inside the scrolling place
+      }
+
+      thead th {
+        display: none;
+        height: auto;
+        padding: 0 space(3);
+        border: 0;
+        background: none;
+
+        &.wui-data-pick {
+          display: flex;
+          gap: space(3);
+          align-items: center;
+          width: auto;
+        }
+      }
+
+      .wui-data-pickall {
+        display: inline;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        margin-block-end: space(2);
+        padding: space(2) space(3);
+        border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+        border-radius: var(--wui-round-box);
+        background: var(--wui-surface);
+      }
+
+      tbody tr.wui-data-on {
+        border-color: var(--wui-tone);
+        background: var(--wui-tone-soft);
+      }
+
+      tbody tr > td {
+        display: flex;
+        grid-column: 1 / -1;
+        gap: space(3);
+        align-items: center;
+        justify-content: space-between;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        padding: space(1) 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        text-align: end;
+        white-space: normal;
+      }
+
+      tbody tr > td[data-label]::before {
+        content: attr(data-label);
+        color: var(--wui-muted);
+        font-size: 0.9em;
+        font-weight: 600;
+        text-align: start;
+      }
+
+      tbody tr > td.wui-data-pick {
+        grid-column: 1;
+        grid-row: 1;
+        padding-inline-end: space(3);
+      }
+
+      tbody tr > td.wui-data-title {
+        grid-column: 2;
+        grid-row: 1;
+        justify-content: flex-start;
+        font-size: 1.05em;
+        font-weight: 700;
+        text-align: start;
+      }
+
+      tbody tr > td.wui-data-title::before,
+      tbody tr > td.wui-data-pick::before {
+        content: none;
+      }
+
+      // A picture needs no name beside it.
+      tbody tr > td.wui-data-is-picture {
+        justify-content: flex-start;
+
+        &::before {
+          content: none;
+        }
+      }
+
+      tbody tr > td.wui-data-actions {
+        grid-column: 3;
+        grid-row: 1;
+
+        &::before {
+          content: none;
+        }
+      }
+
+      tbody tr.wui-data-note > td {
+        justify-content: center;
+        padding: space(6) 0;
+        text-align: center;
+      }
+
+      tbody tr.wui-data-ghost > td .wui-skeleton {
+        flex: 0 1 60%;
+      }
+    }
+  }
+
+  @container wui-data (width < 36rem) {
+    .wui-data-search {
+      flex: 1 1 8rem;
+      min-width: 8rem;
+    }
+
+    .wui-data-selection > .wui-data-bulk {
+      width: 100%;
+      margin: 0;
+    }
+
+    .wui-data-foot {
+      justify-content: center;
+
+      > .wui-data-info:not(.wui-sr) {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+      }
+    }
+
+    .wui-data-pages {
+      .wui-data-number {
+        display: none;
+      }
+
+      .wui-data-of {
+        display: list-item;
+        list-style: none;
+      }
+    }
+  }
+
+  @keyframes wui-data-new {
+    from {
+      background-color: var(--wui-tone-soft-hover);
+    }
+  }
+
+  @media print {
+    .wui-data :is(.wui-data-bar, .wui-data-selection, .wui-data-foot) {
+      display: none;
+    }
+  }
+}

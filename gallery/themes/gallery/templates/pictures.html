@@ -1,0 +1,105 @@
+{layout:layouts/main}
+
+<div class="wui-stack">
+<div class="wui-page-head"><div><h1>Picture widgets</h1><span class="wui-muted">A frame, memories, cameras, hotspots, a thing to turn round, a loupe, a collage and faces.</span></div></div>
+<header data-wui="hero">
+  <img src="{asset:pic-harbour.svg}" alt="The harbour at sunrise, boats by the quay" data-focus="72% 60%">
+  <img src="{asset:pic-noon.svg}" alt="The harbour at noon" data-focus="72% 60%">
+  <img src="{asset:pic-dusk.svg}" alt="The harbour at dusk" data-focus="72% 60%">
+  <h2>Spring in the Harbour</h2>
+  <p>Oak stools from the old pier, lamps from old signals, and coffee while you look.</p>
+  <p><a class="wui-button" href="#stool">See the stool</a> <a class="wui-button wui-line" href="#window">What is in the window</a></p>
+</header>
+
+<div data-wui="board" id="pic-board" data-remember="pictures">
+  <section data-wui="widget" id="frame" data-title="Photo frame" data-icon="image">
+    <figure data-wui="frame" data-seconds="7" aria-label="Pictures from the shop">
+      <img src="{asset:pic-shop.svg}" alt="The shop floor with a stool by the window" data-caption="Tuesday morning" data-date="2026-05-05">
+      <img src="{asset:pic-coffee.svg}" alt="A cup of coffee and a croissant on the counter" data-caption="Coffee while you look" data-date="2026-05-09">
+      <img src="{asset:pic-rope.svg}" alt="Three coils of rope on the wall" data-caption="Rope from the loft" data-date="2026-05-12">
+    </figure>
+  </section>
+
+  <section data-wui="widget" id="memories" data-title="Last summer" data-icon="history">
+    <div data-wui="memories" aria-label="Last summer">
+      <figure><img src="{asset:pic-noon.svg}" alt="Boats at the start of the regatta"><figcaption>The regatta <time datetime="2025-06-14"></time></figcaption></figure>
+      <figure><img src="{asset:pic-workshop.svg}" alt="The workshop bench with tools on the wall"><figcaption>The new bench <time datetime="2025-07-02"></time></figcaption></figure>
+      <figure><img src="{asset:pic-table.svg}" alt="A long oak table laid for two"><figcaption>First oak table <time datetime="2025-08-19"></time></figcaption></figure>
+      <figure><img src="{asset:pic-dusk.svg}" alt="The quay at dusk"><figcaption>Closing night <time datetime="2025-09-30"></time></figcaption></figure>
+    </div>
+  </section>
+
+  <section data-wui="widget" id="pic-cameras" data-title="Cameras" data-icon="cctv" data-wide>
+    <div data-wui="camwall" data-seconds="4" aria-label="Cameras">
+      <img src="/cam/door" alt="Front door">
+      <img src="/cam/stock" alt="Stock room" data-seconds="12">
+      <img src="/cam/quay" alt="The quay">
+      <img src="/cam/yard" alt="Back yard">
+    </div>
+  </section>
+
+  <section data-wui="widget" id="window" data-title="In the window" data-icon="store" data-wide>
+    <figure data-wui="hotspots">
+      <img src="{asset:pic-window.svg}" alt="The shop window with a lamp, a stool, shelves and a model boat">
+      <ol>
+        <li data-at="20 26"><strong>Signal lamp</strong> Made from a lamp on the old pier. 890 kr.</li>
+        <li data-at="20 56"><strong>Oak stool</strong> 450 kr. <a href="#stool">Turn it round</a></li>
+        <li data-at="45 38"><strong>Blue vase</strong> Glazed two streets from here. 220 kr.</li>
+        <li data-at="51 58"><strong>Enamel mugs</strong> Three colours, 85 kr. each.</li>
+        <li data-at="80 45"><strong>Model boat</strong> Not for sale: it was grandfather's.</li>
+      </ol>
+    </figure>
+  </section>
+
+  <section data-wui="widget" id="stool" data-title="Oak stool, all round" data-icon="rotate">
+    <div data-wui="spin" aria-label="Oak stool" data-frames="/assets/pic-stool-{nn}.svg" data-count="36">
+      <img src="{asset:pic-stool-01.svg}" alt="Oak stool">
+    </div>
+  </section>
+
+  <section data-wui="widget" id="chart" data-title="Chart of the harbour" data-icon="search">
+    <figure data-wui="magnifier" data-zoom="3">
+      <img src="{asset:pic-chart.svg}" alt="Chart of Harbour Town with the four piers, the buoys and the depths">
+    </figure>
+  </section>
+
+  <section data-wui="widget" id="workshop" data-title="The workshop" data-icon="hammer" data-wide>
+    <div data-wui="collage" aria-label="The workshop">
+      <img src="{asset:pic-workshop.svg}" alt="The bench" data-caption="The bench, tidied for once">
+      <img src="{asset:pic-lamps.svg}" alt="Four lamps over a shelf" data-caption="Lamps waiting for wire">
+      <img src="{asset:pic-table.svg}" alt="An oak table" data-caption="Oak that was a floor">
+      <img src="{asset:pic-rope.svg}" alt="Coils of rope">
+      <img src="{asset:pic-shop.svg}" alt="The shop floor">
+      <img src="{asset:pic-coffee.svg}" alt="Coffee on the counter">
+      <img src="{asset:pic-window.svg}" alt="The window">
+      <img src="{asset:pic-dusk.svg}" alt="The quay at dusk">
+    </div>
+  </section>
+
+  <section data-wui="widget" id="team" data-title="At work today" data-icon="users">
+    <ul data-wui="faces" data-max="4" data-total="9" aria-label="At work today">
+      <li><img src="{asset:pic-face-anna.svg}" alt="">Anna Berg</li>
+      <li><img src="{asset:pic-face-bo.svg}" alt="">Bo Lind</li>
+      <li><img src="{asset:pic-face-ida.svg}" alt="">Ida Holm</li>
+      <li><img src="{asset:pic-face-omar.svg}" alt="">Omar Said</li>
+      <li>Karen Vest</li>
+      <li>Jonas Krog</li>
+      <li>Mette Friis</li>
+      <li>Per Damgaard</li>
+      <li>Sofie Lund</li>
+    </ul>
+    <p class="wui-muted">The door opens at 10. Press the faces for the names.</p>
+  </section>
+
+  <section data-wui="widget" id="pic-news" data-title="From the newsletter" data-icon="news">
+    <figure data-wui="frame" data-src="/pictures.json" data-seconds="0" data-shape="16/9" aria-label="From the newsletter"></figure>
+  </section>
+</div>
+
+<header data-wui="hero" data-look="panel">
+  <img src="{asset:pic-dusk.svg}" alt="" data-focus="75% 70%">
+  <h2>Evening in May</h2>
+  <p>The shop stays open until eight, and the boats come in.</p>
+  <p><a class="wui-button" href="#frame">Come by</a></p>
+</header>
+</div>
