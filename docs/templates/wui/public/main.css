@@ -1,0 +1,129 @@
+/* ============================================================================
+   WebLogic.UIKit documentation: the CodeLogic look, in the kit's teal
+   Accent derived from the logo (light-blue lettering #4fc4ba / dot #17877f
+   on a #1e1e2e navy field).
+   ========================================================================== */
+
+:root {
+  --cl-accent: #0f6b66;
+  --cl-accent-2: #4fc4ba;
+  --bs-primary: var(--cl-accent);
+  --bs-primary-rgb: 15, 107, 102;
+  --bs-link-color: var(--cl-accent);
+  --bs-link-color-rgb: 15, 107, 102;
+  --bs-link-hover-color: #0a4f4b;
+}
+
+[data-bs-theme="dark"] {
+  --cl-accent: #4fc4ba;
+  --cl-accent-2: #86ded5;
+  --bs-primary: var(--cl-accent);
+  --bs-link-color: var(--cl-accent);
+  --bs-link-hover-color: var(--cl-accent-2);
+}
+
+/* Navbar brand a touch bolder, and constrain the logo. The logo SVG has a
+   512×512 viewBox; without an explicit cap the navbar renders it full-size and
+   it overflows the header. Pin it to a small, fixed box. */
+.navbar-brand { font-weight: 700; display: inline-flex; align-items: center; gap: .5rem; }
+.navbar-brand img,
+.navbar-brand svg {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+
+/* ---- Landing hero -------------------------------------------------------- */
+.cl-hero {
+  text-align: center;
+  padding: 3.25rem 1rem 1rem;
+}
+.cl-hero img {
+  width: 92px;
+  height: 92px;
+  max-width: 92px;       /* hard cap regardless of the SVG's intrinsic size */
+  border-radius: 20px;
+}
+.cl-hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-top: 1.1rem;
+}
+.cl-hero .lead {
+  max-width: 46rem;
+  margin: 0.75rem auto 1.25rem;
+}
+.cl-badges {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+/* ---- Library card grid --------------------------------------------------- */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+.lib-card {
+  display: block;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  text-decoration: none !important;
+  color: inherit !important;
+  background: var(--bs-body-bg);
+  transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+.lib-card:hover {
+  border-color: var(--cl-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .10);
+}
+.lib-card .lib-name {
+  font-weight: 700;
+  color: var(--cl-accent);
+}
+.lib-card .lib-pkg {
+  font-size: .78rem;
+  color: var(--bs-secondary-color);
+  font-family: var(--bs-font-monospace);
+}
+.lib-card .lib-desc {
+  font-size: .9rem;
+  margin-top: .45rem;
+  margin-bottom: 0;
+  color: var(--bs-secondary-color);
+}
+
+/* Section eyebrow above each card group */
+.cl-group {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--cl-accent);
+  margin: 1.5rem 0 .25rem;
+}
+
+/* Tables a little softer */
+article table { font-size: .92rem; }
+
+/* Release notes: badges under each release heading, and the legend. */
+.rn-meta, .rn-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: -.25rem 0 1rem; }
+.rn-meta .badge, .rn-legend .badge { font-size: .72rem; letter-spacing: .02em; }
+.rn-date { color: var(--bs-secondary-color); font-size: .875rem; margin-left: .25rem; }
+
+/* Pictures of the themes on the front page */
+.wui-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.wui-shots figure { margin: 0; }
+.wui-shots img { width: 100%; border: 1px solid var(--bs-border-color); border-radius: .5rem; }
+.wui-shots figcaption { font-size: .875rem; opacity: .75; text-align: center; }
+
+/* The buttons in the kit's teal (Bootstrap gives them colours of their own). */
+.btn-primary { --bs-btn-bg: #0f6b66; --bs-btn-border-color: #0f6b66; --bs-btn-hover-bg: #0a4f4b; --bs-btn-hover-border-color: #0a4f4b; --bs-btn-active-bg: #0a4f4b; --bs-btn-active-border-color: #0a4f4b; --bs-btn-color: #fff; --bs-btn-hover-color: #fff; --bs-btn-active-color: #fff; }
+.btn-outline-primary { --bs-btn-color: var(--cl-accent); --bs-btn-border-color: var(--cl-accent); --bs-btn-hover-bg: #0f6b66; --bs-btn-hover-border-color: #0f6b66; --bs-btn-hover-color: #fff; --bs-btn-active-bg: #0a4f4b; --bs-btn-active-color: #fff; }

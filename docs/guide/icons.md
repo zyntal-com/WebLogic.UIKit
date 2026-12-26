@@ -4,7 +4,7 @@ The kit has 756 icons of its own. They are inside the stylesheet, so there is no
 script. An icon takes the colour and size of the text around it.
 
 To find one, open the gallery's `/icons` page: it searches in 16 groups and copies the class. The names are also the file names
-in [`src/icons`](../../src/icons).
+in [`src/icons`](https://github.com/zyntal-com/WebLogic.UIKit/tree/main/src/icons).
 
 ## Use one
 

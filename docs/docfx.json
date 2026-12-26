@@ -1,0 +1,49 @@
+{
+  "build": {
+    "content": [
+      {
+        "files": [
+          "index.md",
+          "components.md",
+          "toc.yml",
+          "guide/**.md",
+          "guide/toc.yml"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [
+          "images/**"
+        ]
+      },
+      {
+        "files": [
+          "demo/index.html"
+        ],
+        "src": ".."
+      }
+    ],
+    "output": "../docs-output",
+    "template": [
+      "default",
+      "modern",
+      "templates/wui"
+    ],
+    "globalMetadata": {
+      "_appTitle": "WebLogic.UIKit",
+      "_appName": "WebLogic.UIKit",
+      "_appLogoPath": "images/logo.svg",
+      "_appFaviconPath": "images/logo.svg",
+      "_enableSearch": true,
+      "_appFooter": "Copyright &copy; 2026 Zyntal.com &middot; MIT-licensed &middot; Built with <a href='https://dotnet.github.io/docfx'>DocFX</a>.",
+      "_gitContribute": {
+        "repo": "https://github.com/zyntal-com/WebLogic.UIKit",
+        "branch": "main"
+      }
+    },
+    "sitemap": {
+      "baseUrl": "https://zyntal-com.github.io/WebLogic.UIKit"
+    }
+  }
+}

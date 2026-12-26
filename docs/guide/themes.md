@@ -109,7 +109,7 @@ A theme is a set of CSS variables on `[data-wui-theme="yourname"]`. Put it in yo
 Each colour is written once as `light-dark(light, dark)`. What you leave out keeps the default, or, on an element inside a page,
 the value of the theme around it.
 
-The full list, with the defaults, is in [`src/scss/core/_theme.scss`](../../src/scss/core/_theme.scss):
+The full list, with the defaults, is in [`src/scss/core/_theme.scss`](https://github.com/zyntal-com/WebLogic.UIKit/blob/main/src/scss/core/_theme.scss):
 
 | Group | Names (each starts with `--wui-`) |
 |---|---|

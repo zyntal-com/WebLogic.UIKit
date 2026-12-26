@@ -2,7 +2,7 @@
 
 Form controls, checks with WebLogic forms, the one-question-at-a-time guide, booking and uploads.
 
-Every page needs the kit (`{ui_kit}` in the layout, see the [README](../../README.md)). Forms that are checked and sent
+Every page needs the kit (`{ui_kit}` in the layout, see the [README](https://github.com/zyntal-com/WebLogic.UIKit#readme)). Forms that are checked and sent
 without a reload also need WebLogic's own client: `{weblogic_scripts}` in the layout.
 
 An element says what it is with `data-wui="…"` and the script builds the rest. The real `<input>` or `<select>` stays in the

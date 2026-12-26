@@ -14,6 +14,8 @@ really look different, each in light and dark, in five sizes, and 756 icons of i
 
 The whole list is in [docs/components.md](docs/components.md), and [the guide](docs/guide/README.md) shows how to use each part.
 
+**Documentation and live demo: https://zyntal-com.github.io/WebLogic.UIKit/**
+
 ## Try it
 
 Download `demo/index.html` and open it in a browser: everything is in that one file. Point at an example to copy its code.
