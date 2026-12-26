@@ -1,0 +1,56 @@
+@use "../core/theme" as *;
+
+// Carved print: thick outlines, hard shadows without blur, buttons that drop onto their shadow.
+@mixin rules {
+  @include theme(
+    "linocut",
+    $colours: (
+      page: (#fbf1d8, #1d1a16),
+      surface: (#fffaf0, #29251f),
+      raised: (#fffaf0, #312c25),
+      ink: (#1b1712, #f7ecd6),
+      muted: (#5c5140, #c5b699),
+      line: (#1b1712, #f0e2c6),
+      field: (#ffffff, #1f1b17),
+      field-line: (#1b1712, #f0e2c6),
+      accent: (#b8321c, #ff9a7d),
+      on-accent: (#ffffff, #2d0a02),
+      second: (#14585f, #7ccdd4),
+      on-second: (#ffffff, #04262a)
+    ),
+    $character: (
+      chart-line: 4px,
+      chart-round: 0px,
+      chart-fill: 0.3,
+      chart-edge: var(--wui-line),
+      chart-edge-width: 2.5px,
+      cap: butt,
+      font: ("Bahnschrift", "DIN Alternate", "Franklin Gothic Medium", "Segoe UI", sans-serif),
+      ratio: 1.3,
+      font-head: (Impact, "Haettenschweiler", "Franklin Gothic Heavy", "Arial Black", sans-serif),
+      head-weight: 400,
+      head-track: 0,
+      label-weight: 700,
+      button-weight: 800,
+      control: 2.75rem,
+      pad: 0.875rem,
+      round-box: 6px,
+      round-field: 4px,
+      round-button: 6px,
+      round-small: 3px,
+      box-line: 2.5px,
+      field-width: 2.5px,
+      button-line: 2.5px,
+      button-edge: var(--wui-line),
+      focus: 4px,
+      rest: 5px 5px 0 var(--wui-line),
+      button-depth: 3px 3px 0 var(--wui-line),
+      raise: 3px 3px 0 var(--wui-line),
+      pop: 7px 7px 0 var(--wui-line),
+      press: (translate(3px, 3px)),
+      speed: 70ms,
+      tabs: folder,
+      mark: fill
+    )
+  );
+}

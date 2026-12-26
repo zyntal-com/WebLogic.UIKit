@@ -1,0 +1,70 @@
+@use "sass:list";
+@use "../settings";
+@use "plainsong";
+@use "ledger";
+@use "linocut";
+@use "marginalia";
+@use "pebble";
+@use "kiln";
+@use "switchyard";
+@use "broadside";
+@use "glasshouse";
+@use "telex";
+@use "planroom";
+@use "velvet";
+@use "waymark";
+@use "enamel";
+@use "foldwork";
+@use "uplink";
+
+@mixin rules {
+  @if list.index(settings.$themes, "plainsong") {
+    @include plainsong.rules;
+  }
+  @if list.index(settings.$themes, "ledger") {
+    @include ledger.rules;
+  }
+  @if list.index(settings.$themes, "linocut") {
+    @include linocut.rules;
+  }
+  @if list.index(settings.$themes, "marginalia") {
+    @include marginalia.rules;
+  }
+  @if list.index(settings.$themes, "pebble") {
+    @include pebble.rules;
+  }
+  @if list.index(settings.$themes, "kiln") {
+    @include kiln.rules;
+  }
+  @if list.index(settings.$themes, "switchyard") {
+    @include switchyard.rules;
+  }
+  @if list.index(settings.$themes, "broadside") {
+    @include broadside.rules;
+  }
+  @if list.index(settings.$themes, "glasshouse") {
+    @include glasshouse.rules;
+  }
+  @if list.index(settings.$themes, "telex") {
+    @include telex.rules;
+  }
+  @if list.index(settings.$themes, "planroom") {
+    @include planroom.rules;
+  }
+  @if list.index(settings.$themes, "velvet") {
+    @include velvet.rules;
+  }
+  @if list.index(settings.$themes, "waymark") {
+    @include waymark.rules;
+  }
+  @if list.index(settings.$themes, "enamel") {
+    @include enamel.rules;
+  }
+  @if list.index(settings.$themes, "foldwork") {
+    @include foldwork.rules;
+  }
+
+  @if list.index(settings.$themes, "uplink") {
+    @include uplink.rules;
+  }
+}

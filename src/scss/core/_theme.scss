@@ -1,0 +1,125 @@
+@use "sass:map";
+@use "sass:list";
+@use "sass:meta";
+
+// A theme is two maps and nothing else: colours, each as (light, dark), and character. A theme never selects a component,
+// so the same HTML works in all of them. A misspelt key stops the build.
+
+$tones: "accent", "second", "success", "warning", "danger", "info";
+
+$-colours: (
+  page: (#f5f7f8, #12181b),
+  surface: (#ffffff, #1a2226),
+  raised: (#ffffff, #212b30),
+  ink: (#17262b, #e6eef0),
+  muted: (#51646b, #a3b5bb),
+  line: (#d3dcdf, #35444a),
+  field: (#ffffff, #151c20),
+  field-line: (#7d8f96, #6f848c),
+  accent: (#0f6b66, #4fc4ba),
+  on-accent: (#ffffff, #06211f),
+  second: (#46566e, #a9bad4),
+  on-second: (#ffffff, #131c29),
+  success: (#1c7044, #5fca8d),
+  on-success: (#ffffff, #06210f),
+  warning: (#8a5300, #f0b14a),
+  on-warning: (#ffffff, #2a1a00),
+  danger: (#b3262d, #ff8f8a),
+  on-danger: (#ffffff, #33060a),
+  info: (#1d5fa8, #7fb8f5),
+  on-info: (#ffffff, #071c33)
+);
+
+$-character: (
+  // Type
+  font: (system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif),
+  font-head: var(--wui-font),
+  font-number: var(--wui-font),
+  text: 1rem,
+  ratio: 1.2,
+  leading: 1.5,
+  head-weight: 650,
+  head-case: none,
+  head-track: -0.01em,
+  label-weight: 600,
+  label-case: none,
+  label-track: 0,
+  label-size: 0.9375em,
+  button-weight: 600,
+  // Size
+  space: 0.25rem,
+  control: 2.5rem,
+  pad: 0.75rem,
+  // Shape
+  round-box: 8px,
+  round-field: 6px,
+  round-button: 6px,
+  round-small: 4px,
+  round-pop: min(var(--wui-round-box), 1rem), //    popups and messages: one value
+  round-knob: min(var(--wui-round-button), 99px), // switches, chips, avatars: one value
+  box-line: 1px,
+  field-width: 1px, // one value per edge, so "0 0 2px" is an underlined field
+  button-line: 1px,
+  button-edge: initial, // the colour of a button's outline; initial: it follows the button
+  line-style: solid,
+  cap: round, //                                       ends of drawn rings: round, butt
+  focus: 3px,
+  // Depth: complete box-shadows; --wui-shade is the shadow colour
+  rest: none,
+  field-depth: none,
+  button-depth: none,
+  raise: 0 1px 2px var(--wui-shade),
+  pop: (0 4px 12px -2px var(--wui-shade), 0 16px 40px -12px var(--wui-shade)),
+  gloss: none,
+  page-image: none,
+  // Charts
+  chart-line: 2px,
+  chart-round: 4px, //       the end of a bar
+  chart-fill: 0.12, //       how much an area is filled
+  chart-dash: none, //       the lines behind: none (whole), or a pattern such as "2 4"
+  chart-curve: straight, //  straight | round | steps
+  chart-edge: transparent, // around bars
+  chart-edge-width: 0,
+  // Motion
+  speed: 140ms,
+  ease: cubic-bezier(0.2, 0.7, 0.3, 1),
+  press: none,
+  // Structure: words the components know
+  surface-style: plain, // plain | frame | tonal | fold
+  tabs: line, //          line | pill | folder | block
+  table: ruled, //        ruled | banded | grid | cards
+  mark: bar //            bar | fill | dot | underline
+);
+
+@function -checked($given, $known, $theme) {
+  @each $key, $_ in $given {
+    @if not map.has-key($known, $key) {
+      @error "Theme #{$theme}: there is no '#{$key}'. Known: #{map.keys($known)}";
+    }
+  }
+  @return map.merge($known, $given);
+}
+
+/// Writes a theme. Keys left out keep the default theme's value.
+@mixin theme($name, $colours: (), $character: ()) {
+  [data-wui-theme="#{$name}"] {
+    @include values($colours, $character, $name);
+  }
+}
+
+@mixin values($colours: (), $character: (), $name: "default") {
+  @each $key, $pair in -checked($colours, $-colours, $name) {
+    @if meta.type-of($pair) != "list" or list.length($pair) != 2 {
+      @error "Theme #{$name}: '#{$key}' needs a light and a dark colour";
+    }
+    --wui-#{$key}: light-dark(#{list.nth($pair, 1)}, #{list.nth($pair, 2)});
+  }
+  @each $key, $value in -checked($character, $-character, $name) {
+    // The four measurements everything is built from are scaled by the size (see _tokens.scss).
+    $base: "";
+    @if list.index((text, control, space, pad), $key) {
+      $base: "base-";
+    }
+    --wui-#{$base}#{$key}: #{meta.inspect($value)};
+  }
+}

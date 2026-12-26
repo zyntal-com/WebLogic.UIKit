@@ -1,0 +1,47 @@
+@use "../core/theme" as *;
+
+// Glossy instrument buttons: curved highlights, a crisp lower edge and a springy press.
+@mixin rules {
+  @include theme(
+    "enamel",
+    $colours: (
+      page: (#dfe5ee, #131722),
+      surface: (#f3f6fb, #1f2534),
+      raised: (#ffffff, #283043),
+      ink: (#162038, #e6ecfa),
+      muted: (#4f5d7a, #a3b0cc),
+      line: (#bcc8dc, #414c66),
+      field: (#ffffff, #151a27),
+      field-line: (#7484a3, #7687a8),
+      accent: (#0f47b8, #8db4ff),
+      on-accent: (#ffffff, #021c55),
+      second: (#b0204a, #ff9cb5),
+      on-second: (#ffffff, #3f0014)
+    ),
+    $character: (
+      chart-line: 2.5px,
+      chart-round: 6px,
+      chart-curve: round,
+      chart-fill: 0.24,
+      ratio: 1.2,
+      font: ("Lucida Grande", "Trebuchet MS", "Segoe UI", system-ui, sans-serif),
+      head-weight: 700,
+      button-weight: 700,
+      control: 2.625rem,
+      pad: 1rem,
+      round-box: 12px,
+      round-field: 9px,
+      round-button: 999px,
+      round-small: 7px,
+      gloss: (linear-gradient(rgb(255 255 255 / 0.2), transparent 50%, rgb(0 0 0 / 0.12))),
+      field-depth: inset 0 1px 3px var(--wui-shade),
+      button-depth: (inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 4px var(--wui-shade)),
+      rest: (inset 0 1px 0 rgb(255 255 255 / 0.3), 0 3px 10px -3px var(--wui-shade)),
+      press: translateY(1px) scale(0.985),
+      ease: cubic-bezier(0.3, 1.6, 0.5, 1),
+      tabs: pill,
+      table: banded,
+      mark: fill
+    )
+  );
+}

@@ -1,0 +1,105 @@
+@use "../core/mixins" as *;
+
+// The guide on a <dialog>: a window over the page, which goes out of focus behind it.
+@mixin rules {
+  dialog.wui-guide {
+    --wui-blur: 14px;
+
+    width: min(46rem, 100vw - 2rem);
+    max-width: none;
+    height: min(37rem, 100dvh - 2rem); // the same for every question, so the buttons stay where they are
+    padding: space(6);
+    overflow: hidden;
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+      gap: space(5);
+    }
+
+    &::backdrop {
+      background: color-mix(in oklab, var(--wui-page) 45%, rgb(8 14 20 / 0.45));
+      backdrop-filter: blur(var(--wui-blur)) saturate(1.15);
+
+      @media (prefers-reduced-transparency: reduce) {
+        background: var(--wui-page);
+        backdrop-filter: none;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 260ms, display 260ms allow-discrete, overlay 260ms allow-discrete;
+      }
+    }
+
+    &:not([open])::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      &[open]::backdrop {
+        opacity: 0;
+      }
+    }
+
+    > .wui-progress {
+      flex: none;
+      width: calc(100% - 2.5rem);
+    }
+
+    > .wui-guide-leave {
+      position: absolute;
+      inset-block-start: space(4);
+      inset-inline-end: space(4);
+    }
+
+    &[data-must] > .wui-progress {
+      width: 100%;
+    }
+
+    form {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .wui-guide-steps {
+      flex: 1;
+      min-height: 0;
+      margin: -6px;
+      padding: 6px; // room for the focus ring
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+    }
+
+    .wui-guide-step {
+      min-height: 0;
+    }
+
+    .wui-guide-foot {
+      flex: none;
+    }
+
+    // Without a box: the questions stand on the blurred page itself.
+    &[data-look="bare"] {
+      --wui-blur: 26px;
+
+      border: 0;
+      background: none;
+      box-shadow: none;
+
+      &::backdrop {
+        background: color-mix(in oklab, var(--wui-page) 86%, transparent);
+      }
+    }
+
+    @media (width < 40rem) {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      padding: space(4);
+      border: 0;
+      border-radius: 0;
+    }
+  }
+}

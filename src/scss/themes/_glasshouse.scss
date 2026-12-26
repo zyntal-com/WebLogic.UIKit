@@ -1,0 +1,46 @@
+@use "../core/theme" as *;
+
+// Light through panes: large corners, bright thin edges and a soft coloured backdrop.
+@mixin rules {
+  @include theme(
+    "glasshouse",
+    $colours: (
+      page: (#e3edf6, #0d1420),
+      surface: (#f7fbfe, #18222f),
+      raised: (#ffffff, #202c3b),
+      ink: (#13293f, #e2eefa),
+      muted: (#4c647b, #9fb5ca),
+      line: (#c4d9ea, #3b4e63),
+      field: (#ffffff, #111a25),
+      field-line: (#6f8ca5, #6f8ba5),
+      accent: (#0b62a8, #7cc3ff),
+      on-accent: (#ffffff, #02223f),
+      second: (#6a3fa0, #c8a6f5),
+      on-second: (#ffffff, #240a45)
+    ),
+    $character: (
+      chart-line: 2px,
+      chart-round: 8px,
+      chart-curve: round,
+      chart-fill: 0.28,
+      font: ("Century Gothic", "Avenir Next", Avenir, Futura, "Segoe UI", sans-serif),
+      ratio: 1.25,
+      head-weight: 500,
+      head-track: -0.02em,
+      label-weight: 500,
+      button-weight: 500,
+      control: 2.75rem,
+      pad: 1rem,
+      round-box: 20px,
+      round-field: 12px,
+      round-button: 999px,
+      round-small: 8px,
+      rest: (inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 32px -18px var(--wui-shade)),
+      page-image: (radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--wui-accent) 32%, transparent), transparent), radial-gradient(50rem 40rem at 110% 20%, color-mix(in oklab, var(--wui-second) 28%, transparent), transparent)),
+      speed: 260ms,
+      tabs: pill,
+      table: ruled,
+      mark: dot
+    )
+  );
+}

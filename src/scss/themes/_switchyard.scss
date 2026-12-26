@@ -1,0 +1,56 @@
+@use "../core/theme" as *;
+
+// Control room: mono capitals, inset fields, block tabs, signal colours.
+@mixin rules {
+  @include theme(
+    "switchyard",
+    $colours: (
+      page: (#dfe3e6, #0b0e10),
+      surface: (#eff1f2, #14191c),
+      raised: (#f8f9f9, #1b2226),
+      ink: (#12181b, #dbe6ea),
+      muted: (#48555c, #93a5ad),
+      line: (#a9b4ba, #33404a),
+      field: (#ffffff, #080b0c),
+      field-line: (#6a7981, #6f838d),
+      accent: (#8a4b00, #ffb347),
+      on-accent: (#ffffff, #2b1700),
+      second: (#0c6470, #55d0e0),
+      on-second: (#ffffff, #00262c)
+    ),
+    $character: (
+      chart-line: 2px,
+      chart-round: 0px,
+      chart-curve: steps,
+      chart-dash: 2 3,
+      chart-fill: 0.18,
+      cap: butt,
+      font: ("Bahnschrift", "DIN Alternate", "Franklin Gothic Medium", "Segoe UI", sans-serif),
+      text: 0.9375rem,
+      ratio: 1.15,
+      leading: 1.45,
+      font-head: (ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace),
+      font-number: (ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace),
+      head-weight: 600,
+      head-case: uppercase,
+      head-track: 0.05em,
+      label-weight: 600,
+      label-case: uppercase,
+      label-track: 0.06em,
+      label-size: 0.8em,
+      space: 0.225rem,
+      control: 2.125rem,
+      pad: 0.625rem,
+      round-box: 3px,
+      round-field: 2px,
+      round-button: 3px,
+      round-small: 2px,
+      field-depth: inset 0 2px 4px var(--wui-shade),
+      rest: inset 0 1px 0 rgb(255 255 255 / 0.12),
+      speed: 80ms,
+      tabs: block,
+      table: banded,
+      mark: bar
+    )
+  );
+}

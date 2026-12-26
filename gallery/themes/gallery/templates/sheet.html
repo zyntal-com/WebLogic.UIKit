@@ -1,0 +1,18 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>All 16 themes</h1></div>
+<p>The same HTML everywhere; each panel names another theme.</p>
+<div class="gallery-sheet">{foreach:model:Themes as look}
+<section class="wui gallery-panel" data-wui-theme="{look:name}">
+  <h2>{look:name}</h2>
+  <div class="wui-card">
+    <div class="wui-card-head"><h3>Orders</h3><span class="wui-badge wui-success wui-dot">Open</span></div>
+    <div class="wui-card-body wui-form">
+      <div class="wui-tabs"><span class="wui-tab" aria-current="true">All</span><span class="wui-tab">Open</span><span class="wui-tab">Paid</span></div>
+      <table class="wui-table"><thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col" class="wui-end">Amount</th></tr></thead><tbody><tr><td>1048</td><td><span class="wui-badge wui-info">Open</span></td><td class="wui-end wui-number">12,400</td></tr><tr><td>1047</td><td><span class="wui-badge wui-danger">Late</span></td><td class="wui-end wui-number">3,980</td></tr></tbody></table>
+      <div class="wui-field"><span class="wui-label">Customer</span><input class="wui-input" value="Lund Møbler" aria-label="Customer"></div>
+      <div class="wui-check"><input class="wui-box" type="checkbox" checked aria-label="Gift"> Gift</div>
+      <div class="wui-check"><input class="wui-box wui-switch" type="checkbox" role="switch" checked aria-label="Repeat"> Repeat</div>
+      <div class="wui-actions"><button class="wui-button" type="button">Save</button><button class="wui-button wui-line" type="button">Cancel</button></div>
+    </div>
+  </div>
+</section>{/foreach}</div>

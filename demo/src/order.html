@@ -1,0 +1,41 @@
+<div class="wui-page-head"><h1>New order</h1></div>
+<div class="wui-split">
+<form class="wui-card wui-card-body wui-form" id="order-form" novalidate>
+  <div class="wui-alert wui-danger" data-summary role="alert" hidden><div><strong>Not saved yet.</strong> Please check the marked fields.</div></div>
+  <div class="wui-field"><label class="wui-label" for="o-title">Title <span class="wui-required">*</span></label><input class="wui-input" id="o-title" required placeholder="Autumn delivery"><p class="wui-help">Shown on the invoice</p></div>
+  <div class="wui-field"><label class="wui-label" for="o-customer">Customer <span class="wui-required">*</span></label><div class="wui-pick" data-wui="pick"><select class="wui-input" id="o-customer" required><option value="">Choose a customer</option><option>Aarhus Cykler</option><option>Birk &amp; Søn</option><option>Café Nord</option><option>Delta Print</option><option>Fjord Outdoor</option><option>Havnens Fisk</option><option>Lund Møbler</option><option>Nordlys Energi</option><option>Skovgaard</option></select></div></div>
+  <div class="wui-grid gallery-pair">
+    <div class="wui-field"><label class="wui-label" for="o-status">Status</label><select class="wui-input" id="o-status"><option>Draft</option><option selected>Open</option><option>Paid</option><option>Overdue</option></select></div>
+    <div class="wui-field"><label class="wui-label" for="o-date">Deliver on <span class="wui-required">*</span></label><div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" id="o-date" required></div></div>
+  </div>
+  <div class="wui-field"><label class="wui-label" for="o-labels">Labels</label><div class="wui-pick" data-wui="pick"><select class="wui-input" id="o-labels" multiple><option selected>Gift</option><option selected>Fragile</option><option>Express</option><option>Export</option><option>Sample</option></select></div></div>
+  <div class="wui-grid gallery-pair">
+    <div class="wui-field"><label class="wui-label" for="o-time">Time</label><input class="wui-input" type="time" id="o-time" value="10:30"></div>
+    <div class="wui-field"><label class="wui-label" for="o-amount">Amount</label><div class="wui-group"><input class="wui-input wui-count" type="number" id="o-amount" value="1250"><span class="wui-affix">kr.</span></div></div>
+  </div>
+  <div class="wui-field" data-wui="range"><label class="wui-label" for="o-off">Discount: <output>10</output>%</label><input class="wui-range" type="range" id="o-off" max="50" value="10"></div>
+  <fieldset class="wui-field"><legend class="wui-label">Shipping</legend><div class="wui-choices demo-cards">
+    <label class="wui-option-card"><input class="wui-box" type="radio" name="o-ship" checked><span><strong>Post</strong><br><small class="wui-muted">Two or three days</small></span></label>
+    <label class="wui-option-card"><input class="wui-box" type="radio" name="o-ship"><span><strong>Our own van</strong><br><small class="wui-muted">Tomorrow morning</small></span></label>
+  </div></fieldset>
+  <div class="wui-choices">
+    <div class="wui-check"><input class="wui-box wui-switch" type="checkbox" role="switch" id="o-repeat" checked><label for="o-repeat">Repeat every month</label></div>
+    <div class="wui-check"><input class="wui-box" type="checkbox" id="o-gift"><label for="o-gift">Wrap it as a gift</label></div>
+  </div>
+  <div class="wui-field"><label class="wui-label" for="o-files">Attachments</label><div data-wui="files"><input class="wui-input wui-file" type="file" id="o-files" multiple></div></div>
+  <div class="wui-field"><label class="wui-label" for="o-note">Note</label><textarea class="wui-input" id="o-note"></textarea></div>
+  <div class="wui-field"><div class="wui-check"><input class="wui-box" type="checkbox" id="o-terms" required><label for="o-terms">The customer has accepted the terms <span class="wui-required">*</span></label></div></div>
+  <div class="wui-actions"><button class="wui-button">Save order</button><button class="wui-button wui-plain wui-neutral" type="reset">Reset</button></div>
+</form>
+<div class="wui-stack">
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Order lines</h2><button class="wui-button wui-soft wui-small wui-icon-plus" type="button" data-add>Add a line</button></div>
+    <div class="wui-card-body" data-lines></div>
+  </section>
+  <section class="wui-card">
+    <div class="wui-card-head"><h2>Where it is</h2></div>
+    <div class="wui-card-body"><ol class="wui-steps"><li class="wui-step wui-step-done">Customer</li><li class="wui-step wui-step-current">Order</li><li class="wui-step">Payment</li></ol>
+    <div class="wui-alert wui-info"><div>Press <strong>Save order</strong> with empty fields to see the messages.</div></div></div>
+  </section>
+</div>
+</div>

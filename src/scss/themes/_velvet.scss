@@ -1,0 +1,49 @@
+@use "../core/theme" as *;
+
+// Quiet luxury: no box lines, tall controls, wide margins and large light serif headings.
+@mixin rules {
+  @include theme(
+    "velvet",
+    $colours: (
+      page: (#f1ebe9, #1a1218),
+      surface: (#faf6f4, #241a22),
+      raised: (#ffffff, #2e222b),
+      ink: (#33202c, #f0e4ea),
+      muted: (#735c69, #bba4b2),
+      line: (#e0d3d2, #46343f),
+      field: (#f3ecea, #1d141b),
+      field-line: (#95808b, #92798a),
+      accent: (#6d2350, #e6a4c8),
+      on-accent: (#ffffff, #3a0526),
+      second: (#7a5a1e, #dcbc7d),
+      on-second: (#ffffff, #2a1c00)
+    ),
+    $character: (
+      chart-line: 1.5px,
+      chart-round: 2px,
+      chart-curve: round,
+      chart-fill: 0.1,
+      ratio: 1.4,
+      leading: 1.6,
+      font-head: ("Hoefler Text", "Sitka Display", Didot, "Palatino Linotype", Georgia, serif),
+      head-weight: 400,
+      head-track: -0.01em,
+      label-weight: 500,
+      button-weight: 500,
+      space: 0.32rem,
+      control: 3.25rem,
+      pad: 1.125rem,
+      round-box: 3px,
+      round-field: 3px,
+      round-button: 3px,
+      round-small: 2px,
+      field-width: 1px,
+      rest: 0 24px 48px -36px var(--wui-shade),
+      speed: 320ms,
+      surface-style: tonal,
+      tabs: line,
+      table: ruled,
+      mark: dot
+    )
+  );
+}

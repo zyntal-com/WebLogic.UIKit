@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" dir="{model:Dir}" data-wui-theme="{model:Theme}" data-wui-scheme="{model:Scheme}" data-wui-size="{model:Size}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebLogic.UIKit</title>
+<link rel="icon" href="{asset:wui.svg}">
+{ui_kit}
+<link rel="stylesheet" href="{asset:gallery.css}">
+<script src="{asset:gallery.js}"></script>
+<script src="{asset:code.js}"></script>
+<script src="{asset:instruments.js}"></script>
+<script src="{asset:net-map.js}"></script>
+<script src="{asset:net-ports.js}"></script>
+<script src="{asset:net-tables.js}"></script>
+<script src="{asset:net-flow.js}"></script>
+{weblogic_scripts}
+</head>
+<body class="wui">
+<div class="wui-app">
+  <aside class="wui-side">
+    <a class="wui-brand" href="/"><img src="{asset:wui.svg}" width="26" height="26" alt=""> Harbour</a>
+    <nav aria-label="Main">
+      <ul class="wui-nav" data-current>
+        <li><a class="wui-icon-home" href="/">Overview</a></li>
+        <li><strong>Shop</strong><ul>
+          <li><a class="wui-icon-edit" href="/order">New order</a></li>
+          <li><a class="wui-icon-settings" href="/setup">Shop setup</a></li>
+        </ul></li>
+        <li><strong>Boards</strong><ul>
+          <li><a class="wui-icon-bulb" href="/house">Smart home</a></li>
+          <li><a class="wui-icon-network" href="/network">Network</a></li>
+          <li><a class="wui-icon-hand" href="/common">Common</a></li>
+          <li><a class="wui-icon-grid" href="/arrange">Arrange</a></li>
+        </ul></li>
+        <li><strong>The kit</strong><ul>
+          <li><a class="wui-icon-plus" href="/parts">Components</a></li>
+          <li><a class="wui-icon-menu" href="/menus">Menus</a></li>
+          <li><a class="wui-icon-chart" href="/charts">Charts</a></li>
+          <li><a class="wui-icon-smile" href="/icons">Icons</a></li>
+          <li><a class="wui-icon-idcard" href="/examples">Examples</a></li>
+          <li><a class="wui-icon-palette" href="/sheet">All 16 themes</a></li>
+        </ul></li>
+      </ul>
+    </nav>
+  </aside>
+  <header class="wui-top">
+    <form class="wui-row gallery-look" action="{model:Path}">
+      <label class="wui-row">Theme <select class="wui-input" name="theme" data-gallery-theme>{foreach:model:Themes as look}<option value="{look:name}">{look:name}</option>{/foreach}</select></label>
+      <label class="wui-row">Colours <select class="wui-input" name="scheme" data-gallery-scheme><option value="auto">as the system</option><option value="light">light</option><option value="dark">dark</option></select></label>
+      <label class="wui-row">Size <select class="wui-input" name="size" data-gallery-size><option value="xs">extra small</option><option value="s">small</option><option value="m">normal</option><option value="l">large</option><option value="xl">extra large</option></select></label>
+      <noscript><button class="wui-button wui-small">Show</button></noscript>
+    </form>
+    <div class="wui-row">
+      <button type="button" data-wui="bell" data-src="/notes" data-read="/notes/read" data-live="demo.notes" data-all="/menus">Notifications</button>
+      {partial:templates/account}
+    </div>
+  </header>
+  <main class="wui-main" data-wl-shell>
+{renderbody}
+  </main>
+</div>
+</body>
+</html>

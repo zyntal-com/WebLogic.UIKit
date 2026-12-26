@@ -1,0 +1,697 @@
+@use "../core/mixins" as *;
+
+// The front of a switch and a cabinet with devices. Metal, openings and paint are all mixed from the theme's own colours.
+@mixin rules {
+  // ── What both have: the picture, a line about the chosen one, the sums ──
+  .wui-front {
+    --metal: color-mix(in oklab, var(--wui-ink) 17%, var(--wui-surface));
+    --metal-line: color-mix(in oklab, var(--wui-ink) 42%, var(--wui-surface));
+    --hole: light-dark(color-mix(in oklab, var(--wui-ink) 88%, var(--wui-surface)), color-mix(in oklab, var(--wui-page) 82%, var(--wui-on-second)));
+    --on-hole: light-dark(color-mix(in oklab, var(--wui-surface) 74%, var(--wui-ink)), var(--wui-muted));
+    --case: color-mix(in oklab, var(--wui-ink) 5%, var(--wui-surface));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  .wui-front-about {
+    display: grid;
+    gap: space(2);
+    align-content: center;
+    min-height: calc(var(--wui-control) * 2 + #{space(8)}); // the same for one and for none, so that nothing jumps
+    padding: space(3);
+    border: max(1px, var(--wui-box-line)) var(--wui-line-style) var(--wui-line);
+    border-radius: var(--wui-round-field);
+
+    @container (width < 30rem) {
+      min-height: calc(var(--wui-control) * 2 + #{space(14)});
+    }
+
+    &:has(> .wui-muted:only-child) {
+      border-style: dashed;
+      text-align: center;
+    }
+  }
+
+  .wui-front-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(3);
+    align-items: center;
+
+    > .wui-badge {
+      margin-inline-start: auto;
+
+      @container (width < 24rem) {
+        margin-inline-start: 0;
+      }
+    }
+  }
+
+  .wui-front-key {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 2.25em;
+    padding: 0 0.4em;
+    height: 2.25em;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone);
+    color: var(--wui-on-tone);
+    font-family: var(--wui-font-number);
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
+  }
+
+  .wui-front-name {
+    display: grid;
+    flex: 1 1 9rem;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .wui-front-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(6);
+    min-height: 2.6em;
+  }
+
+  .wui-front-fact {
+    display: grid;
+    align-content: start;
+    line-height: 1.35;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    > small {
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+    }
+
+    > strong {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+    }
+  }
+
+  .wui-front-bar {
+    display: block;
+    width: 4rem;
+    height: 0.5em;
+    overflow: hidden;
+    border-radius: min(var(--wui-round-knob), 99px);
+    background: color-mix(in oklab, var(--wui-ink) 16%, var(--wui-surface));
+
+    > b {
+      display: block;
+      height: 100%;
+      background: var(--wui-tone);
+    }
+  }
+
+  .wui-front-sum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(5);
+    color: var(--wui-muted);
+    font-size: 0.9375em;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    > span > i {
+      margin-inline-end: 0.4em;
+      color: var(--wui-tone-text);
+
+      &::before {
+        vertical-align: -0.2em;
+      }
+    }
+
+    strong {
+      color: var(--wui-ink);
+    }
+  }
+
+  // ── Switch ──
+  .wui-ports > .wui-front-panel {
+    // One line when it fits with sockets that can still be hit, otherwise blocks below each other; on a phone six in a row.
+    --gap: #{space(3)};
+    --frame: calc(#{space(3)} * 2 + 2px);
+    --port: clamp(var(--wui-control) * 0.82, (100cqi - var(--frame) - var(--gaps) * var(--gap)) / var(--wide), var(--wui-control) * 1.28);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4) var(--gap);
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: space(3);
+    border: 1px solid var(--metal-line);
+    border-radius: var(--wui-round-pop);
+    background: var(--case) var(--wui-gloss);
+    box-shadow: var(--wui-rest);
+
+    @container (width < 30rem) {
+      --port: min((100cqi - var(--frame)) / 6, var(--wui-control) * 1.28);
+    }
+  }
+
+  .wui-ports-group {
+    display: grid;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-auto-flow: column;
+    grid-auto-columns: var(--port);
+
+    &[data-kind="fibre"] {
+      grid-auto-columns: calc(var(--port) * 1.3);
+
+      // Alone in its line on a phone: beside each other.
+      @container (width < 30rem) {
+        grid-template-rows: auto;
+
+        > [data-turned] {
+          flex-direction: column;
+          padding: 0.2rem 0.1rem 0;
+        }
+      }
+    }
+  }
+
+  .wui-port {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.2rem 0.1rem 0;
+    border: 0;
+    border-radius: var(--wui-round-small) var(--wui-round-small) 0 0;
+    background: none;
+    color: var(--wui-ink);
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &[data-turned] {
+      flex-direction: column-reverse;
+      padding: 0 0.1rem 0.2rem;
+      border-radius: 0 0 var(--wui-round-small) var(--wui-round-small);
+
+      > svg {
+        rotate: 180deg;
+      }
+    }
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &[aria-selected="true"] {
+      position: relative;
+      z-index: 1;
+      background: var(--wui-tone);
+      box-shadow: 0 0 0 0.125rem var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+
+    &:focus-visible {
+      position: relative;
+      z-index: 2;
+      outline-offset: 0.1875rem;
+    }
+
+    > .text {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-inline: 0.15rem;
+      font-family: var(--wui-font-number);
+      font-size: clamp(0.625rem, var(--port) * 0.3, 0.8125rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.25;
+      white-space: nowrap;
+
+      > small {
+        font-size: 0.8em;
+        letter-spacing: -0.04em;
+        opacity: 0.85;
+      }
+    }
+
+    > .lights {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 0.6rem;
+      padding-inline: 0.2rem;
+      border-radius: 1px;
+      background: var(--hole);
+    }
+
+    > svg {
+      display: block;
+      width: 100%;
+    }
+
+    &:is([data-state="down"], [data-state="off"], [data-state="unknown"]) > .text {
+      font-weight: 400;
+
+      > b {
+        font-weight: 500;
+      }
+    }
+  }
+
+  // The lights sit on the dark strip in light and dark themes: their colours are mixed for that.
+  .wui-port > .lights > i {
+    --light: light-dark(color-mix(in oklab, var(--wui-success) 58%, var(--wui-surface)), var(--wui-success));
+
+    flex: none;
+
+    &.link,
+    &.busy {
+      width: 0.45rem;
+      height: 0.3rem;
+      border-radius: 1px;
+      background: color-mix(in oklab, var(--on-hole) 32%, var(--hole));
+    }
+
+    &.power {
+      display: none;
+      height: 0.55rem;
+      color: light-dark(color-mix(in oklab, var(--wui-warning) 45%, var(--wui-surface)), var(--wui-warning));
+      line-height: 0;
+
+      &::before {
+        width: 0.55rem;
+        height: 0.55rem;
+      }
+
+      &[data-on] {
+        display: block;
+      }
+    }
+  }
+
+  .wui-port[data-runs] > .lights > .link {
+    background: var(--light);
+    box-shadow: 0 0 0.3rem var(--light);
+  }
+
+  .wui-port[data-state="error"] > .lights > .link {
+    width: 0;
+    height: 0;
+    border-inline: 0.27rem solid transparent;
+    border-block-end: 0.48rem solid light-dark(color-mix(in oklab, var(--wui-danger) 55%, var(--wui-surface)), var(--wui-danger));
+    border-radius: 0;
+    background: none;
+  }
+
+  .wui-port > .lights > .busy:not([data-pace="0"]) {
+    background: var(--light);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: wui-traffic var(--pace, 2s) var(--late, 0s) steps(1) infinite;
+    }
+  }
+
+  // At most two and a half flashes a second.
+  @each $step, $pace in (1: 2.4s, 2: 1.3s, 3: 0.75s, 4: 0.4s) {
+    .wui-port .busy[data-pace="#{$step}"] {
+      --pace: #{$pace};
+    }
+  }
+
+  @keyframes wui-traffic {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .wui-port > svg {
+    fill: none;
+
+    .metal {
+      fill: var(--metal);
+      stroke: var(--metal-line);
+      stroke-width: 1;
+    }
+
+    .hole {
+      fill: var(--hole);
+    }
+
+    .contacts {
+      stroke: light-dark(color-mix(in oklab, var(--wui-warning) 55%, var(--wui-surface)), color-mix(in oklab, var(--wui-warning) 70%, var(--wui-page)));
+      stroke-width: 1.25;
+    }
+
+    :is(.plug, .cap) {
+      display: none;
+    }
+
+    .plug .body {
+      fill: color-mix(in oklab, var(--plug) 28%, var(--wui-surface));
+      stroke: var(--plug);
+      stroke-width: 1;
+    }
+
+    .plug .clip {
+      fill: color-mix(in oklab, var(--plug) 50%, var(--wui-surface));
+    }
+
+    .plug .cable {
+      fill: var(--plug);
+    }
+
+    .plug .rib {
+      stroke: color-mix(in oklab, var(--plug) 55%, var(--wui-surface));
+      stroke-width: 1.25;
+    }
+
+    .core {
+      fill: var(--wui-surface);
+    }
+
+    .cap .body {
+      fill: var(--metal);
+      stroke: var(--metal-line);
+      stroke-width: 1;
+    }
+
+    .cap .rib {
+      stroke: var(--metal-line);
+      stroke-width: 2.25;
+      stroke-linecap: round;
+    }
+  }
+
+  .wui-port {
+    --plug: var(--wui-info); // the blue of a network cable
+
+    &[data-state="error"] {
+      --plug: var(--wui-danger);
+    }
+
+    &:is([data-runs], [data-state="error"]) .plug {
+      display: block;
+    }
+
+    &[data-state="off"] .cap {
+      display: block;
+    }
+  }
+
+  // ── Cabinet ──
+  .wui-rack > .wui-front-panel {
+    --unit: calc(var(--wui-control) * 0.86);
+    --post: 1.75rem;
+
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(var(--units), var(--unit));
+    grid-template-columns: var(--post) minmax(0, 1fr) var(--post);
+    padding-block: space(2);
+    border: 1px solid var(--metal-line);
+    border-radius: var(--wui-round-pop);
+    background: var(--metal);
+    box-shadow: var(--wui-rest);
+
+    // The dark inside, behind everything.
+    &::before {
+      content: "";
+      grid-area: 1 / 2 / -1 / 3;
+      background: var(--hole);
+    }
+
+    @container (width < 30rem) {
+      --post: 1.375rem;
+    }
+  }
+
+  .wui-rack-unit {
+    display: grid;
+    grid-column: 1;
+    place-items: center;
+    background: linear-gradient(var(--metal-line), var(--metal-line)) 50% 0 / 40% 1px no-repeat;
+    color: color-mix(in oklab, var(--wui-ink) 85%, var(--wui-surface));
+    font-family: var(--wui-font-number);
+    font-size: 0.6875rem;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    &.last {
+      grid-column: 3;
+    }
+  }
+
+  .wui-rack-free {
+    display: grid;
+    grid-column: 2;
+    place-items: center;
+    color: var(--on-hole);
+    font-size: 0.8125em;
+    // The rails show where the next device would go.
+    background: repeating-linear-gradient(transparent 0 calc(var(--unit) - 1px), color-mix(in oklab, var(--on-hole) 28%, transparent) 0 var(--unit));
+    z-index: 0;
+  }
+
+  .wui-rack-device {
+    z-index: 1;
+    display: flex;
+    grid-column: 2;
+    gap: space(2);
+    align-items: center;
+    width: calc(100% / var(--lanes));
+    margin: 1px 0;
+    margin-inline-start: calc(100% / var(--lanes) * var(--lane));
+    padding: 0 space(3);
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--metal-line);
+    border-radius: min(var(--wui-round-small), 4px);
+    background: var(--wui-raised) var(--wui-gloss);
+    color: var(--wui-ink);
+    font: inherit;
+    line-height: 1.2;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    &:hover {
+      background-color: var(--wui-tone-soft);
+    }
+
+    &[aria-selected="true"] {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+      box-shadow: inset 0.3rem 0 var(--wui-tone);
+
+      &:dir(rtl) {
+        box-shadow: inset -0.3rem 0 var(--wui-tone);
+      }
+    }
+
+    &:focus-visible {
+      z-index: 2;
+      outline-offset: 0;
+    }
+
+    > .light {
+      flex: none;
+      width: 1.125rem;
+      height: 1.125rem;
+      display: grid;
+      place-items: center;
+      border-radius: min(var(--wui-round-knob), 50%);
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+      font-size: 0.6875rem;
+    }
+
+    > .icon {
+      flex: none;
+      display: grid;
+      color: var(--wui-muted);
+    }
+
+    > .name {
+      display: grid;
+      flex: 1 1 auto;
+      min-width: 0;
+
+      > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      > strong {
+        font-size: 0.9375em;
+        font-weight: 600;
+      }
+
+      > small {
+        color: var(--wui-muted);
+      }
+    }
+
+    > .numbers {
+      display: flex;
+      flex: none;
+      gap: space(3);
+      align-items: center;
+      color: var(--wui-muted);
+      font-family: var(--wui-font-number);
+      font-size: 0.8125em;
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+
+      // Below each other in columns, so that the fronts end at one line.
+      @container (width >= 34rem) {
+        > .value {
+          min-width: 6em;
+          text-align: end;
+        }
+
+        > .heat {
+          justify-content: end;
+          min-width: 4em;
+          text-align: end;
+        }
+      }
+    }
+
+    &[data-half] > .numbers > * {
+      min-width: 0;
+    }
+
+    &[data-state="off"] {
+      > .name > strong {
+        color: var(--wui-muted);
+      }
+    }
+  }
+
+  // On a phone the name comes first; the numbers are in the line below.
+  @container (width < 26rem) {
+    .wui-rack-device .value,
+    .wui-rack-device[data-half] > :is(.icon, .numbers) {
+      display: none;
+    }
+  }
+
+  .wui-rack-device .heat[class*=" "] {
+    display: inline-flex;
+    gap: 0.2em;
+    align-items: center;
+    color: var(--wui-tone-text);
+    font-weight: 700;
+  }
+
+  // What the front of a device looks like; only where there is room.
+  .wui-rack-device > .face {
+    flex: 99 1 0; // what the name leaves
+    min-width: 0;
+    max-width: 38%;
+    align-self: stretch;
+    margin-block: 0.35rem;
+    border-radius: 2px;
+
+    @container (width < 34rem) {
+      display: none;
+    }
+
+    &[data-front="ports"] {
+      background: repeating-linear-gradient(to right, var(--hole) 0 0.6rem, transparent 0 0.85rem) 0 50% / 100% 0.55rem no-repeat;
+    }
+
+    &[data-front="disks"] {
+      border: 1px solid var(--metal-line);
+      // One bay, eight times: a line at its end and a dark handle.
+      background: linear-gradient(to right, transparent calc(100% - 1px), var(--metal-line) 0) 0 0 / 12.5% 100%, linear-gradient(to right, transparent 30%, var(--hole) 0 60%, transparent 0) 0 72% / 12.5% 30% repeat-x, var(--metal);
+    }
+
+    &[data-front="vents"] {
+      background: radial-gradient(circle, var(--metal-line) 1.25px, transparent 1.75px) 0 0 / 0.45rem 0.45rem round;
+    }
+
+    &[data-front="screen"] {
+      --shine: light-dark(color-mix(in oklab, var(--wui-info) 45%, var(--wui-surface)), var(--wui-info));
+
+      flex: 0 0 5rem;
+      margin-inline-start: auto;
+      border: 2px solid var(--metal-line);
+      background: linear-gradient(var(--shine), var(--shine)) 0.4rem 35% / 55% 2px no-repeat, linear-gradient(var(--shine), var(--shine)) 0.4rem 70% / 32% 2px no-repeat, var(--hole);
+    }
+  }
+
+  .wui-rack-device[data-tall] > .face[data-front="ports"] {
+    background-image: repeating-linear-gradient(to right, var(--hole) 0 0.6rem, transparent 0 0.85rem), repeating-linear-gradient(to right, var(--hole) 0 0.6rem, transparent 0 0.85rem);
+    background-position: 0 30%, 0 72%;
+  }
+
+  @media (forced-colors: active) {
+    .wui-front {
+      --metal: Canvas;
+      --metal-line: CanvasText;
+      --hole: Canvas;
+      --on-hole: CanvasText;
+      --plug: CanvasText;
+    }
+
+    .wui-port > svg {
+      :is(.metal, .cap .body) {
+        fill: Canvas;
+        stroke: CanvasText;
+      }
+
+      .hole {
+        fill: Canvas;
+        stroke: CanvasText;
+      }
+
+      .plug :is(.body, .clip, .cable) {
+        fill: CanvasText;
+      }
+
+      .plug .rib {
+        stroke: Canvas;
+      }
+    }
+
+    .wui-port > .lights {
+      border: 1px solid CanvasText;
+    }
+
+    .wui-port[data-runs] > .lights > .link,
+    .wui-port > .lights > .busy:not([data-pace="0"]),
+    .wui-front-bar > b {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .wui-front-bar {
+      border: 1px solid CanvasText;
+    }
+
+    :is(.wui-port, .wui-rack-device)[aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+
+      :is(.name, .numbers, .icon, .heat, small, strong) {
+        color: HighlightText;
+      }
+    }
+  }
+
+  @media print {
+    .wui-front-panel {
+      print-color-adjust: exact;
+      break-inside: avoid;
+    }
+  }
+}

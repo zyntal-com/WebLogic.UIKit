@@ -1,0 +1,354 @@
+@use "../core/mixins" as *;
+
+// Fields with something extra. Each holds one real control, so it posts and validates like any other.
+@mixin rules {
+  // Label inside the field that moves up. <div class="wui-float"><input placeholder=" "><label>…</label></div>
+  .wui-float {
+    position: relative;
+
+    > .wui-input {
+      min-height: calc(var(--wui-control) * 1.35);
+      padding-block: calc(var(--wui-control) * 0.5) 0.2em;
+    }
+
+    > label {
+      position: absolute;
+      inset: calc(var(--wui-control) * 0.675 - 0.7em) auto auto var(--wui-pad);
+      color: var(--wui-muted);
+      line-height: 1.4;
+      transform-origin: 0 0;
+      pointer-events: none;
+      @include motion(translate, scale);
+
+      &:dir(rtl) {
+        inset-inline: var(--wui-pad) auto;
+        transform-origin: 100% 0;
+      }
+    }
+
+    &:has(> .wui-input:is(:focus, :not(:placeholder-shown), select)) > label {
+      translate: 0 calc(var(--wui-control) * -0.34);
+      scale: 0.8;
+    }
+  }
+
+  // Icon, unit or button inside the field's edge.
+  .wui-adorn {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--wui-pad) 0;
+    border: 0 solid var(--wui-field-line);
+    border-width: var(--wui-field-width);
+    border-radius: var(--wui-round-field);
+    background: var(--wui-field);
+    box-shadow: var(--wui-field-depth);
+    color: var(--wui-muted);
+
+    > .wui-input {
+      flex: 1;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      outline: 0;
+    }
+
+    > :last-child:not(.wui-input, button) {
+      margin-inline-end: var(--wui-pad);
+    }
+
+    &:has(> .wui-input:focus-visible) {
+      @include focus-ring;
+
+      outline-offset: 0;
+    }
+
+    &:has(> [aria-invalid="true"]) {
+      border-color: var(--wui-danger);
+    }
+  }
+
+  .wui-field:has(> .wui-code) {
+    container-type: inline-size; // the boxes shrink with the field
+  }
+
+  // One-time code: a single real field drawn as boxes, so pasting and the phone's code suggestion just work.
+  .wui-code {
+    --digits: 6;
+    --gap: 0.5rem;
+    --cell: min(var(--wui-control) * 1.05, 2.6rem, 100cqi / var(--digits) - var(--gap));
+
+    box-sizing: content-box;
+    width: calc(var(--digits) * (var(--cell) + var(--gap)));
+    max-width: none;
+    height: calc(var(--cell) * 1.2);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--wui-round-small);
+    background:
+      repeating-linear-gradient(to right, transparent 0 var(--cell), var(--wui-surface) 0 calc(var(--cell) + var(--gap))),
+      linear-gradient(var(--wui-field-line), var(--wui-field-line)) bottom / 100% max(2px, var(--wui-box-line)) no-repeat,
+      color-mix(in oklab, var(--wui-ink) 7%, var(--wui-field));
+    color: var(--wui-ink);
+    font: 700 calc(var(--cell) * 0.55) / 1 ui-monospace, Consolas, monospace;
+    letter-spacing: calc(var(--cell) + var(--gap) - 1ch);
+    text-indent: calc((var(--cell) - 1ch) / 2);
+    direction: ltr;
+  }
+
+  .wui-code-4 {
+    --digits: 4;
+  }
+
+  .wui-code-8 {
+    --digits: 8;
+  }
+
+  // Password: show button and four bars.
+  .wui-strength {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-block-start: space(2);
+
+    i {
+      height: max(4px, var(--wui-box-line));
+      border-radius: var(--wui-round-small);
+      background: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+      @include motion(background-color);
+    }
+
+    @for $n from 1 through 4 {
+      &[data-score="#{$n}"] i:nth-child(-n + #{$n}) {
+        background: var(--wui-tone);
+      }
+    }
+
+    span {
+      grid-column: 1 / -1;
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+  }
+
+  // Stars: five radio buttons, no script.
+  .wui-rating {
+    display: inline-flex;
+
+    label {
+      padding: space(0.5);
+      color: color-mix(in oklab, var(--wui-ink) 24%, var(--wui-surface));
+      cursor: pointer;
+
+      &::before {
+        @include icon(star, 1.75em);
+
+        display: block;
+      }
+
+      &:has(:checked),
+      &:has(~ label :checked) {
+        color: var(--wui-warning);
+      }
+
+      &:has(:focus-visible) {
+        border-radius: var(--wui-round-small);
+        @include focus-ring;
+      }
+    }
+
+    // While pointing, show what a click would give.
+    &:hover label {
+      color: color-mix(in oklab, var(--wui-warning) 70%, var(--wui-surface));
+
+      &:hover ~ label {
+        color: color-mix(in oklab, var(--wui-ink) 24%, var(--wui-surface));
+      }
+    }
+
+    input {
+      @include hidden-text;
+    }
+  }
+
+  // Swatches: the same radio group as colours; the colour is the site's own class.
+  .wui-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+
+    input {
+      appearance: none;
+      width: calc(var(--wui-control) * 0.8);
+      height: calc(var(--wui-control) * 0.8);
+      margin: 0;
+      border: 3px solid var(--wui-surface);
+      border-radius: var(--wui-round-knob);
+      background: var(--wui-tone);
+      box-shadow: 0 0 0 1px var(--wui-line);
+      cursor: pointer;
+
+      &:checked {
+        box-shadow: 0 0 0 3px var(--wui-ink);
+      }
+    }
+  }
+
+  // Number with − and +.
+  .wui-counter {
+    display: inline-flex;
+    width: fit-content;
+
+    > input {
+      width: 5rem;
+      flex: none;
+      text-align: center;
+      appearance: textfield;
+
+      &::-webkit-inner-spin-button {
+        display: none;
+      }
+    }
+  }
+
+  // Slider with two handles: two real sliders on one track.
+  .wui-between {
+    --thumb: calc(var(--wui-control) * 0.5);
+
+    position: relative;
+    height: calc(var(--wui-control) * 0.75);
+
+    --side: right;
+
+    &:dir(rtl) {
+      --side: left;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(50% - var(--thumb) * 0.2) 0;
+      border-radius: var(--wui-round-small);
+      background: linear-gradient(
+        to var(--side),
+        color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) calc(var(--from, 0) * 100%),
+        var(--wui-tone) 0 calc(var(--to, 1) * 100%),
+        color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface)) 0
+      );
+    }
+
+    input {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: none;
+      pointer-events: none;
+
+      // Both sliders fill the same place: the ring belongs on the handle.
+      &:focus-visible {
+        outline: 0;
+      }
+
+      &:focus-visible::-webkit-slider-thumb {
+        @include focus-ring;
+      }
+
+      &:focus-visible::-moz-range-thumb {
+        @include focus-ring;
+      }
+
+      &::-webkit-slider-thumb {
+        appearance: none;
+        pointer-events: auto;
+        cursor: grab;
+        @include thumb;
+      }
+
+      &::-moz-range-thumb {
+        box-sizing: border-box;
+        pointer-events: auto;
+        cursor: grab;
+        @include thumb;
+      }
+    }
+  }
+
+  // Chosen files, under the file field.
+  .wui-files {
+    display: grid;
+    gap: space(1);
+    margin: space(2) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1) space(2);
+      align-items: center;
+      padding: space(1) space(1) space(1) space(3);
+      border-radius: var(--wui-round-small);
+      background: var(--wui-tone-soft);
+
+      canvas {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--wui-round-small);
+      }
+
+      &:has(canvas)::before {
+        display: none;
+      }
+
+      > progress {
+        flex: 1 0 100%;
+        margin-block-end: space(1);
+      }
+
+      &[data-state="refused"] > small {
+        flex: 1 0 60%;
+        order: 1;
+        color: var(--wui-tone-text);
+        font-weight: 600;
+      }
+
+      > span:first-of-type {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .wui-dropping {
+    border-color: var(--wui-tone);
+    background-color: var(--wui-tone-soft);
+  }
+
+  // Asks for a second press; the filling edge shows how long it waits.
+  .wui-button[data-wui-sure]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: currentcolor;
+    transform-origin: 0 0;
+    animation: wui-drain 4s linear forwards;
+  }
+
+  .wui-button:has([data-wui-sure]),
+  .wui-button[data-wui-sure] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes wui-drain {
+    to {
+      transform: scaleX(0);
+    }
+  }
+}

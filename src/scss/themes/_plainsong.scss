@@ -1,0 +1,8 @@
+@use "../core/theme" as *;
+
+// Calm all-rounder and the default: every value comes from core/_theme.scss.
+@mixin rules {
+  @include theme(
+    "plainsong"
+  );
+}

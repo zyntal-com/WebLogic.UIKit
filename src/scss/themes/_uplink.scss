@@ -1,0 +1,58 @@
+@use "../core/theme" as *;
+
+// Network console: strict and compact, hairlines instead of shadows, cool greys and one electric blue.
+@mixin rules {
+  @include theme(
+    "uplink",
+    $colours: (
+      page: (#f3f5f8, #07090d),
+      surface: (#ffffff, #0e1218),
+      raised: (#ffffff, #171d27),
+      ink: (#0e141c, #e9eef6),
+      muted: (#535e70, #95a2b6),
+      line: (#dde3eb, #232c39),
+      field: (#ffffff, #090c11),
+      field-line: (#7c8ba1, #6c7b92),
+      accent: (#0a5cff, #62a1ff),
+      on-accent: (#ffffff, #03142e),
+      second: (#0a6d7d, #4ed3e2),
+      on-second: (#ffffff, #00252b),
+      success: (#0c7a46, #45d391),
+      on-success: (#ffffff, #00210f),
+      warning: (#935300, #ffb84d),
+      danger: (#c4212f, #ff8087),
+      info: (#4a4fd0, #a3a8ff),
+      on-info: (#ffffff, #0f1040)
+    ),
+    $character: (
+      font: ("Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif),
+      font-head: ("Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, Roboto, "Helvetica Neue", sans-serif),
+      text: 0.875rem,
+      ratio: 1.17,
+      leading: 1.45,
+      head-weight: 600,
+      head-track: -0.015em,
+      label-weight: 500,
+      label-size: 0.929em,
+      button-weight: 550,
+      control: 2.125rem,
+      pad: 0.75rem,
+      round-box: 6px,
+      round-field: 4px,
+      round-button: 4px,
+      round-small: 3px,
+      raise: 0 0 0 1px var(--wui-line),
+      pop: (0 0 0 1px var(--wui-line), 0 12px 32px -8px var(--wui-shade)),
+      focus: 2px,
+      chart-line: 1.5px,
+      chart-round: 1px,
+      chart-fill: 0.09,
+      chart-dash: 1 4,
+      speed: 110ms,
+      ease: cubic-bezier(0.2, 0, 0, 1),
+      tabs: pill,
+      table: ruled,
+      mark: fill
+    )
+  );
+}

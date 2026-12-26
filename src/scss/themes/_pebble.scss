@@ -1,0 +1,50 @@
+@use "../core/theme" as *;
+
+// Smooth and friendly: pills, big rounded boxes, filled fields and lots of room.
+@mixin rules {
+  @include theme(
+    "pebble",
+    $colours: (
+      page: (#eef3fb, #14182a),
+      surface: (#ffffff, #1e2338),
+      raised: (#ffffff, #272d46),
+      ink: (#20264a, #e7eafb),
+      muted: (#59618a, #a9b0d3),
+      line: (#dbe3f3, #3a4163),
+      field: (#eef2fb, #171b2f),
+      field-line: (#7683b2, #7b86b5),
+      accent: (#5546c8, #a99ffa),
+      on-accent: (#ffffff, #150c45),
+      second: (#a83267, #f79ac0),
+      on-second: (#ffffff, #3b0620)
+    ),
+    $character: (
+      chart-line: 3px,
+      chart-round: 12px,
+      chart-curve: round,
+      chart-fill: 0.2,
+      font: (ui-rounded, "SF Pro Rounded", "Nunito Sans", "Segoe UI", system-ui, sans-serif),
+      ratio: 1.22,
+      head-weight: 750,
+      head-track: -0.015em,
+      label-weight: 650,
+      button-weight: 700,
+      space: 0.28rem,
+      control: 3rem,
+      pad: 1.125rem,
+      round-box: 28px,
+      round-field: 24px,
+      round-button: 999px,
+      round-small: 14px,
+      box-line: 0px,
+      field-width: 1.5px,
+      rest: 0 10px 30px -14px var(--wui-shade),
+      press: scale(0.97),
+      speed: 220ms,
+      ease: cubic-bezier(0.3, 1.5, 0.5, 1),
+      tabs: pill,
+      table: cards,
+      mark: fill
+    )
+  );
+}

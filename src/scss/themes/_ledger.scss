@@ -1,0 +1,49 @@
+@use "../core/theme" as *;
+
+// Business: small, square, tight. Full table grid, numbers up front, no shadows, hardly any motion.
+@mixin rules {
+  @include theme(
+    "ledger",
+    $colours: (
+      page: (#eef1ee, #0f1613),
+      surface: (#fbfcfa, #161f1b),
+      raised: (#ffffff, #1c2722),
+      ink: (#13211b, #dfe9e3),
+      muted: (#4a5c53, #9db0a6),
+      line: (#b9c5bd, #3a4a42),
+      field: (#ffffff, #111915),
+      field-line: (#71837a, #74897e),
+      accent: (#1f5d43, #7cc9a3),
+      on-accent: (#ffffff, #062115),
+      second: (#7a4a1d, #d9ab7c),
+      on-second: (#ffffff, #2a1503)
+    ),
+    $character: (
+      chart-line: 1.5px,
+      chart-round: 0px,
+      chart-fill: 0.08,
+      cap: butt,
+      text: 0.875rem,
+      ratio: 1.14,
+      leading: 1.4,
+      head-weight: 700,
+      head-track: 0,
+      label-weight: 600,
+      label-size: 0.9em,
+      space: 0.2rem,
+      control: 1.875rem,
+      pad: 0.5rem,
+      round-box: 2px,
+      round-field: 0px,
+      round-button: 2px,
+      round-small: 0px,
+      raise: none,
+      pop: 0 2px 0 0 var(--wui-line),
+      speed: 60ms,
+      table: grid,
+      tabs: block,
+      mark: fill,
+      focus: 2px
+    )
+  );
+}

@@ -1,0 +1,537 @@
+# Forms
+
+Form controls, checks with WebLogic forms, the one-question-at-a-time guide, booking and uploads.
+
+Every page needs the kit (`{ui_kit}` in the layout, see the [README](../../README.md)). Forms that are checked and sent
+without a reload also need WebLogic's own client: `{weblogic_scripts}` in the layout.
+
+An element says what it is with `data-wui="…"` and the script builds the rest. The real `<input>` or `<select>` stays in the
+page and keeps the value, so the form posts as it always did. All controls also fire the usual `input` and `change` events.
+The script's own words ("Next", "Search" and so on) come in English and Danish, after `<html lang>`.
+
+## A WebLogic form
+
+Write the form as a class. This is ordinary CL.WebLogic; the kit only decides how it looks.
+
+```csharp
+using System.ComponentModel.DataAnnotations;
+using CL.WebLogic.Forms.Attributes;
+using CL.WebLogic.Forms.Models;
+
+[WebForm(Id = "welcome", SubmitLabel = "Create my shop")]
+public sealed class WelcomeForm
+{
+    [Required, StringLength(40)]
+    public string? FirstName { get; set; }
+
+    [Required, StringLength(60)]
+    public string? ShopName { get; set; }
+
+    [Required, WebField(WebFieldType.Radio), WebOptions("food|Food", "furniture|Furniture")]
+    public string? Sells { get; set; }
+
+    [Required]
+    public DateOnly? OpensOn { get; set; }
+}
+```
+
+Register it in `Program.cs` and put `{form:welcome}` in a template:
+
+```csharp
+web.AddUiKit("ui-kits/weblogic-ui.uikit.json")
+   .AddForm<WelcomeForm>();
+```
+
+```csharp
+builder.MapPage("/welcome", (_, _) => ValueTask.FromResult<WebResult>(WebResult.Page("templates/welcome", null))).AllowAnonymous();
+
+builder.MapPage("/welcome", async (r, ct) =>
+{
+    var submission = await r.Forms.BindAsync<WelcomeForm>(ct);
+    return submission.IsValid
+        ? FormResult.Success($"Welcome, {submission.Model.FirstName}.", "/welcome")
+        : submission.Invalid("Please check the marked fields.", "templates/welcome", null);
+}, "POST").AllowAnonymous();
+```
+
+With the kit, WebLogic's fields get these controls by themselves:
+
+| Field type | Becomes |
+|---|---|
+| Date | `data-wui="calendar"` |
+| MultiSelect | `data-wui="pick"` |
+| Select | the browser's own list, in the theme's look |
+| Range | `data-wui="range"` |
+| File | `data-wui="files"` |
+| Switch | a switch |
+
+Other controls on this page (counter, password, keypad and so on) are not added to WebLogic fields by the kit. Write the field
+yourself, or override the field type in your theme (see CL.WebLogic's forms guide).
+
+### What is sent and answered
+
+The browser checks the rules first, then posts the form. When the server refuses it, the answer is status 422:
+
+```json
+{
+  "ok": false,
+  "formId": "order",
+  "errors": { "Title": ["Title is required."] },
+  "summary": "Please check the marked fields.",
+  "title": "Please check the marked fields.",
+  "message": null,
+  "redirect": null,
+  "commands": [],
+  "data": null,
+  "step": null
+}
+```
+
+Errors are shown under their fields. When it is accepted, `ok` is `true`, `message` is shown as a notification and the page
+goes to `redirect`. The form then fires `wl:form-success`. Without scripts the same endpoint re-renders the template with the
+errors, or redirects.
+
+## Simple fields
+
+No script needed for these. They are plain HTML with classes.
+
+<!-- ex:fields -->
+```html
+<form class="wui-form">
+  <div class="wui-field">
+    <label class="wui-label" for="name">Name <span class="wui-required">*</span></label>
+    <input class="wui-input" id="name" name="name" required>
+    <p class="wui-help">As on the invoice.</p>
+  </div>
+  <div class="wui-field">
+    <label class="wui-label" for="mail">E-mail</label>
+    <input class="wui-input" id="mail" name="mail" type="email" value="anna@" aria-invalid="true" aria-describedby="mail-error">
+    <p class="wui-error" id="mail-error">Write a whole e-mail address.</p>
+  </div>
+  <div class="wui-field">
+    <label class="wui-label" for="kind">Kind</label>
+    <select class="wui-input" id="kind" name="kind"><option>Invoice</option><option>Offer</option></select>
+  </div>
+  <div class="wui-field">
+    <label class="wui-label" for="note">Note</label>
+    <textarea class="wui-input" id="note" name="note"></textarea>
+  </div>
+  <label class="wui-check"><input class="wui-box" type="checkbox" name="terms"> I accept the terms</label>
+  <label class="wui-check"><input class="wui-box wui-switch" type="checkbox" role="switch" name="news"> News by e-mail</label>
+  <div class="wui-actions"><button class="wui-button" type="submit">Save</button></div>
+</form>
+```
+
+Floating label, icon or unit inside the field, and text joined to the field:
+
+<!-- ex:extras -->
+```html
+<div class="wui-float"><input class="wui-input" id="city" placeholder=" "><label for="city">City</label></div>
+<div class="wui-adorn wui-icon-search"><input class="wui-input" type="search" aria-label="Search"></div>
+<div class="wui-group"><span class="wui-affix">DKK</span><input class="wui-input wui-count" type="number" aria-label="Amount"></div>
+```
+
+A row of choices, stars and colours. All are radio buttons, so arrow keys work as usual.
+
+<!-- ex:choices -->
+```html
+<fieldset class="wui-field">
+  <legend class="wui-label">Send by</legend>
+  <div class="wui-segment">
+    <label><input type="radio" name="by" value="post" checked> Post</label>
+    <label><input type="radio" name="by" value="van"> Van</label>
+  </div>
+</fieldset>
+<fieldset class="wui-field">
+  <legend class="wui-label">How was it?</legend>
+  <div class="wui-rating">
+    <label><input type="radio" name="stars" value="1" aria-label="1 of 3"></label>
+    <label><input type="radio" name="stars" value="2" aria-label="2 of 3" checked></label>
+    <label><input type="radio" name="stars" value="3" aria-label="3 of 3"></label>
+  </div>
+</fieldset>
+<fieldset class="wui-field">
+  <legend class="wui-label">Colour</legend>
+  <div class="wui-swatches">
+    <input class="wui-primary" type="radio" name="colour" value="primary" aria-label="Primary" checked>
+    <input class="wui-success" type="radio" name="colour" value="success" aria-label="Success">
+  </div>
+</fieldset>
+```
+
+## Slider with its value: `range`
+
+Draws the filled part of a slider and writes the value into `<output>`.
+
+<!-- ex:range -->
+```html
+<div class="wui-field" data-wui="range">
+  <label class="wui-label" for="off">Discount: <output>15</output>%</label>
+  <input class="wui-range" id="off" name="off" type="range" min="0" max="50" value="15">
+</div>
+```
+
+No `data-*` of its own. Keyboard: the browser's slider keys. Without the script the slider works, and `<output>` keeps the text
+the server wrote.
+
+## From and to: `between`
+
+Two sliders that cannot pass each other.
+
+<!-- ex:between -->
+```html
+<fieldset class="wui-field">
+  <legend class="wui-label">Price: <output>200</output> to <output>650</output></legend>
+  <div class="wui-between" data-wui="between">
+    <input type="range" name="from" min="0" max="1000" step="10" value="200" aria-label="From">
+    <input type="range" name="to" min="0" max="1000" step="10" value="650" aria-label="To">
+  </div>
+</fieldset>
+```
+
+No `data-*`. The first `<output>` shows "from", the second "to". Keyboard: Tab between the two handles, arrows move them.
+Without the script there are two ordinary sliders that can cross, so check the order on the server.
+
+## Sliding choice: `slide`
+
+Up to five options side by side, with a marker you tap or drag.
+
+<!-- ex:slide -->
+```html
+<select data-wui="slide" name="size" aria-label="Size">
+  <option value="s">Small</option>
+  <option value="m" selected>Medium</option>
+  <option value="l">Large</option>
+</select>
+```
+
+| On `<option>` | Does |
+|---|---|
+| `data-icon="sun"` | An icon of the kit |
+| `data-tone="warning"` | Colour of the marker when chosen (`primary`, `success`, `warning`, `danger`, `info`, …) |
+
+Keyboard: arrows, Home and End choose. Without the script: the drop-down list.
+
+## Select with search: `pick`
+
+A list with a search field; with `multiple` it has ticks.
+
+<!-- ex:pick -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="town">Town</label>
+  <select class="wui-input" id="town" name="town" data-wui="pick">
+    <option value="">Choose a town</option>
+    <option>Aalborg</option>
+    <option>Odense</option>
+    <option>Randers</option>
+  </select>
+</div>
+```
+
+No `data-*`. Add `multiple` for several choices; `<optgroup>` and `disabled` work. An empty first option is the placeholder, and
+can be chosen again unless the field is `required` or `multiple`.
+
+Keyboard: Enter, Space or arrow up/down open the list, type to search, arrows move, Enter chooses, Escape closes. With
+`multiple` the list stays open. The search looks in the options that are in the page. Without the script: the browser's list.
+
+## Date: `calendar`
+
+The kit's own month next to a real date field.
+
+<!-- ex:calendar -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="day">Deliver on</label>
+  <input class="wui-input" type="date" id="day" name="day" min="2027-01-01" max="2027-12-31" data-wui="calendar">
+</div>
+```
+
+No `data-*`; `min`, `max`, `disabled` and `readonly` of the field are used. The value is `yyyy-mm-dd`.
+
+Keyboard: F4, Space or Alt + arrow down in the field opens. Then arrows move by day and week, Home and End to the ends of the
+week, Page Up and Page Down by month (with Shift by year), Enter chooses, Escape closes.
+
+On touch screens, and in browsers where the built-in calendar cannot be hidden (Firefox), the browser's own picker is used.
+Without the script: the browser's date field.
+
+## Number with − and +: `counter`
+
+<!-- ex:counter -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="guests">Guests</label>
+  <input class="wui-input wui-count" id="guests" name="guests" type="number" min="0" max="12" value="2" data-wui="counter">
+</div>
+```
+
+No `data-*`; the field's `min`, `max` and `step` are kept. Keyboard: arrow up and down in the field (the two buttons are not
+tab stops). Without the script: a number field.
+
+## Password: `password`
+
+A button that shows the password, and optionally a strength bar.
+
+<!-- ex:password -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="pw">Password</label>
+  <input class="wui-input" id="pw" name="pw" type="password" autocomplete="new-password" data-wui="password" data-strength>
+</div>
+```
+
+| Attribute | Does |
+|---|---|
+| `data-strength` | Four bars and a word (easy to guess, could be stronger, good, strong) |
+
+The bar is only a hint. Your server decides what it accepts. Keyboard: the eye button is the next tab stop. The password is
+hidden again when the form is sent. Without the script: a password field.
+
+## One-time code
+
+A single real field drawn as boxes. It is only CSS, so pasting and the phone's code suggestion work.
+
+<!-- ex:code -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="otp">One-time code</label>
+  <input class="wui-code" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+</div>
+```
+
+Six boxes; add `wui-code-4` or `wui-code-8` for four or eight, and set `maxlength` to match.
+
+## Code on a keypad: `keypad`
+
+Large number keys under a password or text field, for a door or alarm code.
+
+<!-- ex:keypad -->
+```html
+<input type="password" name="code" data-wui="keypad" data-length="4" aria-label="Door code">
+```
+
+| Attribute | Does |
+|---|---|
+| `data-length="4"` | A whole code: at the fourth digit the field fires `change`. Without it (and without `maxlength`) there is an OK key |
+| `data-mix` | The keys change places each time |
+
+Event: `wui:code` with `detail = { name, value }`. With `data-wui-send` ([live and state](live-and-state.md)) the code is sent at
+once; the field is emptied after the answer. Keyboard: type in the field; the keys are ordinary buttons. Without the script:
+the field.
+
+## Uploads: `files`
+
+A file field with a list of what was chosen, small previews, and a button to take each one out.
+
+<!-- ex:files -->
+```html
+<div class="wui-field">
+  <label class="wui-label" for="docs">Attachments</label>
+  <input class="wui-input wui-file" id="docs" name="docs" type="file" multiple accept=".pdf,.png,.jpg" data-wui="files">
+</div>
+```
+
+In a WebLogic form, a `[WebFile]` property gets this by itself:
+
+```csharp
+[WebFile(Extensions = ".pdf,.png,.jpg", MaxFiles = 3)]
+public List<WebUploadedFile> Attachments { get; set; } = [];
+```
+
+The files are sent with the form, and the server checks them. Outside a WebLogic form, remember
+`enctype="multipart/form-data"`. Without the script: a file field.
+
+### Large files in parts
+
+`[WebFile(InParts = true)]` sends each file before the form, in parts, with progress, pause, and it goes on by itself after a
+lost connection. **This needs a CL.WebLogic version that is not released yet**; until then files are sent with the form.
+
+WebLogic writes these attributes on the field. You do not write them.
+
+| Attribute | Does |
+|---|---|
+| `data-wl-upload` | Address where an upload starts; this turns parts on |
+| `data-wl-max-bytes`, `data-wl-max-total`, `data-wl-max-files` | Limits checked before sending |
+| `data-wl-max-width`, `data-wl-max-height` | Picture size limit |
+
+The browser asks WebLogic itself; you write no endpoint:
+
+```
+POST /_weblogic/forms/{form}/upload/{field}     { "name": "film.mp4", "size": 52428800 }
+                                             -> { "ticket": "…", "partBytes": 2097152, "parts": 25 }
+POST /_weblogic/forms/upload-parts/{index}      one part (multipart), header X-WebLogic-Upload: {ticket}
+GET  /_weblogic/forms/upload-parts              which parts have arrived
+POST /_weblogic/forms/upload-parts/cancel       forget the upload
+```
+
+(The sizes above are only an example.) The form then posts `{field}__parts` with the ticket. If the visitor presses the send
+button while files are on their way, the form is sent when they have arrived.
+
+## Booking: `booking`
+
+A month where only days with free times can be chosen, and the day's free times as buttons.
+
+<!-- ex:booking -->
+```html
+<div data-wui="booking" data-src="/slots" data-hold="/slots/hold">
+  <div class="wui-field"><label class="wui-label" for="bday">Day</label><input class="wui-input" type="date" id="bday" name="day"></div>
+  <div class="wui-field"><label class="wui-label" for="btime">Time</label><input class="wui-input" type="time" id="btime" name="time"></div>
+</div>
+```
+
+| Attribute | Does |
+|---|---|
+| `data-src` | Where free days and times are asked for (this site only) |
+| `data-hold` | A chosen time is posted there at once; a refusal means somebody was faster |
+| `data-live="bookings"` | Loads again when the live value `bookings` changes |
+
+The time field may also be a `<select>`.
+
+```
+GET /slots?month=2027-01        -> { "days": { "2027-01-04": 2, "2027-01-05": 5 } }
+GET /slots?day=2027-01-04       -> { "times": ["09:00", "09:30"] }
+POST /slots/hold                   { "day": "2027-01-04", "time": "09:00" }
+                                -> 204, or 409 with { "title": "…", "detail": "…" }
+```
+
+```csharp
+builder.MapApi("/slots", (r, _) =>
+{
+    if (r.GetQuery("day") is not null)
+        return ValueTask.FromResult<WebResult>(WebResult.Json(new { times = new[] { "09:00", "09:30" } }));
+    var month = r.GetQuery("month"); // yyyy-MM
+    return ValueTask.FromResult<WebResult>(WebResult.Json(new { days = new Dictionary<string, int> { [$"{month}-28"] = 2 } }));
+}).AllowAnonymous();
+
+builder.MapApi("/slots/hold", async (r, ct) =>
+{
+    var hold = await r.ReadJsonAsync<Hold>(ct);
+    return hold?.Time == "09:30" ? WebResult.Problem(409, "Taken", "That time has just been taken.") : WebResult.NoContent();
+}, "POST").AllowAnonymous();
+
+public sealed record Hold(string Day, string Time);
+```
+
+This example only shows the shapes. Your code must find the real free times, and must check again when the form is sent.
+Without WebLogic's client on the page, the hold is a `GET /slots/hold?day=…&time=…` that must answer with JSON.
+
+Events: `input` and `change` on the date and time fields. Keyboard: arrows move between days, Enter or Space chooses; arrows
+move between the times, Enter or Space takes one. Without the script: the two fields.
+
+## The guide: `guide`
+
+Shows a form one question at a time, as a conversation. It is still the same form: same rules, errors and sending.
+
+<!-- ex:guide -->
+```html
+<div data-wui="guide" data-remember="welcome">
+  <template data-step="hello"><h2>Welcome aboard</h2><p>Three short questions.</p></template>
+  <template data-for="FirstName"><h2>What should we call you?</h2></template>
+  <template data-for="ShopName" data-check="/welcome/check"><h2>Hello <b data-answer="FirstName"></b>! And your shop?</h2></template>
+  <template data-for="Sells"><h2>What do you sell?</h2></template>
+  <template data-for="Cold" data-when="Sells=food"><h2>Does it have to be kept cold?</h2></template>
+  <form method="post" action="/welcome">
+    <div class="wui-field"><label class="wui-label" for="FirstName">First name</label><input class="wui-input" id="FirstName" name="FirstName" required></div>
+    <div class="wui-field"><label class="wui-label" for="ShopName">Shop</label><input class="wui-input" id="ShopName" name="ShopName" required></div>
+    <fieldset class="wui-field"><legend class="wui-label">You sell</legend>
+      <label class="wui-check"><input class="wui-box" type="radio" name="Sells" value="food" required> Food</label>
+      <label class="wui-check"><input class="wui-box" type="radio" name="Sells" value="furniture"> Furniture</label>
+    </fieldset>
+    <label class="wui-field wui-check"><input class="wui-box" type="checkbox" name="Cold"> Keep it cold</label>
+    <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+  </form>
+</div>
+```
+
+With a WebLogic form, put `{form:welcome}` where the `<form>` is. The names in `data-for` are the property names.
+
+The steps come in the order of the templates; a field without a `<template>` gets a step of its own after them. So `data-when`
+can only look at an earlier question. The last step lists all answers, each with a "Change" button. The templates must be
+direct children of the guide.
+
+On the guide:
+
+| Attribute | Does |
+|---|---|
+| `data-remember="welcome"` | Keeps the answers in this browser (14 days at most) until WebLogic's client has sent the form. Never passwords, files, hidden fields or one-time codes |
+| `data-begin`, `data-send`, `data-last` | Words for the first button, the send button and the last heading |
+
+On a `<template>`:
+
+| Attribute | Does |
+|---|---|
+| `data-step="hello"` | A step without a field |
+| `data-for="A B"` | The fields this step asks for |
+| `data-when="Sells=food\|drink"` | Ask only when an earlier answer fits. Also `!=`, `>`, `<`, `>=`, `<=`, and `&` between rules |
+| `data-check="/address"` | Ask the server while somebody types |
+| `data-lookup="/address"` | Send the step's first field and fill other fields from the answer |
+| `data-booking="/slots"` | A booking calendar for the step's date and time fields, with `data-hold` and `data-live` |
+
+Inside a template, `<b data-answer="FirstName" data-else="friend"></b>` is replaced by the answer (or the `data-else` word).
+
+A field in a step that is not asked is disabled, so it is **not sent**. Make such a property optional in C#.
+
+Keyboard: Enter goes on (in a `<textarea>` or on a button it does what it always does). Clicking a radio button with a pointer
+goes on by itself; choosing with the keyboard does not. When the server refuses the form, the guide goes to the first field
+with an error. Without the script: an ordinary form; the templates are not shown.
+
+### Check and lookup
+
+`data-check` sends `GET /welcome/check?field=ShopName&value=…` and expects:
+
+```json
+{ "ok": false, "message": "That name is taken.", "suggestions": ["Lund & Co"] }
+```
+
+With `ok: false` the visitor cannot go on. `suggestions` (up to five) are shown as buttons. `data-lookup` sends
+`GET /welcome/postcode?Postcode=8000` (the name of the step's first field) and expects:
+
+```json
+{ "values": { "City": "Aarhus" }, "message": "Found." }
+```
+
+A field the visitor has typed in is not overwritten. If the request fails, the visitor can go on, so check again when the form
+is sent.
+
+```csharp
+builder.MapApi("/welcome/check", (r, _) =>
+{
+    var taken = string.Equals(r.GetQuery("value"), "Lund", StringComparison.OrdinalIgnoreCase);
+    return ValueTask.FromResult<WebResult>(WebResult.Json(new
+    {
+        ok = !taken,
+        message = taken ? "That name is taken." : "That name is free.",
+        suggestions = taken ? new[] { "Lund & Co" } : []
+    }));
+}).AllowAnonymous();
+
+builder.MapApi("/welcome/postcode", (r, _) => ValueTask.FromResult<WebResult>(r.GetQuery("Postcode") == "8000"
+    ? WebResult.Json(new { values = new { City = "Aarhus" }, message = "Found." })
+    : WebResult.Json(new { ok = false, message = "Unknown postcode." }))).AllowAnonymous();
+```
+
+### The guide as a window
+
+Put `data-wui="guide"` on a `<dialog>` and it opens over the page, which goes out of focus behind it.
+
+<!-- ex:window -->
+```html
+<button class="wui-button" type="button" commandfor="setup" command="show-modal">Set up your shop</button>
+<dialog data-wui="guide" id="setup">
+  <template data-for="shop"><h2>What is your shop called?</h2></template>
+  <form method="dialog">
+    <div class="wui-field"><label class="wui-label" for="shop">Shop</label><input class="wui-input" id="shop" name="shop" required></div>
+    <div class="wui-actions"><button class="wui-button" type="submit">Done</button></div>
+  </form>
+</dialog>
+```
+
+| Attribute | Does |
+|---|---|
+| `open` (on the dialog) | The window comes by itself when the page loads |
+| `data-once="setup"` | With `open`: only until it has been closed once in this browser |
+| `data-must` | No close button, and Escape does not close it |
+| `data-look="bare"` | The questions float without a box |
+
+Escape and the close button close it; the answers stay while the page is open. After a WebLogic form has been accepted the
+window closes by itself, with the return value `sent`.

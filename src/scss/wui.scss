@@ -1,0 +1,94 @@
+// WebLogic.UIKit. The site's own, unlayered CSS always wins over these layers.
+@use "settings";
+@use "core/tokens";
+@use "core/base";
+@use "core/layout";
+@use "parts/actions";
+@use "parts/forms";
+@use "parts/choices";
+@use "parts/inputs";
+@use "parts/widgets";
+@use "parts/controls";
+@use "parts/instruments";
+@use "parts/map";
+@use "parts/ports";
+@use "parts/overviews";
+@use "parts/flow";
+@use "parts/frames";
+@use "parts/arrange";
+@use "parts/bell";
+@use "parts/account";
+@use "parts/window-looks";
+@use "parts/icon-effects";
+@use "parts/colors";
+@use "parts/menus";
+@use "parts/charts";
+@use "parts/guide";
+@use "parts/guide-window";
+@use "parts/surfaces";
+@use "parts/navigation";
+@use "parts/dividers";
+@use "parts/tables";
+@use "parts/overlays";
+@use "parts/calendar";
+@use "parts/forced";
+@use "parts/print";
+@use "themes";
+
+@layer wui.tokens, wui.theme, wui.base, wui.parts, wui.layout, wui.special;
+
+@layer wui.tokens {
+  @include tokens.rules;
+  @include charts.first;
+}
+
+@layer wui.theme {
+  @include themes.rules;
+  @include charts.palettes;
+}
+
+@layer wui.base {
+  @include base.rules;
+}
+
+@layer wui.parts {
+  @include actions.rules;
+  @include forms.rules;
+  @include choices.rules;
+  @include inputs.rules;
+  @include surfaces.rules;
+  @include navigation.rules;
+  @include tables.rules;
+  @include overlays.rules;
+  @include widgets.rules;
+  @include controls.rules;
+  @include instruments.rules;
+  @include map.rules;
+  @include ports.rules;
+  @include overviews.rules;
+  @include flow.rules;
+  @include frames.rules;
+  @include arrange.rules;
+  @include bell.rules;
+  @include account.rules;
+  @include account.portraits;
+  @include account.shapes;
+  @include window-looks.rules;
+  @include icon-effects.rules;
+  @include colors.rules;
+  @include menus.rules;
+  @include charts.rules;
+  @include guide.rules;
+  @include guide-window.rules;
+  @include calendar.rules;
+  @include dividers.rules;
+}
+
+@layer wui.layout {
+  @include layout.rules;
+}
+
+@layer wui.special {
+  @include forced.rules;
+  @include print.rules;
+}

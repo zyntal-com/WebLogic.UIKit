@@ -1,0 +1,663 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+@mixin rules {
+  // ── Lists ──
+  .wui-items {
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    @include box;
+
+    > * {
+      display: flex;
+      gap: space(3);
+      align-items: center;
+      min-height: calc(var(--wui-control) * 1.2);
+      padding: space(2.5) space(5);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    > * + * {
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    }
+
+    > :focus-visible {
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+
+    > * > :last-child:not(:first-child) {
+      margin-inline-start: auto;
+    }
+
+    > :is(a, button):hover {
+      background: var(--wui-hover);
+    }
+
+    > [aria-current] {
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+      font-weight: 650;
+    }
+  }
+
+  .wui-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // A chip is a label with a checkbox (filter), or text with a close button (a chosen thing).
+  .wui-chip {
+    display: inline-flex;
+    gap: space(1.5);
+    align-items: center;
+    min-height: max(1.75rem, calc(var(--wui-control) * 0.8));
+    padding: 0 var(--wui-pad);
+    border: var(--wui-button-line) solid var(--wui-tone-edge);
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-surface);
+    font-size: 0.9375em;
+    font-weight: 550;
+
+    &:has(> .wui-close) {
+      padding-inline-end: 0;
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+    }
+
+    > input {
+      @include hidden-text;
+    }
+
+    &:has(> input) {
+      position: relative;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-tone-soft);
+      }
+    }
+
+    &:has(> :checked) {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+
+      &::before {
+        @include icon(check, 1em);
+      }
+    }
+
+    &:has(> :focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+  .wui-avatars {
+    display: inline-flex;
+
+    > .wui-avatar {
+      border: 2px solid var(--wui-surface);
+
+      + .wui-avatar {
+        margin-inline-start: -0.35em;
+      }
+    }
+  }
+
+  .wui-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      position: relative;
+      padding-block-end: space(5);
+      padding-inline-start: space(7);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0.35em;
+        inset-inline-start: 0;
+        width: 0.8em;
+        height: 0.8em;
+        border: 3px solid var(--wui-tone);
+        border-radius: var(--wui-round-knob);
+        background: var(--wui-surface);
+      }
+
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-block: 1.35em -0.15em;
+        inset-inline-start: calc(0.4em - 1px);
+        border-inline-start: 2px var(--wui-line-style) var(--wui-line);
+      }
+    }
+
+    time {
+      display: block;
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+  }
+
+  // Nested <ul> with <details>: opens without a script.
+  .wui-tree {
+    &,
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul {
+      margin-inline-start: 0.6em;
+      padding-inline-start: space(4);
+      border-inline-start: 1px var(--wui-line-style) var(--wui-line);
+    }
+
+    summary,
+    li > :is(a, span) {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      min-height: calc(var(--wui-control) * 0.8);
+      padding-inline: space(1);
+      border-radius: var(--wui-round-small);
+      color: inherit;
+      list-style: none;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+    }
+
+    summary::before {
+      @include icon(right, 0.9em);
+      @include motion(rotate);
+    }
+
+    summary:dir(rtl)::before {
+      rotate: 180deg;
+    }
+
+    details[open] > summary::before {
+      rotate: 90deg;
+    }
+
+    [aria-current] {
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+      font-weight: 650;
+    }
+  }
+
+  // ── Numbers as pictures ── the values are SVG attributes, which a strict CSP allows
+  .wui-ring {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--wui-ring, 6rem) * var(--wui-scale, 1));
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    svg {
+      width: 100%;
+      rotate: -90deg;
+      fill: none;
+      stroke: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+      stroke-width: 10;
+    }
+
+    circle + circle {
+      stroke: var(--wui-tone);
+    }
+
+    strong {
+      font: var(--wui-head-weight) 1.25em / 1 var(--wui-font-number);
+    }
+  }
+
+  .wui-spark {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--wui-tone);
+    stroke-width: 2;
+    stroke-linejoin: round;
+
+    polygon {
+      fill: color-mix(in oklab, var(--wui-tone) 16%, transparent);
+      stroke: none;
+    }
+
+    polyline {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .wui-meter {
+    display: flex;
+    gap: 2px;
+    height: calc(0.75rem * var(--wui-scale, 1));
+    overflow: hidden;
+    border-radius: var(--wui-round-small);
+
+    > * {
+      flex: var(--share, 1);
+      background: var(--wui-tone);
+    }
+  }
+
+  // ── Waiting ──
+  .wui-spinner {
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    border: 3px solid var(--wui-tone-soft-hover);
+    border-block-start-color: var(--wui-tone);
+    border-radius: 50%;
+    animation: wui-turn 900ms linear infinite;
+  }
+
+  .wui-skeleton {
+    display: block;
+    min-height: 1em;
+    border-radius: var(--wui-round-small);
+    background: color-mix(in oklab, var(--wui-ink) 11%, var(--wui-surface));
+
+    + .wui-skeleton {
+      margin-block-start: space(2);
+    }
+
+    &:last-child:not(:first-child) {
+      width: 60%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: wui-breathe 1.4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes wui-breathe {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .wui-empty {
+    display: grid;
+    gap: space(3);
+    justify-items: center;
+    padding: space(8) space(5);
+    border: max(2px, var(--wui-box-line)) dashed var(--wui-line);
+    border-radius: var(--wui-round-box);
+    text-align: center;
+
+    &::before {
+      width: 2.5em;
+      height: 2.5em;
+      color: var(--wui-tone-text);
+    }
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  // ── Moving through things ──
+  .wui-carousel {
+    position: relative;
+  }
+
+  .wui-slides {
+    display: grid;
+    grid-auto-columns: var(--wui-slide, 100%);
+    grid-auto-flow: column;
+    gap: space(4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+
+    > * {
+      scroll-snap-align: start;
+    }
+  }
+
+  .wui-slide-bar {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+    justify-content: center;
+    margin-block-start: space(3);
+  }
+
+  .wui-slide-dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0.45rem;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--wui-ink) 35%, var(--wui-surface)) content-box;
+    cursor: pointer;
+
+    &[aria-current] {
+      background-color: var(--wui-tone);
+    }
+  }
+
+  // Before and after: two pictures and one real slider over them.
+  .wui-compare {
+    --at: 50%;
+
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--wui-round-box);
+
+    > * {
+      grid-area: 1 / 1;
+      width: 100%;
+    }
+
+    > :nth-child(2) {
+      clip-path: inset(0 0 0 var(--at));
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 calc(var(--at) - 2px);
+      width: 4px;
+      background: var(--wui-surface);
+      box-shadow: 0 0 0 1px var(--wui-ink);
+      pointer-events: none;
+    }
+
+    > input {
+      z-index: 1;
+      direction: ltr; // the pictures do not turn round, so the slider must not
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+    }
+
+    &:has(:focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+  .wui-navbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(4);
+    align-items: center;
+    padding: space(2) space(4);
+    @include box;
+
+    .wui-brand {
+      margin: 0;
+      padding: 0;
+    }
+
+    .wui-nav {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wui-nav:not(.wui-nav-fit) {
+      flex-wrap: wrap;
+    }
+
+    // Narrow: the links are behind a menu button.
+    > details {
+      flex: 1;
+
+      > summary {
+        width: fit-content;
+        margin-inline-start: auto;
+        list-style: none;
+
+        @media (width >= #{settings.$narrow}) {
+          display: none;
+        }
+      }
+
+      @media (width >= #{settings.$narrow}) {
+        &::details-content {
+          display: block;
+          content-visibility: visible;
+        }
+      }
+    }
+  }
+
+  // The links that do not fit move into the last item's menu.
+  .wui-nav-fit {
+    display: flex;
+    overflow: hidden;
+
+    > li {
+      flex: none;
+    }
+
+    a:focus-visible {
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+  }
+
+  // How much of the page has been read. The browser does it; where it can't, there is no bar.
+  .wui-reading {
+    display: none;
+
+    @supports (animation-timeline: scroll()) {
+      display: block;
+      position: fixed;
+      z-index: 80;
+      inset: 0 0 auto;
+      height: 4px;
+      background: var(--wui-tone);
+      transform-origin: 0 0;
+      animation: wui-read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes wui-read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  // ── Icons to choose from ──
+  .wui-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--wui-control) * 2.6), 1fr));
+    gap: space(2);
+
+    > button {
+      display: grid;
+      gap: space(2);
+      place-items: center;
+      min-width: 0;
+      padding: space(4) space(1) space(2.5);
+      color: var(--wui-ink);
+      font: inherit;
+      cursor: pointer;
+      @include box;
+      @include motion(border-color, background-color);
+
+      &[hidden] {
+        display: none;
+      }
+
+      &:hover {
+        border-color: var(--wui-tone);
+        background: var(--wui-tone-soft);
+      }
+
+      > i {
+        display: grid;
+        font-size: 1.6em;
+      }
+
+      > span {
+        max-width: 100%;
+        overflow: hidden;
+        color: var(--wui-muted);
+        font-size: 0.8125em;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  // ── Small popups ──
+  .wui .wui-tip[popover] {
+    max-width: 18rem;
+    padding: space(1.5) space(2.5);
+    border: 0;
+    border-radius: min(var(--wui-round-small), 0.75rem);
+    background: var(--wui-ink);
+    color: var(--wui-page);
+    font-size: 0.875em;
+
+    @supports (position-area: block-end) {
+      &:popover-open {
+        position-area: block-start;
+      }
+    }
+  }
+
+  .wui-popover {
+    max-width: 20rem;
+    padding: space(4);
+  }
+
+  // Search for anything: Ctrl+K.
+  .wui-command {
+    width: min(38rem, 100vw - 2rem);
+    margin-block-start: 12vh;
+
+    > .wui-adorn {
+      border-width: 0 0 var(--wui-box-line);
+      border-radius: 0;
+      box-shadow: none;
+      outline: 0;
+    }
+
+    ul {
+      max-height: 50vh;
+      margin: 0;
+      padding: space(2);
+      overflow: auto;
+      list-style: none;
+    }
+
+    .wui-command-status {
+      margin: 0;
+      padding: 0 space(4) space(3);
+      color: var(--wui-muted);
+      font-size: 0.875em;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .wui-option {
+      text-decoration: none;
+
+      &:not(.wui-active) {
+        color: inherit;
+      }
+
+      small {
+        margin-inline-start: auto;
+        color: var(--wui-muted);
+      }
+    }
+  }
+
+  // ── Text ──
+  .wui-prose {
+    max-width: 68ch;
+    text-wrap: pretty;
+
+    :is(h2, h3) {
+      margin-block-start: 1.6em;
+    }
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    blockquote {
+      margin-inline: 0;
+      padding-inline-start: space(5);
+      border-inline-start: max(4px, var(--wui-box-line)) solid var(--wui-tone);
+      font-size: 1.125em;
+    }
+
+    pre {
+      padding: space(4);
+      overflow-x: auto;
+      border-radius: var(--wui-round-pop);
+      background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface));
+    }
+
+    li::marker {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  .wui :where(kbd) {
+    padding: 0.1em 0.45em;
+    border: 1px solid var(--wui-line);
+    border-block-end-width: 3px;
+    border-radius: var(--wui-round-small);
+    background: var(--wui-surface);
+    font-size: 0.8125em;
+  }
+
+  .wui :where(mark) {
+    background: color-mix(in oklab, var(--wui-warning) 32%, var(--wui-surface));
+    color: inherit;
+  }
+
+  .wui-figure {
+    margin: 0;
+
+    img,
+    svg {
+      display: block;
+      width: 100%;
+      border-radius: var(--wui-round-box);
+    }
+
+    figcaption {
+      margin-block-start: space(2);
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+  }
+}

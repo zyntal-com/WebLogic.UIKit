@@ -1,0 +1,179 @@
+@use "../core/mixins" as *;
+
+// Notifications: a bell with a number, and the list it opens (data-wui="bell").
+@mixin rules {
+  .wui-bell {
+    position: relative;
+
+    > i {
+      font-size: 1.25em;
+    }
+
+    > i::before {
+      transform-origin: 50% 10%;
+    }
+  }
+
+  .wui-bell-count {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 2px;
+    min-width: 1.45em;
+    padding: 0 0.3em;
+    border: 2px solid var(--wui-surface);
+    border-radius: 99px;
+    background: var(--wui-danger);
+    color: var(--wui-on-danger);
+    font-size: 0.6875em;
+    font-weight: 700;
+    line-height: 1.35;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &.wui-bell-pop {
+        animation: wui-bell-pop 420ms var(--wui-ease);
+      }
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  @keyframes wui-bell-pop {
+    from {
+      scale: 0.3;
+    }
+
+    60% {
+      scale: 1.35;
+    }
+  }
+
+  .wui .wui-bell-panel[popover] {
+    width: min(24rem, 94vw);
+    max-width: none;
+    max-height: min(32rem, 80vh);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    @supports (position-area: block-end) {
+      position-area: block-end span-inline-start;
+      position-try-fallbacks: flip-inline, flip-block;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    > p {
+      margin: 0;
+      padding: space(4);
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+
+  .wui-bell-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--wui-control);
+    padding: space(2) space(3);
+    border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    background: var(--wui-raised);
+
+    > strong {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // The menu makes its buttons full width; this one only takes what it needs.
+    > button {
+      flex: none;
+      width: auto;
+      white-space: nowrap;
+    }
+  }
+
+  .wui .wui-bell-panel .wui-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: space(3);
+    width: 100%;
+    height: auto;
+    padding: space(3);
+    border: 0;
+    border-block-end: 1px solid var(--wui-line);
+    border-radius: 0;
+    background: none;
+    color: var(--wui-ink);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    > i {
+      color: var(--wui-tone-text);
+      font-size: 1.2em;
+    }
+
+    > span {
+      display: grid;
+      gap: 2px;
+    }
+
+    small,
+    time {
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+
+    // Unread: a bar at the start as well as the weight, not colour alone.
+    strong {
+      font-weight: 500;
+    }
+
+    &[data-unread] {
+      background: var(--wui-tone-soft);
+      box-shadow: inset 3px 0 0 var(--wui-tone);
+
+      &:dir(rtl) {
+        box-shadow: inset -3px 0 0 var(--wui-tone);
+      }
+
+      strong {
+        font-weight: 700;
+      }
+    }
+  }
+
+  .wui-bell-all {
+    display: block;
+    padding: space(3);
+    text-align: center;
+    font-weight: 600;
+  }
+}

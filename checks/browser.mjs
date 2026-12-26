@@ -1,0 +1,110 @@
+/** Headless Chrome over the DevTools protocol, with nothing but Node. */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((path) => path && existsSync(path));
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export async function launch() {
+  if (!CHROME) throw new Error('No Chrome or Edge found; set CHROME_PATH.'); // a missing browser is a failure, not a pass
+  const profile = mkdtempSync(join(tmpdir(), 'wui-'));
+  const process_ = spawn(CHROME, ['--headless=new', '--hide-scrollbars', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const portFile = join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(50);
+  await sleep(100);
+  const [port, path] = readFileSync(portFile, 'utf8').split('\n');
+  const socket = new WebSocket(`ws://127.0.0.1:${port}${path.trim()}`);
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  const waiting = new Map();
+  const pages = new Map();
+  let next = 0;
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) {
+      const { resolve, reject, method } = waiting.get(message.id);
+      waiting.delete(message.id);
+      message.error ? reject(new Error(`${method}: ${message.error.message}`)) : resolve(message.result);
+    } else pages.get(message.sessionId)?.(message);
+  };
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    waiting.set(++next, { resolve, reject, method });
+    socket.send(JSON.stringify({ id: next, method, params, sessionId }));
+  });
+
+  return {
+    async page({ width = 1280, height = 900, script = true, scale = 1, touch = false } = {}) {
+      const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+      const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+      const call = (method, params) => send(method, params, sessionId);
+      const complaints = [];
+      pages.set(sessionId, ({ method, params }) => {
+        if (method === 'Runtime.exceptionThrown') complaints.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+        if (method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(params.type)) complaints.push(params.args.map((a) => a.value ?? a.description).join(' '));
+        if (method === 'Log.entryAdded' && ['error', 'warning'].includes(params.entry.level)) complaints.push(`${params.entry.text} ${params.entry.url || ''}`);
+      });
+      for (const domain of ['Page', 'Runtime', 'Log']) await call(`${domain}.enable`);
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: touch });
+      if (touch) await call('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await call('Emulation.setFocusEmulationEnabled', { enabled: true });
+      if (!script) await call('Emulation.setScriptExecutionDisabled', { value: true });
+      const js = async (expression) => {
+        const { result, exceptionDetails } = await call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+        if (exceptionDetails) throw new Error(`${expression.slice(0, 120)}: ${exceptionDetails.exception?.description || exceptionDetails.text}`);
+        return result.value;
+      };
+      const page = {
+        complaints, js, call,
+        async open(url) {
+          await call('Page.navigate', { url });
+          if (script) await page.until("location.href !== 'about:blank' && document.readyState === 'complete' && !!window.wui");
+          await sleep(script ? 150 : 700);
+        },
+        /** Is the browser's own calendar icon drawn? It sits in the field's closed inner tree, which a page can't see. */
+        async nativeIcon(selector) {
+          const { root } = await call('DOM.getDocument', { depth: -1, pierce: true });
+          const { nodeId } = await call('DOM.querySelector', { nodeId: root.nodeId, selector });
+          const { node } = await call('DOM.describeNode', { nodeId, depth: -1, pierce: true });
+          const find = (n) => (n.attributes?.includes('-webkit-calendar-picker-indicator') ? n : [...(n.shadowRoots || []), ...(n.children || [])].map(find).find(Boolean));
+          const icon = find(node);
+          if (!icon) throw new Error('The browser\'s icon was not found in ' + selector);
+          return call('DOM.getBoxModel', { backendNodeId: icon.backendNodeId }).then(({ model }) => model.width > 0, () => false);
+        },
+        /** Puts HTML in place of an element, or first in <main>; from outside the page, as its Trusted Types refuse strings. */
+        async html(markup, selector = null) {
+          if (!selector) await js("document.querySelector('main').prepend(Object.assign(document.createElement('div'), { id: 'here' }))");
+          const { root } = await call('DOM.getDocument', { depth: 0 });
+          const { nodeId } = await call('DOM.querySelector', { nodeId: root.nodeId, selector: selector || '#here' });
+          await call('DOM.setOuterHTML', { nodeId, outerHTML: markup });
+        },
+        async until(expression, ms = 6000) {
+          for (const end = Date.now() + ms; Date.now() < end; await sleep(40)) if (await js(expression).catch(() => false)) return;
+          throw new Error(`Never true: ${expression}\n${complaints.join('\n')}`);
+        },
+        async key(key, { code = key, vk = { Enter: 13, Escape: 27, ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Tab: 9, ' ': 32, PageDown: 34, F4: 115, Home: 36 }[key] ?? key.toUpperCase().charCodeAt(0), modifiers = 0 } = {}) {
+          const text = key.length === 1 ? key : key === 'Enter' ? '\r' : undefined;
+          await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, text, modifiers });
+          await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers });
+        },
+        async click(selector) {
+          const at = await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+          for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
+        },
+        async shot(file, { full = false } = {}) {
+          const size = full ? (await call('Page.getLayoutMetrics')).cssContentSize : null;
+          const { data } = await call('Page.captureScreenshot', { captureBeyondViewport: full, clip: size ? { x: 0, y: 0, width: size.width, height: size.height, scale: 1 } : undefined });
+          writeFileSync(file, Buffer.from(data, 'base64'));
+        },
+        close: () => send('Target.closeTarget', { targetId })
+      };
+      return page;
+    },
+    async close() {
+      await send('Browser.close').catch(() => {});
+      socket.close();
+      await sleep(300);
+      try { rmSync(profile, { recursive: true, force: true }); } catch { /* Chrome still holds a file; it is in the temp folder */ }
+    }
+  };
+}

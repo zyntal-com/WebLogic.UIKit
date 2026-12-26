@@ -1,0 +1,51 @@
+@use "../core/theme" as *;
+
+// Printed poster: square, heavy rules, very large slab headings, hard cuts.
+@mixin rules {
+  @include theme(
+    "broadside",
+    $colours: (
+      page: (#ffffff, #111111),
+      surface: (#ffffff, #111111),
+      raised: (#ffffff, #1b1b1b),
+      ink: (#0a0a0a, #f6f4ef),
+      muted: (#4d4d4d, #b9b6ae),
+      line: (#0a0a0a, #f6f4ef),
+      field: (#ffffff, #111111),
+      field-line: (#0a0a0a, #f6f4ef),
+      accent: (#c4001a, #ff8b84),
+      on-accent: (#ffffff, #360005),
+      second: (#0a0a0a, #f6f4ef),
+      on-second: (#ffffff, #111111)
+    ),
+    $character: (
+      chart-line: 5px,
+      chart-round: 0px,
+      chart-fill: 0.16,
+      cap: butt,
+      ratio: 1.5,
+      leading: 1.45,
+      font-head: (Rockwell, "Rockwell Nova", "Roboto Slab", "Sitka Heading", Cambria, Georgia, serif),
+      head-weight: 800,
+      head-track: -0.03em,
+      label-weight: 800,
+      button-weight: 800,
+      control: 3rem,
+      pad: 0.875rem,
+      round-box: 0px,
+      round-field: 0px,
+      round-button: 0px,
+      round-small: 0px,
+      box-line: 3px,
+      field-width: 2px,
+      button-line: 3px,
+      focus: 4px,
+      pop: none,
+      raise: none,
+      speed: 1ms,
+      tabs: block,
+      table: ruled,
+      mark: underline
+    )
+  );
+}

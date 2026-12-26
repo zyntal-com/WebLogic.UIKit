@@ -1,0 +1,701 @@
+@use "../core/mixins" as *;
+
+// Controls and displays that a script builds from one short line. Before it runs, the plain control is there.
+@mixin rules {
+  // ── Dial, colour ring, gauge ──
+  .wui-dial,
+  .wui-gauge {
+    --size: calc(var(--wui-dial, 12rem) * var(--wui-scale, 1));
+
+    position: relative;
+    display: grid;
+    width: min(100%, var(--size));
+    margin-inline: auto;
+    container-type: inline-size;
+
+    > svg {
+      grid-area: 1 / 1;
+      width: 100%;
+      overflow: visible;
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: var(--wui-cap);
+    }
+  }
+
+  .wui-dial > input,
+  .wui-gauge > meter,
+  .wui-level > meter,
+  .wui-slide-choice > select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // The open part of the ring needs no room of its own.
+  .wui-dial:not(.wui-dial-hue) {
+    margin-block-end: calc(min(100%, var(--size)) * -0.1);
+  }
+
+  .wui-dial-track {
+    stroke: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+  }
+
+  .wui-dial-fill {
+    stroke: var(--wui-tone);
+    @include motion(stroke-dasharray, stroke);
+
+    [data-wui-busy] > svg > & {
+      transition: none;
+    }
+  }
+
+  .wui-dial > svg {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .wui-dial-knob {
+    fill: var(--wui-tone);
+    stroke: var(--wui-surface);
+    stroke-width: 2.5;
+
+    [data-wui-busy] & {
+      cursor: grabbing;
+    }
+  }
+
+  .wui-dial-now {
+    fill: var(--wui-ink);
+    stroke: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .wui-dial:has(> input:focus-visible) .wui-dial-knob {
+    outline: var(--wui-focus) solid var(--wui-tone);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+
+  .wui-dial[data-off] {
+    opacity: 0.55;
+
+    > svg {
+      cursor: not-allowed;
+    }
+  }
+
+  .wui-dial-middle,
+  .wui-gauge-text {
+    grid-area: 1 / 1;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    pointer-events: none;
+
+    strong {
+      font: var(--wui-head-weight) clamp(1.1rem, 21cqi, 3.5rem) / 1.1 var(--wui-font-number);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    small {
+      max-width: 60cqi;
+      overflow: hidden;
+      color: var(--wui-muted);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      pointer-events: auto;
+    }
+  }
+
+  .wui-dial-steps {
+    display: flex;
+    gap: space(1);
+  }
+
+  // Too small for buttons: the ring and the keys are enough.
+  @container (width < 8rem) {
+    .wui-dial-steps,
+    .wui-dial-middle small {
+      display: none;
+    }
+  }
+
+  .wui-dial-hue {
+    --chosen: hsl(var(--hue, 0) 85% 52%);
+
+    &::before {
+      content: "";
+      grid-area: 1 / 1;
+      aspect-ratio: 1;
+      margin: 4.5%;
+      border-radius: 50%;
+      background: conic-gradient(hsl(0 85% 52%), hsl(60 85% 52%), hsl(120 85% 42%), hsl(180 85% 42%), hsl(240 85% 60%), hsl(300 85% 52%), hsl(360 85% 52%));
+      mask: radial-gradient(closest-side, transparent 83%, #000 84%);
+    }
+
+    .wui-dial-track,
+    .wui-dial-fill {
+      stroke: transparent;
+    }
+
+    .wui-dial-knob {
+      fill: var(--chosen);
+    }
+
+    .wui-dial-middle::before {
+      content: "";
+      width: 34cqi;
+      height: 34cqi;
+      border-radius: var(--wui-round-knob);
+      background: var(--chosen);
+    }
+  }
+
+  .wui-gauge > svg {
+    max-width: 100%;
+  }
+
+  .wui-gauge-text {
+    padding-block-start: 6%;
+  }
+
+  // Tank, battery: a vessel that fills.
+  .wui-level {
+    --size: 9rem;
+
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-width: 5rem;
+    height: var(--size);
+    overflow: hidden;
+    border: max(2px, var(--wui-box-line)) solid var(--wui-line);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-field);
+
+    > i {
+      position: absolute;
+      inset: auto 0 0;
+      height: calc(var(--wui-fill, 0) * 100%);
+      border-block-start: 3px solid var(--wui-tone);
+      background: color-mix(in oklab, var(--wui-tone) 26%, var(--wui-field));
+      @include motion(height);
+    }
+
+    > .wui-gauge-text {
+      position: relative;
+      padding: 0 0 space(2);
+      container-type: normal;
+
+      strong {
+        font-size: 1.6em;
+      }
+
+      small {
+        max-width: 100%;
+      }
+    }
+  }
+
+  // ── Sliding choice ──
+  .wui-slide-choice {
+    container-type: inline-size;
+    position: relative;
+    max-width: 100%;
+
+    > [role="radiogroup"] {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+      padding: 4px;
+      border: var(--wui-button-line) solid var(--wui-line);
+      border-radius: var(--wui-round-button);
+      background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface));
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    i {
+      position: absolute;
+      inset-block: 4px;
+      inset-inline-start: calc(4px + (100% - 8px) / var(--count) * var(--at, 0));
+      width: calc((100% - 8px) / var(--count));
+      border-radius: var(--wui-round-knob);
+      background: var(--wui-tone) var(--wui-gloss);
+      box-shadow: var(--wui-button-depth);
+      @include motion(inset-inline-start, background-color);
+    }
+
+    &[data-wui-busy] i {
+      transition: none;
+    }
+
+    button {
+      position: relative;
+      display: grid;
+      gap: 1px;
+      place-items: center;
+      place-content: center;
+      min-width: 0;
+      min-height: calc(var(--wui-control) - 8px);
+      padding: space(1) 0;
+      border: 0;
+      border-radius: var(--wui-round-knob);
+      background: none;
+      color: var(--wui-ink);
+      font: inherit;
+      font-size: clamp(0.7rem, 21cqi / var(--count), 0.9375em); // five words still fit
+      font-weight: 600;
+      cursor: pointer;
+      @include motion(color);
+
+      span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &[aria-checked="true"] {
+        color: var(--wui-on-tone);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    // The marker's own tone decides the text on it.
+    @each $tone in ("second", "success", "warning", "danger", "info") {
+      i.wui-#{$tone} ~ [aria-checked="true"] {
+        color: var(--wui-on-#{$tone});
+      }
+    }
+  }
+
+  // ── Fader ──
+  .wui-fader {
+    --thick: calc(var(--wui-control) * 1.15);
+    --handle: 1.25rem;
+    --side: right;
+    --at: calc(var(--handle) / 2 + var(--wui-fill, 0) * (100% - var(--handle)));
+
+    position: relative;
+    display: block;
+    height: var(--thick);
+
+    &:dir(rtl) {
+      --side: left;
+    }
+
+    > input {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      border: max(1px, var(--wui-box-line)) solid var(--wui-line);
+      border-radius: var(--wui-round-pop);
+      background: linear-gradient(to var(--side), color-mix(in oklab, var(--wui-tone) 32%, var(--wui-field)) var(--at), color-mix(in oklab, var(--wui-ink) 8%, var(--wui-field)) 0);
+      cursor: ew-resize;
+
+      &::-webkit-slider-thumb {
+        appearance: none;
+        width: var(--handle);
+        height: var(--thick);
+        background: linear-gradient(var(--wui-tone), var(--wui-tone)) center / 5px 55% no-repeat;
+      }
+
+      &::-moz-range-thumb {
+        width: var(--handle);
+        height: var(--thick);
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(var(--wui-tone), var(--wui-tone)) center / 5px 55% no-repeat;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+
+    > span {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--wui-pad) + 0.35rem);
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+  }
+
+  .wui-fader-warm > input {
+    background: linear-gradient(to var(--side), #ffb25c, #fff1dc 55%, #cfe3ff);
+
+    &::-webkit-slider-thumb {
+      background: linear-gradient(#17262b, #17262b) center / 5px 55% no-repeat;
+    }
+
+    &::-moz-range-thumb {
+      background: linear-gradient(#17262b, #17262b) center / 5px 55% no-repeat;
+    }
+  }
+
+  .wui-fader-warm > span {
+    color: #17262b;
+  }
+
+  .wui-fader-tall {
+    --side: top;
+
+    width: calc(var(--thick) * 1.5);
+    height: 11rem;
+
+    &:dir(rtl) {
+      --side: top;
+    }
+
+    > input {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      cursor: ns-resize;
+
+      &::-webkit-slider-thumb {
+        width: 100%;
+        height: var(--handle);
+        background-size: 45% 5px;
+      }
+
+      &::-moz-range-thumb {
+        width: calc(var(--thick) * 1.5);
+        height: var(--handle);
+        background-size: 45% 5px;
+      }
+    }
+
+    > span {
+      inset: auto 0 space(3);
+      flex-direction: column;
+      gap: space(1);
+    }
+  }
+
+  // ── Slide to unlock ──
+  .wui-unlock {
+    --at: 0;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: calc(var(--wui-control) * 1.2);
+    padding: 0 calc(var(--wui-control) * 1.2);
+    overflow: hidden;
+    border: var(--wui-button-line) solid var(--wui-button-edge, var(--wui-tone));
+    border-radius: var(--wui-round-button);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font: inherit;
+    font-weight: var(--wui-button-weight);
+    cursor: default;
+    touch-action: pan-y;
+
+    > i {
+      position: absolute;
+      inset-block: 3px;
+      inset-inline-start: calc(3px + (100% - 6px - var(--wui-control) * 1.1) * var(--at));
+      display: grid;
+      place-items: center;
+      width: calc(var(--wui-control) * 1.1);
+      border-radius: var(--wui-round-knob);
+      background: var(--wui-tone) var(--wui-gloss);
+      color: var(--wui-on-tone);
+      cursor: grab;
+      @include motion(inset-inline-start);
+    }
+
+    &[data-moving] > i {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    > span:not(.wui-sr) {
+      opacity: calc(1 - var(--at));
+    }
+
+    > [role="status"]:not(.wui-sr) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: var(--wui-tone-soft);
+    }
+  }
+
+  // ── Tiles ──
+  .wui-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wui-min, 9.5rem)), 1fr));
+    gap: space(3);
+  }
+
+  .wui-tile {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: space(0.5) space(3);
+    align-items: center;
+    padding: space(3) space(3.5);
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    @include box;
+    @include motion(background-color, border-color);
+
+    > input[role="switch"] {
+      @include hidden-text;
+    }
+
+    > .wui-tile-icon {
+      display: grid;
+      grid-row: span 2;
+      place-items: center;
+      width: calc(var(--wui-control) * 0.95);
+      height: calc(var(--wui-control) * 0.95);
+      border-radius: var(--wui-round-knob);
+      background: color-mix(in oklab, var(--wui-ink) 9%, var(--wui-surface));
+      @include motion(background-color, color);
+    }
+
+    > small {
+      grid-column: 2;
+      color: var(--wui-muted);
+      font-weight: 400;
+
+      &::after {
+        content: attr(data-off);
+      }
+    }
+
+    > :is(.wui-fader, .wui-range) {
+      grid-column: 1 / -1;
+      margin-block-start: space(2);
+    }
+
+    &:has(> input:checked) {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+
+      > .wui-tile-icon {
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+
+      > small::after {
+        content: attr(data-on);
+      }
+    }
+
+    &:has(> input:focus-visible) {
+      @include focus-ring;
+    }
+
+    &:has(> input:disabled) {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  // ── Hours, painted ──
+  .wui-paint {
+    display: grid;
+    grid-template-columns: repeat(var(--wui-columns, 12), minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    touch-action: none;
+    user-select: none;
+
+    label {
+      display: grid;
+      place-items: center;
+      min-height: calc(var(--wui-control) * 0.85);
+      border: 1px solid var(--wui-line);
+      border-radius: var(--wui-round-small);
+      background: var(--wui-field);
+      font-size: 0.8125em;
+      font-variant-numeric: tabular-nums;
+      cursor: cell;
+
+      &:has(:checked) {
+        border-color: var(--wui-tone);
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+
+      &:has(:focus-visible) {
+        @include focus-ring;
+
+        z-index: 1;
+      }
+    }
+
+    input {
+      @include hidden-text;
+    }
+  }
+
+  // ── Energy flow: lines that move the way the power goes ──
+  .wui-flow {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: color-mix(in oklab, var(--wui-ink) 18%, var(--wui-surface));
+    stroke-width: 2;
+
+    .wui-flow-on {
+      stroke: var(--wui-tone);
+      stroke-dasharray: 3 7;
+      stroke-linecap: round;
+      stroke-width: 3;
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: wui-flow 900ms linear infinite;
+      }
+
+      &.wui-flow-back {
+        animation-direction: reverse;
+      }
+    }
+
+    circle {
+      fill: var(--wui-raised);
+      stroke: var(--wui-tone-edge);
+    }
+
+    text {
+      fill: var(--wui-ink);
+      stroke: none;
+      font: 600 11px var(--wui-font);
+      text-anchor: middle;
+    }
+  }
+
+  @keyframes wui-flow {
+    to {
+      stroke-dashoffset: -10;
+    }
+  }
+
+  // ── Live ──
+  .wui-pulse::before {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: wui-breathe 900ms ease-in-out infinite alternate;
+    }
+  }
+
+  // No news for too long: still there, but clearly old.
+  .wui-stale {
+    opacity: 0.5;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+
+  // ── Asked for, done, failed (data-wui-send) ──
+  [data-wui-state]:not(.wui-button) {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: calc(var(--wui-space) * 1.5) calc(var(--wui-space) * 1.5) auto auto;
+      width: 1.1rem;
+      height: 1.1rem;
+      pointer-events: none;
+    }
+  }
+
+  // Inputs cannot carry a picture of their own; text shows it by its ink.
+  [data-wui-state="pending"] {
+    cursor: progress;
+
+    &:not(.wui-button) {
+      opacity: 0.6;
+      filter: grayscale(0.7);
+
+      &::after {
+        border: 2.5px solid var(--wui-tone-soft-hover);
+        border-block-start-color: var(--wui-tone);
+        border-radius: 50%;
+        background: none;
+        mask: none;
+        animation: wui-turn 900ms linear infinite;
+      }
+    }
+  }
+
+  [data-wui-state="done"]:not(.wui-button)::after {
+    background: var(--wui-success);
+    mask: url("icons/check.svg") center / contain no-repeat;
+  }
+
+  [data-wui-state="failed"]:not(.wui-button) {
+    outline: 2px solid var(--wui-danger);
+    outline-offset: 1px;
+    border-radius: var(--wui-round-small);
+
+    &::after {
+      background: var(--wui-danger);
+      mask: url("icons/warning.svg") center / contain no-repeat;
+    }
+  }
+
+  .wui-button[data-wui-state="failed"] {
+    outline: 2px solid var(--wui-danger);
+    outline-offset: 2px;
+  }
+
+  .wui-burst[popover] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+
+    > i {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: var(--wui-round-small);
+      background: var(--wui-tone);
+    }
+  }
+}

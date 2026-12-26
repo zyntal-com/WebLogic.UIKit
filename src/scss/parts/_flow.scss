@@ -1,0 +1,485 @@
+@use "../core/mixins" as *;
+
+// Values over time: traffic in two directions, uptime in bars, answers of a ping. --wui-tall is the height of the picture.
+@mixin rules {
+  // ── What the three share ──
+  .wui-over {
+    display: grid;
+    gap: space(2);
+    min-width: 0;
+    margin: 0;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    // Numbers stand before their units, also from right to left.
+    :is(strong, dd, .wui-traffic-now > div > div) {
+      width: fit-content;
+      direction: ltr;
+    }
+
+    & + & {
+      margin-block-start: space(5);
+    }
+  }
+
+  .wui-over-head {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    min-height: var(--wui-tool);
+
+    > .wui-over-name {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      color: var(--wui-ink);
+      font-size: 1em;
+      font-weight: var(--wui-label-weight);
+      overflow-wrap: anywhere;
+    }
+
+    > strong {
+      display: inline-flex;
+      gap: 0.25em;
+      align-items: center;
+      font: var(--wui-head-weight) 1.25em / 1.2 var(--wui-font-number);
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+    }
+
+    > strong:is(.wui-warning, .wui-danger) {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  .wui-over-foot {
+    display: flex;
+    gap: space(3);
+    justify-content: space-between;
+    direction: ltr; // as the picture
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+
+    > span {
+      unicode-bidi: plaintext;
+    }
+  }
+
+  .wui-over-plot {
+    position: relative;
+    direction: ltr; // time goes from left to right everywhere
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+
+  // Never outside the picture: as far to the left of its own width as it stands to the right.
+  .wui-over-tip {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: calc(100% + 0.375rem);
+    left: var(--at);
+    translate: calc(-1 * var(--at));
+    width: max-content;
+    max-width: min(18rem, 100%);
+    padding: space(1.5) space(2.5);
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: min(var(--wui-round-pop), 0.75rem);
+    background: var(--wui-raised);
+    box-shadow: var(--wui-pop);
+    color: var(--wui-ink);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    pointer-events: none;
+
+    p {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      margin: 0;
+    }
+
+    p:first-child {
+      color: var(--wui-muted);
+    }
+
+    strong {
+      margin-inline-start: auto;
+
+      &:first-child {
+        margin: 0;
+      }
+    }
+
+    :is(.wui-success, .wui-warning, .wui-danger) strong {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  .wui-over-line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--at);
+    width: 1px;
+    background: var(--wui-ink);
+    pointer-events: none;
+  }
+
+  // ── Traffic ──
+  .wui-traffic {
+    .down {
+      --c: var(--wui-c1);
+    }
+
+    .up {
+      --c: var(--wui-c2);
+    }
+
+    [class*="wui-icon-"]:is(.up, .down)::before,
+    .wui-traffic-now > div > span::before {
+      color: var(--c);
+    }
+
+    > .wui-over-plot {
+      height: var(--wui-tall, calc(var(--wui-control) * 4));
+    }
+
+    // Beside the line, where there is room; otherwise above the picture.
+    [data-side] > .wui-over-tip {
+      inset-block: space(2) auto;
+      translate: 0.75rem;
+    }
+
+    [data-side="left"] > .wui-over-tip {
+      translate: calc(-100% - 0.75rem);
+    }
+
+    &[data-quiet] :is(.wui-traffic-now strong, .wui-traffic-now div > span) {
+      opacity: 0.5;
+    }
+  }
+
+  .wui-traffic-now {
+    display: flex;
+    gap: space(2) space(4);
+
+    > div {
+      display: grid;
+      flex: 0 1 12rem;
+      container-type: inline-size;
+    }
+
+    > div > span {
+      display: flex;
+      gap: space(1.5);
+      align-items: center;
+      font-size: 0.9375em;
+    }
+
+    > div > div {
+      white-space: nowrap;
+    }
+
+    :is(span, small) {
+      color: var(--wui-muted);
+    }
+
+    strong {
+      font: var(--wui-head-weight) min(2.125em, 24cqi) / 1.2 var(--wui-font-number);
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  .wui-traffic-moving {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 12%);
+
+    > svg {
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .line {
+      fill: none;
+      stroke: var(--c);
+      stroke-width: var(--wui-chart-line);
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    stop {
+      stop-color: var(--c);
+      stop-opacity: min(1, var(--wui-chart-fill) * 3.6);
+
+      &.low {
+        stop-opacity: calc(var(--wui-chart-fill) * 0.7);
+      }
+    }
+  }
+
+  .wui-traffic-scale > i {
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: 1px solid color-mix(in oklab, var(--wui-ink) 11%, transparent);
+    font-style: normal;
+
+    &.middle {
+      z-index: 1;
+      border-color: color-mix(in oklab, var(--wui-ink) 55%, transparent);
+    }
+
+    > small {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      padding-inline-end: space(1);
+      border-radius: var(--wui-round-small);
+      background: color-mix(in oklab, var(--wui-surface) 75%, transparent); // a line may pass behind it
+      color: var(--wui-muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    &:first-child > small { // the lowest one
+      top: auto;
+      bottom: 0;
+    }
+  }
+
+  .wui-traffic b {
+    position: absolute;
+    z-index: 2;
+    left: var(--at);
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: -0.3125rem;
+    border: 2px solid var(--wui-surface);
+    border-radius: 50%;
+    background: var(--c);
+    pointer-events: none;
+  }
+
+  // ── Uptime: what was out stands out above the row, so it is seen without its colour ──
+  .wui-uptime {
+    > .wui-over-head > i {
+      display: grid;
+      color: var(--wui-tone-text);
+    }
+
+    .wui-over-line {
+      display: none;
+    }
+
+    > .wui-over-foot > :nth-child(2) {
+      text-align: center;
+    }
+
+    > .wui-over-foot > :nth-child(odd) {
+      white-space: nowrap;
+    }
+  }
+
+  .wui-uptime-row {
+    display: flex;
+    height: var(--wui-tall, calc(var(--wui-control) * 1.1));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      --gap: clamp(0.5px, 11%, 2px);
+
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        inset-inline: var(--gap);
+        border-radius: min(var(--wui-round-small), 3px);
+        background: var(--wui-tone);
+      }
+
+      &::before {
+        inset-block: 22% 0;
+        opacity: 0.72;
+      }
+
+      &::after {
+        display: none;
+      }
+
+      // The part that was missing hangs from the top, never too small to be seen.
+      &[data-out] {
+        &::before {
+          inset-block-start: calc(max(34%, (1 - var(--up)) * 100%) + 2px);
+          background: var(--wui-success);
+        }
+
+        &::after {
+          display: block;
+          inset-block: 0 auto;
+          height: max(34%, (1 - var(--up)) * 100%);
+        }
+      }
+
+      &[data-none]::before {
+        inset-block-start: auto;
+        height: 3px;
+        background: var(--wui-field-line);
+        opacity: 1;
+      }
+
+      &[data-here] {
+        &::before {
+          opacity: 1;
+        }
+
+        &::before,
+        &::after {
+          outline: 2px solid var(--wui-ink);
+          outline-offset: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        &:last-child {
+          transform-origin: bottom;
+          transition: transform 350ms var(--wui-ease);
+
+          @starting-style {
+            transform: scaleY(0.2);
+          }
+        }
+      }
+    }
+  }
+
+  // ── Ping ──
+  .wui-ping > .wui-over-plot {
+    padding-block-start: 1.125rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--wui-ink) 40%, transparent);
+  }
+
+  .wui-ping-top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1.125rem;
+    border-block-end: 1px solid color-mix(in oklab, var(--wui-ink) 11%, transparent);
+    color: var(--wui-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .wui-ping-row {
+    display: flex;
+    align-items: end;
+    height: var(--wui-tall, calc(var(--wui-control) * 1.6));
+
+    > i {
+      position: relative;
+      flex: 1 1 0;
+      height: 100%;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: auto clamp(0.5px, 14%, 3px) 0;
+        height: max(2px, var(--tall) * 100%);
+        border-radius: min(var(--wui-round-small), 2px) min(var(--wui-round-small), 2px) 0 0;
+        background: var(--wui-c1);
+      }
+
+      &[data-is="none"]::before {
+        display: none;
+      }
+
+      &[data-is="slow"]::before {
+        background: var(--wui-warning);
+      }
+
+      // Never came: a broken line from top to bottom instead of a bar.
+      &[data-is="lost"]::before {
+        background: repeating-linear-gradient(to top, var(--wui-danger) 0 4px, transparent 4px 7px);
+        border-radius: 0;
+      }
+
+      &[data-here] {
+        background: color-mix(in oklab, var(--wui-ink) 14%, transparent);
+      }
+    }
+  }
+
+  .wui-ping .wui-over-line {
+    display: none;
+  }
+
+  .wui-ping[data-look="dots"] .wui-ping-row > i:is([data-is=""], [data-is="slow"])::before {
+    inset: auto auto calc(var(--tall) * 100% - 0.25rem) calc(50% - min(0.1875rem, 45%));
+    width: min(0.375rem, 90%);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .wui-ping-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(2);
+    justify-content: space-between;
+    max-width: 32rem;
+    margin: 0;
+
+    dt {
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+      font-weight: 400;
+    }
+
+    dd {
+      display: flex;
+      gap: 0.25em;
+      align-items: center;
+      margin: 0;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .wui-danger {
+      color: var(--wui-tone-text);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-traffic-moving .line {
+      stroke: CanvasText;
+    }
+
+    .wui-uptime-row > li::before {
+      forced-color-adjust: none;
+      background: GrayText;
+    }
+
+    .wui-uptime-row > li::after,
+    .wui-ping-row > i::before,
+    .wui-over-line,
+    .wui-traffic b {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .wui-uptime-row > li[data-out]::before {
+      background: GrayText;
+    }
+  }
+}

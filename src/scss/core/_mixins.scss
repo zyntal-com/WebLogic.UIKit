@@ -1,0 +1,70 @@
+/// Spacing in steps of the theme's unit.
+@function space($n) {
+  @return calc(var(--wui-space) * #{$n});
+}
+
+/// The focus ring: always an outline, so forced colours keep it and nothing can clip it.
+@mixin focus-ring {
+  outline: var(--wui-focus) solid var(--wui-tone);
+  outline-offset: 2px;
+}
+
+/// Rules for one of a theme's structure words. Browsers without style queries keep the first word of each list.
+@mixin when($property, $word) {
+  @container style(--wui-#{$property}: #{$word}) {
+    @content;
+  }
+}
+
+/// Motion only for those who have not asked for less.
+@mixin motion($properties...) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: $properties;
+    transition-duration: var(--wui-speed);
+    transition-timing-function: var(--wui-ease);
+  }
+}
+
+/// A box in the theme's surface style.
+@mixin box {
+  background: var(--wui-surface);
+  border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+  border-radius: var(--wui-round-box);
+  box-shadow: var(--wui-rest);
+}
+
+/// An icon from the kit's own files, in the colour of the text.
+@mixin icon($name, $size: 1.125em) {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: $size;
+  height: $size;
+  background: currentcolor;
+  mask: url("icons/#{$name}.svg") center / contain no-repeat;
+
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+/// For screen readers only.
+@mixin hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/// A slider's handle; --thumb is its size.
+@mixin thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2px solid var(--wui-surface);
+  border-radius: min(var(--wui-round-knob), 50%);
+  background: var(--wui-tone);
+  box-shadow: 0 0 0 1px var(--wui-tone);
+}

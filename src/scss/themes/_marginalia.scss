@@ -1,0 +1,48 @@
+@use "../core/theme" as *;
+
+// A well-set book: serif text, underlined fields, surfaces in a fine double frame, generous lines.
+@mixin rules {
+  @include theme(
+    "marginalia",
+    $colours: (
+      page: (#f7f1e3, #1a1613),
+      surface: (#fdf9ef, #221d19),
+      raised: (#fffdf6, #2a241f),
+      ink: (#2b211a, #eee3d2),
+      muted: (#6a5a4b, #b9a792),
+      line: (#cdbda1, #54473b),
+      field: (#fdf9ef, #221d19),
+      field-line: (#8f7b63, #9c8870),
+      accent: (#7b2434, #e39aa5),
+      on-accent: (#fffaf2, #360a13),
+      second: (#34543f, #9ccbaa),
+      on-second: (#ffffff, #0c2415)
+    ),
+    $character: (
+      chart-line: 1.5px,
+      chart-round: 0px,
+      chart-dash: 1 5,
+      chart-fill: 0.08,
+      font: ("Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif),
+      text: 1.0625rem,
+      ratio: 1.27,
+      leading: 1.65,
+      head-weight: 500,
+      head-track: 0,
+      label-weight: 400,
+      label-size: 0.95em,
+      button-weight: 500,
+      control: 2.625rem,
+      pad: 0.75rem,
+      round-box: 2px,
+      round-field: 0px,
+      round-button: 2px,
+      round-small: 1px,
+      field-width: 0 0 1.5px,
+      surface-style: frame,
+      table: ruled,
+      mark: underline,
+      speed: 200ms
+    )
+  );
+}

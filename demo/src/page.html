@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-wui-theme="linocut" data-wui-scheme="auto" data-wui-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebLogic.UIKit demo</title>
+<style>
+{{css}}
+</style>
+</head>
+<body class="wui">
+<div class="wui-app">
+  <aside class="wui-side">
+    <a class="wui-brand" href="#themes">{{logo}} WebLogic.UIKit</a>
+    <nav aria-label="Pages">
+      <ul class="wui-nav demo-pages">
+        <li><strong>Look</strong><ul>
+          <li><a class="wui-icon-palette" href="#themes">Themes</a></li>
+          <li><a class="wui-icon-smile" href="#icons">Icons</a></li>
+        </ul></li>
+        <li><strong>Boards</strong><ul>
+          <li><a class="wui-icon-dashboard" href="#dashboard">Dashboard</a></li>
+          <li><a class="wui-icon-bulb" href="#home">Smart home</a></li>
+          <li><a class="wui-icon-network" href="#network">Network</a></li>
+          <li><a class="wui-icon-hand" href="#common">Common</a></li>
+          <li><a class="wui-icon-grid" href="#arrange">Arrange</a></li>
+        </ul></li>
+        <li><strong>Parts</strong><ul>
+          <li><a class="wui-icon-plus" href="#components">Components</a></li>
+          <li><a class="wui-icon-edit" href="#order">Order form</a></li>
+          <li><a class="wui-icon-menu" href="#menus">Menus</a></li>
+          <li><a class="wui-icon-idcard" href="#examples">Examples</a></li>
+          <li><a class="wui-icon-chart" href="#charts">Charts</a></li>
+        </ul></li>
+      </ul>
+      <p class="wui-muted demo-note">Every page is the same HTML in all 16 themes. Only the theme's name changes. Names and numbers are made up.</p>
+    </nav>
+  </aside>
+  <header class="wui-top">
+    <button type="button" data-wui="bell" data-src="/notes" data-live="demo.notes">Notifications</button>
+    <div class="demo-picker">
+      <button class="wui-button wui-line wui-square wui-icon-left" type="button" data-step="-1" aria-label="Previous theme"></button>
+      <button class="wui-button wui-line demo-current" type="button" popovertarget="picker" data-wui="menu"><span class="wui-sr">Theme: </span><span data-theme-name>Linocut</span></button>
+      <button class="wui-button wui-line wui-square wui-icon-right" type="button" data-step="1" aria-label="Next theme"></button>
+    </div>
+    <div class="wui-segment demo-size" role="radiogroup" aria-label="Size">
+      <label title="Extra small"><input type="radio" name="size" value="xs" aria-label="Extra small"><span>XS</span></label>
+      <label title="Small"><input type="radio" name="size" value="s" aria-label="Small"><span>S</span></label>
+      <label title="Normal"><input type="radio" name="size" value="m" aria-label="Normal" checked><span>M</span></label>
+      <label title="Large"><input type="radio" name="size" value="l" aria-label="Large"><span>L</span></label>
+      <label title="Extra large"><input type="radio" name="size" value="xl" aria-label="Extra large"><span>XL</span></label>
+    </div>
+    <div class="wui-segment demo-scheme" role="radiogroup" aria-label="Colours">
+      <label class="wui-icon-sun"><input type="radio" name="scheme" value="light"><span>Light</span></label>
+      <label class="wui-icon-moon"><input type="radio" name="scheme" value="dark"><span>Dark</span></label>
+      <label class="wui-icon-settings"><input type="radio" name="scheme" value="auto" checked><span>Auto</span></label>
+    </div>
+{{account}}
+  </header>
+  <main class="wui-main" id="main">
+
+<section data-view="themes">
+  <div class="demo-hero">
+    <div>
+      <h1 data-theme-name>Linocut</h1>
+      <p data-about aria-live="polite"></p>
+      <div class="wui-row">
+        <button class="wui-button" type="button" data-step="1">Next theme</button>
+        <button class="wui-button" type="button" data-play aria-pressed="false">Play all 16</button>
+      </div>
+    </div>
+    <dl data-facts></dl>
+  </div>
+  <h2 class="demo-pick">Pick a theme</h2>
+  <div class="demo-wall">
+{{wall}}
+  </div>
+</section>
+
+<section data-view="dashboard" hidden>
+{{home}}
+</section>
+
+<section data-view="home" hidden>
+{{house}}
+</section>
+
+<section data-view="order" hidden>
+{{order}}
+</section>
+
+<section data-view="charts" hidden>
+{{charts}}
+</section>
+
+<section data-view="network" hidden>
+{{network}}
+</section>
+
+<section data-view="icons" hidden>
+{{icons}}
+</section>
+
+<section data-view="arrange" hidden>
+{{arrange}}
+</section>
+
+<section data-view="common" hidden>
+{{common}}
+</section>
+
+<section data-view="examples" hidden>
+{{examples}}
+</section>
+
+<section data-view="menus" hidden>
+{{menus}}
+</section>
+
+<section data-view="components" hidden>
+{{parts}}
+</section>
+  </main>
+</div>
+
+<div class="wui-menu demo-menu" id="picker" popover aria-label="Themes">
+{{menu}}
+</div>
+<script type="application/json" id="pictures">{{pictures}}</script>
+<template id="part">
+{{part}}
+</template>
+<script>
+{{js}}
+</script>
+</body>
+</html>

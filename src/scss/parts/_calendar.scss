@@ -1,0 +1,118 @@
+@use "../core/mixins" as *;
+
+@mixin rules {
+  // The browser's own icon in our drawing and colour, for every date and time field that keeps it.
+  .wui-input::-webkit-calendar-picker-indicator {
+    width: 1.2em;
+    height: 1.2em;
+    padding: 0;
+    background: var(--wui-muted);
+    mask: url("icons/calendar.svg") center / contain no-repeat;
+    cursor: pointer;
+  }
+
+  [type="time"].wui-input::-webkit-calendar-picker-indicator {
+    mask-image: url("icons/clock.svg");
+  }
+
+  .wui-date {
+    position: relative;
+
+    // Our button replaces the browser's icon only once it is there.
+    &:has(> .wui-date-button) input {
+      padding-inline-end: calc(var(--wui-control) + #{space(1)});
+
+      &::-webkit-calendar-picker-indicator {
+        display: none;
+      }
+    }
+
+    > .wui-date-button {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: var(--wui-control);
+      height: var(--wui-control);
+      padding: 0;
+      border: 0;
+      border-radius: var(--wui-round-field);
+      background: none;
+      color: var(--wui-muted);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--wui-tone-text);
+      }
+
+      &::before {
+        @include icon(calendar, 1.2em);
+
+        vertical-align: middle;
+      }
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  .wui-calendar {
+    padding: space(3);
+
+    table {
+      border-collapse: collapse;
+    }
+
+    th {
+      padding: space(1);
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 1px;
+    }
+
+    td button {
+      width: max(2rem, calc(var(--wui-control) * 0.9));
+      height: max(2rem, calc(var(--wui-control) * 0.9));
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--wui-round-knob);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-tone-soft);
+      }
+
+      &[aria-current="date"] {
+        border-color: var(--wui-tone);
+        font-weight: 700;
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .wui-calendar-head {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: space(2);
+    font-weight: 650;
+  }
+}

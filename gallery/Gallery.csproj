@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Shows every component in every theme, on a real WebLogic site. Nothing here is copied to other sites. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Gallery</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CodeLogic.WebLogic" Version="5.2.33-preview" />
+    <Content Remove="data/**;themes/weblogic-ui/**" />
+    <Compile Remove="data/**" />
+  </ItemGroup>
+
+  <!-- The kit's theme has to be a real folder next to the site's own (WebLogic refuses links). -->
+  <Target Name="CopyKit" BeforeTargets="BeforeBuild">
+    <ItemGroup><KitFile Include="../kit/themes/weblogic-ui/**/*" /></ItemGroup>
+    <RemoveDir Directories="themes/weblogic-ui" />
+    <Copy SourceFiles="@(KitFile)" DestinationFolder="themes/weblogic-ui/%(RecursiveDir)" />
+  </Target>
+</Project>

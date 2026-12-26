@@ -1,0 +1,161 @@
+// Windows contrast themes replace our colours with the person's own. What we say with colour alone is said again here.
+@mixin rules {
+  @media (forced-colors: active) {
+    .wui-option.wui-active,
+    .wui-segment label:has(:checked),
+    .wui-chip:has(> :checked),
+    .wui-button[aria-pressed="true"],
+    .wui-calendar [aria-pressed="true"],
+    .wui-pager [aria-current],
+    .wui-nav a[aria-current],
+    .wui-items > [aria-current],
+    .wui-tree [aria-current],
+    .wui-step-current::before,
+    .wui-tab:is([aria-selected="true"], [aria-current]),
+    .wui-menubar [aria-current],
+    .wui-booking-times [aria-checked="true"],
+    .wui-week-grid [aria-pressed="true"],
+    .wui-bars-row > [data-on],
+    .wui-keypad-dots > [data-on="true"],
+    .wui-zones-bar > .mark,
+    .wui-signal [data-on],
+    .wui-battery b,
+    .wui-transport > :nth-child(2) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .wui-dial-track {
+      stroke: GrayText;
+    }
+
+    .wui-dial-fill,
+    .wui-flow-on {
+      stroke: Highlight;
+    }
+
+    .wui-dial-knob {
+      fill: Highlight;
+    }
+
+    .wui-slide-choice i,
+    .wui-level > i,
+    .wui-unlock > i,
+    .wui-paint label:has(:checked),
+    .wui-tile:has(> input:checked) > .wui-tile-icon {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .wui-slide-choice [aria-checked="true"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    .wui-dial-hue::before,
+    .wui-mixer-seen,
+    .wui-mixer-slider,
+    .wui-chart-legend i {
+      forced-color-adjust: none;
+    }
+
+    .wui-fader > input {
+      forced-color-adjust: none;
+      background: linear-gradient(to var(--side), Highlight var(--at), Canvas 0);
+    }
+
+    .wui-fader > span {
+      padding-inline: 0.3em;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    // Text on the page's own ground; the numbers inside coloured parts keep their colours.
+    .wui-chart text:not(.inside) {
+      fill: CanvasText;
+      stroke: Canvas;
+    }
+
+    .wui-mover-picture .solid,
+    .wui-compass .needle,
+    .wui-knob .dot {
+      fill: Highlight;
+    }
+
+    .wui-zones-bar > span,
+    .wui-odometer-digits > span {
+      border: 1px solid CanvasText;
+    }
+
+    .wui-tab:not([aria-selected="true"], [aria-current]) {
+      border-color: Canvas;
+    }
+
+    .wui-rating label {
+      &::before {
+        forced-color-adjust: none;
+        background: GrayText;
+      }
+
+      &:has(:checked)::before,
+      &:has(~ label :checked)::before {
+        background: Highlight;
+      }
+    }
+
+    .wui-swatches input {
+      forced-color-adjust: none;
+
+      &:checked {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    .wui-progress,
+    .wui-code,
+    .wui-between::before,
+    .wui-meter {
+      border: 1px solid CanvasText;
+    }
+
+    .wui-meter > *,
+    .wui-strength i,
+    .wui-spark,
+    .wui-ring svg {
+      forced-color-adjust: none;
+    }
+
+    .wui-progress::-webkit-progress-value {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+
+    .wui-progress::-moz-progress-bar {
+      background: Highlight;
+    }
+
+    .wui-range::-webkit-slider-runnable-track {
+      border: 1px solid CanvasText;
+    }
+
+    .wui-range::-moz-range-track {
+      border: 1px solid CanvasText;
+    }
+
+    .wui-slide-dot {
+      forced-color-adjust: none;
+      background-color: GrayText;
+
+      &[aria-current] {
+        background-color: Highlight;
+      }
+    }
+
+    .wui-input::-webkit-calendar-picker-indicator {
+      background: CanvasText;
+    }
+  }
+}

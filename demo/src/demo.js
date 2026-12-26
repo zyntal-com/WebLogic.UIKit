@@ -1,0 +1,256 @@
+// What a server does on a real site (saving, sending new content) is played here, so every button answers.
+import '../../gallery/themes/gallery/assets/code.js'; // first: it keeps the source before the kit builds it
+import '../../src/js/wui.js';
+import './notes.js';
+import '../../gallery/themes/gallery/assets/instruments.js';
+import '../../gallery/themes/gallery/assets/net-map.js';
+import '../../gallery/themes/gallery/assets/net-ports.js';
+import '../../gallery/themes/gallery/assets/net-tables.js';
+import '../../gallery/themes/gallery/assets/net-flow.js';
+
+// What menus fetch.
+const soon = (data) => new Promise((resolve) => setTimeout(() => resolve(new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })), 400));
+const pictures = JSON.parse(document.querySelector('#pictures').textContent);
+wui.answerFor('/notes', () => soon({ count: 2, items: [{ id: '1', title: 'Order 1048 is paid', text: '12,400 kr. from Lund Møbler', icon: 'money', tone: 'success', at: new Date(Date.now() - 24e4).toISOString() }, { id: '2', title: 'Delivery tomorrow', text: 'The van leaves at 8', icon: 'truck', tone: 'info', at: new Date(Date.now() - 72e5).toISOString() }, { id: '3', title: 'Anna joined the shop', icon: 'users', read: true }] }));
+wui.answerFor('/menu/customers', () => soon([{ text: 'Lund Møbler', badge: 3, src: '/menu/more' }, { text: 'Café Nord', href: '#menus' }]));
+wui.answerFor('/menu/more', () => soon([{ text: 'Open', items: [{ text: '1048 Tables', href: '#menus' }] }]));
+wui.answerFor('/menu/news', () => soon({ title: 'From the harbour', more: { text: 'All news', href: '#menus' }, cards: [
+  { title: 'The new quay opens in May', text: 'Room for forty more boats, a café and our second shop.', badge: 'News', date: 'May 3', image: pictures.harbour, href: '#menus' },
+  { title: 'Lamps from old signals', text: 'Each one is different.', badge: 'New', image: pictures.lamp, href: '#menus' }, { title: 'Oak that was a floor', text: 'Tables with two lives.', image: pictures.table, href: '#menus' },
+  { title: 'How to tie a bowline', text: 'A minute of reading.', image: pictures.rope, href: '#menus' }, { title: 'Evening classes', text: 'Varnish, knots and sails.', badge: '3 places', image: pictures.class, href: '#menus' }] }));
+
+const root = document.documentElement;
+const $ = (selector, from = document) => from.querySelector(selector);
+const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
+const keep = { get: (k) => { try { return localStorage.getItem('wui-demo-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('wui-demo-' + k, v); } catch { /* private window */ } } };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// ── Looks ──
+const tiles = $$('.demo-tile');
+const names = tiles.map((tile) => tile.dataset.wuiTheme);
+const title = (name) => name[0].toUpperCase() + name.slice(1);
+const WORDS = { tabs: { line: 'a line under the tab', pill: 'rounded buttons', folder: 'folder tabs', block: 'solid blocks' }, table: { ruled: 'thin rules', banded: 'every other row shaded', grid: 'a full grid', cards: 'a card per row' } };
+
+function describe() {
+  const name = root.dataset.wuiTheme;
+  const tile = tiles[names.indexOf(name)];
+  $$('[data-theme-name]').forEach((node) => { node.textContent = title(name); });
+  $('[data-about]').textContent = tile.dataset.about;
+  const style = getComputedStyle(root);
+  const value = (key) => style.getPropertyValue('--wui-' + key).trim();
+  const facts = { 'Good for': tile.dataset.use, 'Button height': `${Math.round($('.wui-top .wui-button').getBoundingClientRect().height)} px`, Corners: value('round-box').replace(/^0px$/, 'none, all square'), Tabs: WORDS.tabs[value('tabs')], Tables: WORDS.table[value('table')] };
+  $('[data-facts]').replaceChildren(...Object.entries(facts).flatMap(([key, text]) => {
+    const [dt, dd] = [document.createElement('dt'), document.createElement('dd')];
+    dt.textContent = key;
+    dd.textContent = text;
+    return [dt, dd];
+  }));
+  tiles.forEach((other) => $('button', other).setAttribute('aria-pressed', String(other === tile)));
+  $$('#picker button').forEach((button) => (button.dataset.wuiTheme === name ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
+}
+
+/** The new look opens as a circle from where you clicked. */
+function look(change, event) {
+  const apply = () => { change(); describe(); };
+  if (!document.startViewTransition || calm.matches) return apply();
+  const box = event?.target?.getBoundingClientRect?.();
+  const [x, y] = event?.clientX ? [event.clientX, event.clientY] : box ? [box.x + box.width / 2, box.y + box.height / 2] : [innerWidth / 2, 0];
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const transition = document.startViewTransition(apply);
+  transition.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 420, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }), () => {});
+  transition.finished.catch(() => {});
+}
+function theme(name, event) {
+  if (!names.includes(name)) return;
+  keep.set('theme', name);
+  look(() => { root.dataset.wuiTheme = name; }, event);
+}
+const step = (by, event) => theme(names[(names.indexOf(root.dataset.wuiTheme) + by + names.length) % names.length], event);
+
+let playing = 0;
+function play(on) {
+  clearInterval(playing);
+  playing = on ? setInterval(() => step(1), 2200) : 0;
+  const button = $('[data-play]');
+  button.setAttribute('aria-pressed', String(on));
+  button.textContent = on ? 'Stop' : 'Play all 16';
+}
+
+// ── Pages ──
+const PAGES = { themes: 'Themes', dashboard: 'Dashboard', home: 'Smart home', order: 'Order form', components: 'Components', common: 'Common', network: 'Network', icons: 'Icons', arrange: 'Arrange', examples: 'Examples', menus: 'Menus', charts: 'Charts' };
+function page() {
+  const name = location.hash.slice(1);
+  if (name && !PAGES[name]) return; // a link to a place on the page
+  const now = name || 'themes';
+  $$('[data-view]').forEach((view) => { view.hidden = view.dataset.view !== now; });
+  $$('.demo-pages a').forEach((link) => (link.hash.slice(1) === now ? link.setAttribute('aria-current', 'page') : link.removeAttribute('aria-current')));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', page);
+
+// ── Buttons that a server would answer ──
+const say = (text, tone = 'success') => wui.notify(text, { tone });
+let part = 1;
+function refresh() {
+  const card = $('#live');
+  card.replaceChildren($('#part').content.cloneNode(true));
+  $('.wui-badge', card).textContent = String(part++);
+}
+let lines = 0;
+function line(text = '', count = 1) {
+  const node = document.createElement('div');
+  node.className = 'demo-line';
+  const n = ++lines;
+  node.innerHTML = `<input class="wui-input" aria-label="Product ${n}"><div class="wui-group wui-counter" data-wui="counter"><input class="wui-input wui-count" type="number" min="1" max="99" aria-label="Quantity ${n}"></div><button class="wui-close" type="button" data-remove aria-label="Remove line ${n}"></button>`;
+  const [product, amount] = $$('input', node);
+  product.value = text;
+  amount.value = String(count);
+  $('[data-lines]').append(node);
+  return product;
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest?.('button, a');
+  if (!target) return;
+  const on = (selector) => target.closest(selector);
+  if (playing && !on('[data-play]')) play(false);
+  if (target.dataset.step) step(+target.dataset.step, event);
+  else if (on('[data-play]')) play(!playing);
+  else if (on('.demo-tile')) theme(on('.demo-tile').dataset.wuiTheme, event);
+  else if (on('#picker')) theme(target.dataset.wuiTheme, event);
+  else if (on('.wui-join')) $$('button', on('.wui-join')).forEach((button) => button.setAttribute('aria-pressed', String(button === target)));
+  else if (on('.wui-chip .wui-close')) on('.wui-chip').remove();
+  else if (on('[data-remove]')) { on('.demo-line').remove(); $('[data-add]').focus(); }
+  else if (on('[data-add]')) line().focus();
+  else if (on('[data-wl-action]')) refresh();
+  else if (on('#bulk')) {
+    const rows = $$('#orders tbody tr').filter((row) => $('input', row).checked);
+    rows.forEach((row) => { const badge = $('.wui-badge', row); badge.className = 'wui-badge wui-success'; badge.textContent = 'Paid'; });
+    say(rows.length ? `${rows.length} marked as paid.` : 'Choose an order first.', rows.length ? 'success' : 'warning');
+  } else if (on('#new-order .wui-dialog-foot [data-demo]')) { wui.dialog.close('new-order'); say('The order is created.'); }
+  else if (on('#row-menu')) say(`${target.textContent}: order 1048.`, 'info');
+  else if (on('.wui-unlock')) { wui.live.set('locked', !now.locked); say(now.locked ? 'The front door is open.' : 'The front door is locked.', now.locked ? 'warning' : 'success'); }
+  else if (on('#sure')) say('The order is deleted.', 'danger');
+  else if (on('[data-demo="celebrate"]')) wui.celebrate(target);
+  else if (on('[data-demo]')) say('The order is saved.');
+  else if (target.matches('.wui-table th a')) sort(target.closest('th'));
+  else if (target.matches('.wui-pager a')) { $$('.wui-pager a').forEach((a) => a.removeAttribute('aria-current')); if (/\d/.test(target.textContent)) target.setAttribute('aria-current', 'page'); }
+  if (target.matches('a') && !PAGES[target.hash.slice(1)] && !target.closest('[data-wui="spy"], [data-wui="tabs"]')) event.preventDefault();
+});
+
+function sort(head) {
+  const up = head.getAttribute('aria-sort') !== 'ascending';
+  const at = head.cellIndex;
+  $$('th', head.parentElement).forEach((other) => other.removeAttribute('aria-sort'));
+  head.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+  const value = (row) => { const text = row.cells[at].textContent; const number = Number(text.replaceAll(',', '')); return Number.isNaN(number) ? text : number; };
+  const body = head.closest('table').tBodies[0];
+  body.append(...[...body.rows].sort((a, b) => { const [x, y] = [value(a), value(b)]; return (typeof x === 'number' ? x - y : x.localeCompare(y)) * (up ? 1 : -1); }));
+}
+
+// ── The order form's messages, as WebLogic writes them ──
+const form = $('#order-form');
+function test(control) {
+  const wrong = control.type === 'checkbox' ? !control.checked : !control.value.trim();
+  const field = control.closest('.wui-field');
+  $('.wui-error', field)?.remove();
+  control.removeAttribute('aria-invalid');
+  control.removeAttribute('aria-describedby');
+  if (!wrong) return true;
+  const message = document.createElement('p');
+  message.className = 'wui-error';
+  message.id = control.id + '-error';
+  message.textContent = control.type === 'checkbox' ? 'The terms have to be accepted.' : `${control.labels[0].textContent.replace('*', '').trim()} is required.`;
+  field.append(message);
+  control.setAttribute('aria-describedby', message.id);
+  control.setAttribute('aria-invalid', 'true');
+  return false;
+}
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const wrong = $$('[required]', form).filter((control) => !test(control));
+  $('[data-summary]').hidden = wrong.length === 0;
+  if (wrong.length) wrong[0].focus();
+  else say(`“${$('#o-title').value}” is saved.`);
+});
+form.addEventListener('change', (event) => event.target.matches('[aria-invalid]') && test(event.target));
+form.addEventListener('reset', () => { $$('.wui-error', form).forEach((node) => node.remove()); $$('[aria-invalid]', form).forEach((node) => node.removeAttribute('aria-invalid')); $('[data-summary]').hidden = true; });
+document.addEventListener('submit', (event) => {
+  if (event.target.method !== 'dialog') event.preventDefault();
+  else if (event.target.closest('#guide-window')) say('That was all. Thank you!');
+});
+
+document.addEventListener('change', ({ target }) => {
+  if (target.name === 'size') {
+    keep.set('size', target.value);
+    return look(() => { root.dataset.wuiSize = target.value; }, { target: target.parentElement });
+  }
+  if (target.name !== 'scheme') return;
+  keep.set('scheme', target.value);
+  look(() => { root.dataset.wuiScheme = target.value; }, { target: target.parentElement });
+});
+
+// ── The house: a real site gets these values from its server ──
+const SCENES = {
+  morning: { lamp: true, kitchen: true, coffee: true, dim: 80, warmth: 4000, blinds: 100, target: 21 },
+  day: { lamp: false, kitchen: false, hall: false, garden: false, blinds: 100, target: 20 },
+  evening: { lamp: true, hall: true, dim: 55, warmth: 2700, blinds: 20, target: 21.5 },
+  night: { lamp: false, kitchen: false, hall: false, playing: false, blinds: 0, target: 17, locked: true },
+  away: { lamp: false, kitchen: false, hall: false, fan: false, coffee: false, playing: false, target: 15, locked: true }
+};
+const now = { temp: 20.4, humidity: 46, co2: 640, outside: 6.5, solar: 1.8, use: 1.1, charge: 72, tank: 63, today: 7.4, song: 38, target: 21, locked: true, lamp: true, hall: true, playing: true };
+wui.live.on('*', (value, name) => {
+  now[name] = value;
+  if (name === 'scene') wui.live.set(SCENES[value] || {});
+});
+const drift = (name, step, min, max, digits = 1) => Number(Math.min(max, Math.max(min, now[name] + (Math.random() - 0.5) * 2 * step)).toFixed(digits));
+// Devices answer after a moment, except the garden lamp: what data-wui-send shows is real, only the devices are not.
+wui.way('http', (changes) => new Promise((resolve) => setTimeout(() => {
+  if (!('garden' in changes)) wui.live.set(changes);
+  resolve();
+}, 900)));
+setInterval(() => {
+  if (document.hidden || $('[data-view="home"]').hidden) return;
+  const heating = now.mode !== 'off' && now.temp < now.target;
+  const solar = drift('solar', 0.25, 0.2, 4.2);
+  const use = Number((0.35 + ['lamp', 'kitchen', 'hall', 'garden'].filter((name) => now[name]).length * 0.06 + (heating ? 1.4 : 0) + (now.coffee ? 0.9 : 0) + Math.random() * 0.1).toFixed(2));
+  wui.live.set({
+    temp: Number((now.temp + (heating ? 0.12 : -0.05)).toFixed(2)), humidity: drift('humidity', 0.6, 30, 70), co2: Math.round(drift('co2', 14, 420, 1500)), outside: drift('outside', 0.1, -5, 14),
+    solar, use, grid: 0, charge: Math.min(100, Math.max(5, now.charge + (solar - use) * 0.12)), tank: drift('tank', 0.3, 20, 100), today: now.today + use / 1800, song: now.playing ? (now.song + 1) % 100 : now.song
+  });
+}, 2000);
+
+// What a drop sends
+document.addEventListener('wui:drop', ({ detail }) => {
+  const { item, ...sent } = detail;
+  const place = document.querySelector('#drag-sent');
+  if (!place || !item.closest('#drag-a, #drag-b')) return;
+  place.textContent = JSON.stringify(sent, null, 1);
+  if (sent.to === 'bin') item.remove();
+});
+
+// Charts: a made-up wind, and movements once more.
+{
+  let wind = 7;
+  setInterval(() => {
+    if (document.hidden || !document.querySelector('#t-live')?.checkVisibility()) return;
+    wind = Math.max(1, wind + (Math.random() - 0.5) * 1.6);
+    wui.live.set({ 'demo.wind': Number(wind.toFixed(1)), 'demo.gust': Number((wind + 1 + Math.random() * 3).toFixed(1)) });
+  }, 700);
+  document.addEventListener('click', ({ target }) => {
+    if (!target.closest?.('[data-demo="replay"]')) return;
+    document.querySelectorAll('#moves figure').forEach(async (figure) => (await wui.chart(figure)).animate(true));
+  });
+}
+
+// ── Start ──
+if (names.includes(keep.get('theme'))) root.dataset.wuiTheme = keep.get('theme');
+if (['light', 'dark', 'auto'].includes(keep.get('scheme'))) root.dataset.wuiScheme = keep.get('scheme');
+if (['xs', 's', 'm', 'l', 'xl'].includes(keep.get('size'))) root.dataset.wuiSize = keep.get('size');
+$(`[name="size"][value="${root.dataset.wuiSize}"]`).checked = true;
+$(`[name="scheme"][value="${root.dataset.wuiScheme}"]`).checked = true;
+line('Oak table', 2);
+line('Chairs', 8);
+refresh();
+describe();
+page();

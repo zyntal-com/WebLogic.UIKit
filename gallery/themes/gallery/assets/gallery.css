@@ -1,0 +1,27 @@
+/* Only for the gallery's own pages. */
+.gallery-look select { width: auto; }
+.gallery-stats { margin: 0; --wui-min: 12rem; }
+.gallery-pair { --wui-min: 11.5rem; gap: 1rem; }
+.gallery-foot { margin-top: 1rem; }
+.gallery-form { max-width: 46rem; }
+.gallery-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.25rem; }
+.gallery-panel { padding: 1.25rem; }
+.gallery-panel h2 { text-transform: capitalize; }
+.gallery-parts { --wui-min: 20rem; }
+.menus-grid { --wui-min: min(18rem, 100%); align-items: start; }
+.charts-grid { --wui-min: min(24rem, 100%); }
+.charts-grid + :is(h2, .wui-page-head) { margin-top: 2.5rem; }
+.charts-wide { grid-column: 1 / -1; }
+.site-two { grid-auto-columns: minmax(8rem, 1fr); }
+.site-sent { min-height: 8rem; margin: 0; padding: 0.75rem; overflow: auto; border-radius: var(--wui-round-pop); background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface)); font-size: 0.8125rem; }
+.sizes-name { flex: 0 0 9rem; }
+#sizes-card .wui-input { width: 10em; }
+#sizes-card .wui-slide-choice { width: 9em; }
+.icons-search { margin-block-end: 1.5rem; }
+.icons-search > .wui-adorn { flex: 0 1 26rem; }
+@media (width >= 48rem) { .arrange-links { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; } .arrange-links > .wui-arrange-bar { grid-column: 1 / -1; } }
+/* "Copy code" beside the example that is pointed at */
+.code-bar { position: fixed; z-index: 90; box-shadow: var(--wui-pop); border-radius: var(--wui-round-button); background: var(--wui-raised); }
+.code-bar[hidden] { display: none; }
+.code-view { width: min(52rem, 100vw - 2rem); }
+.code-view pre { max-height: 60vh; margin: 0; overflow: auto; font-size: 0.8125em; white-space: pre; }

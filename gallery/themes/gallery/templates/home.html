@@ -1,0 +1,122 @@
+{layout:layouts/main}
+<ol class="wui-crumbs"><li>Harbour</li><li>Overview</li></ol>
+<div class="wui-page-head">
+  <h1>Good morning</h1>
+  <div class="wui-row">
+    <button class="wui-button wui-line" type="button" commandfor="filters" command="show-modal">Filters</button>
+    <button class="wui-button wui-icon-plus" type="button" commandfor="new-order" command="show-modal">New order</button>
+  </div>
+</div>
+
+<div class="wui-stack">
+  <dl class="wui-grid gallery-stats">
+    <div class="wui-card wui-stat"><dt>Revenue this month</dt><strong>482,900</strong><span class="wui-badge wui-success wui-dot">8.2% up</span></div>
+    <div class="wui-card wui-stat"><dt>Open orders</dt><strong>37</strong><span class="wui-badge wui-info wui-dot">5 new today</span></div>
+    <div class="wui-card wui-stat"><dt>Overdue</dt><strong>4</strong><span class="wui-badge wui-danger wui-dot">Needs you</span></div>
+    <div class="wui-card wui-stat"><dt>Stock used</dt><strong>71%</strong><progress class="wui-progress" value="71" max="100" aria-label="Stock used">71%</progress></div>
+  </dl>
+
+  <div class="wui-split">
+    <section class="wui-card">
+      <div class="wui-card-head">
+        <h2>Orders</h2>
+        <form id="bulk" class="wui-row" method="post" action="/part">
+          <span class="wui-muted"><span data-wui-count="orders">0</span> chosen</span>
+          <button class="wui-button wui-soft wui-small" type="button" data-demo="notify">Mark as paid</button>
+        </form>
+      </div>
+      <div class="wui-card-body">
+        <nav class="wui-tabs" data-wui="tabs" aria-label="Orders"><a class="wui-tab" href="#tab-all">All</a><a class="wui-tab" href="#tab-open">Open</a><a class="wui-tab" href="#tab-notes">Notes</a></nav>
+        <div id="tab-all">
+          <div class="wui-table-wrap" tabindex="0" role="region" aria-label="All orders">
+          <table class="wui-table wui-table-stack" id="orders" data-wui="table">
+            <thead><tr>
+              <th scope="col"><input class="wui-box" type="checkbox" aria-label="All orders"></th>
+              <th scope="col" aria-sort="descending"><a href="/?sort=number">Order</a></th>
+              <th scope="col"><a href="/?sort=customer">Customer</a></th>
+              <th scope="col">Status</th>
+              <th scope="col" class="wui-end"><a href="/?sort=amount">Amount</a></th>
+              <th scope="col"><span class="wui-sr">Actions</span></th>
+            </tr></thead>
+            <tbody>
+              <tr><td><input class="wui-box" type="checkbox" form="bulk" name="id" value="1048" aria-label="Order 1048"></td><td data-label="Order" class="wui-number">1048</td><td data-label="Customer">Lund Møbler</td><td data-label="Status"><span class="wui-badge wui-info">Open</span></td><td data-label="Amount" class="wui-end wui-number">12,400.00</td><td class="wui-end"><button class="wui-button wui-plain wui-neutral wui-square wui-small wui-icon-more" type="button" popovertarget="row-menu" data-wui="menu" aria-label="Order 1048"></button></td></tr>
+              <tr><td><input class="wui-box" type="checkbox" form="bulk" name="id" value="1047" aria-label="Order 1047" checked></td><td data-label="Order" class="wui-number">1047</td><td data-label="Customer">Fjord Outdoor</td><td data-label="Status"><span class="wui-badge wui-danger">Overdue</span></td><td data-label="Amount" class="wui-end wui-number">3,980.50</td><td></td></tr>
+              <tr><td><input class="wui-box" type="checkbox" form="bulk" name="id" value="1046" aria-label="Order 1046"></td><td data-label="Order" class="wui-number">1046</td><td data-label="Customer">Café Nord</td><td data-label="Status"><span class="wui-badge wui-success">Paid</span></td><td data-label="Amount" class="wui-end wui-number">860.00</td><td></td></tr>
+              <tr><td><input class="wui-box" type="checkbox" form="bulk" name="id" value="1045" aria-label="Order 1045"></td><td data-label="Order" class="wui-number">1045</td><td data-label="Customer">Birk &amp; Søn</td><td data-label="Status"><span class="wui-badge wui-warning">Draft</span></td><td data-label="Amount" class="wui-end wui-number">21,150.00</td><td></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="wui-row wui-spread gallery-foot">
+            <small class="wui-muted">1 to 4 of 128</small>
+            <nav aria-label="Pages"><ul class="wui-pager"><li><a class="wui-icon-left" href="/" aria-label="Previous"></a></li><li><a href="/">1</a></li><li><a href="/" aria-current="page">2</a></li><li><a href="/">3</a></li><li><span>…</span></li><li><a href="/">32</a></li><li><a class="wui-icon-right" href="/" aria-label="Next"></a></li></ul></nav>
+          </div>
+        </div>
+        <div id="tab-open"><p>Only the open orders.</p></div>
+        <div id="tab-notes"><p>Nothing written down yet.</p></div>
+      </div>
+    </section>
+
+    <div class="wui-stack">
+      <section class="wui-card">
+        <div class="wui-card-head"><h2>Quick order</h2></div>
+        <div class="wui-card-body">
+          <form class="wui-form" data-gallery-quick>
+            <div class="wui-field"><label class="wui-label" for="q-name">Customer <span class="wui-required">*</span></label><input class="wui-input" id="q-name" name="name" value="Skovgaard"></div>
+            <div class="wui-field"><label class="wui-label" for="q-mail">E-mail</label><input class="wui-input wui-invalid" id="q-mail" name="mail" type="email" value="anna@skov" aria-invalid="true" aria-describedby="q-mail-e"><p class="wui-error" id="q-mail-e">Enter a full address, such as anna@skovgaard.dk.</p></div>
+            <div class="wui-grid gallery-pair">
+              <div class="wui-field"><label class="wui-label" for="q-type">Type</label><select class="wui-input" id="q-type" name="type"><option>Invoice</option><option>Offer</option><option>Credit note</option></select></div>
+              <div class="wui-field"><label class="wui-label" for="q-date">Deliver on</label><div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" id="q-date" name="date" value="2026-12-29"></div></div>
+            </div>
+            <div class="wui-field"><label class="wui-label" for="q-city">City</label><div class="wui-pick" data-wui="pick"><select class="wui-input" id="q-city" name="city"><option value="">Choose a city</option><option>Aalborg</option><option>Aarhus</option><option>Esbjerg</option><option>Herning</option><option selected>København</option><option>Odense</option><option>Randers</option><option>Ribe</option><option>Skagen</option></select></div></div>
+            <div class="wui-field"><label class="wui-label" for="q-amount">Amount</label><div class="wui-group"><span class="wui-affix">DKK</span><input class="wui-input wui-count" id="q-amount" name="amount" type="number" value="1250"></div></div>
+            <div class="wui-field" data-wui="range"><label class="wui-label" for="q-off">Discount: <output>15</output>%</label><input class="wui-range" id="q-off" name="off" type="range" min="0" max="50" value="15"></div>
+            <fieldset class="wui-field"><legend class="wui-label">Send by</legend><div class="wui-segment"><label><input type="radio" name="by" checked> Post</label><label><input type="radio" name="by"> Van</label><label><input type="radio" name="by"> Pick-up</label></div></fieldset>
+            <div class="wui-field wui-choices" data-wl-field="alerts">
+              <div class="wui-check"><input class="wui-box" type="checkbox" id="q-gift" checked><label for="q-gift">Wrap it as a gift</label></div>
+              <div class="wui-check"><input class="wui-box wui-switch" type="checkbox" role="switch" id="q-alert" name="alert" checked data-wl-save="/save"><label for="q-alert">Tell me when it is paid</label> <span data-wl-save-status></span></div>
+            </div>
+            <div class="wui-actions"><button class="wui-button" type="button" data-demo="notify">Create</button><button class="wui-button wui-plain wui-neutral" type="reset">Reset</button></div>
+          </form>
+        </div>
+      </section>
+      <div class="wui-alert wui-warning"><div><strong>Post is slow this week.</strong> Orders sent today arrive on Wednesday.</div></div>
+    </div>
+  </div>
+
+  <div class="wui-grid">
+    <section class="wui-card">
+      <div class="wui-card-head"><h2>Buttons</h2></div>
+      <div class="wui-card-body wui-stack">
+        <div class="wui-row"><button class="wui-button" type="button">Solid</button><button class="wui-button wui-soft" type="button">Soft</button><button class="wui-button wui-line" type="button">Line</button><button class="wui-button wui-plain" type="button">Plain</button></div>
+        <div class="wui-row"><button class="wui-button wui-success wui-small" type="button">Paid</button><button class="wui-button wui-warning wui-small" type="button">Wait</button><button class="wui-button wui-danger wui-small" type="button">Delete</button><button class="wui-button wui-info wui-soft wui-small" type="button">More</button><button class="wui-button wui-neutral wui-small" type="button">Neutral</button></div>
+        <div class="wui-row"><button class="wui-button" type="button" aria-busy="true">Saving</button><button class="wui-button" type="button" disabled>Not now</button></div>
+      </div>
+    </section>
+    <section class="wui-card" data-wl-widget="clock" id="live">
+      {partial:templates/part}
+    </section>
+    <div class="wui-accordion">
+      <details name="faq" open><summary>When is it sent?</summary><div>The same day if you order before noon.</div></details>
+      <details name="faq"><summary>Can it be changed?</summary><div>Yes, until it is packed.</div></details>
+      <details name="faq"><summary>Who can see it?</summary><div>Everyone in the shop.</div></details>
+    </div>
+  </div>
+</div>
+
+<div class="wui-menu" id="row-menu" popover><button class="wui-icon-edit" type="button">Edit</button><button class="wui-icon-upload" type="button">Send again</button><hr><button class="wui-icon-trash wui-danger" type="button">Delete</button></div>
+
+<dialog class="wui-dialog" id="new-order" aria-labelledby="new-order-t">
+  <div class="wui-dialog-head"><h2 id="new-order-t">New order</h2><button class="wui-close" type="button" commandfor="new-order" command="close" aria-label="Close"></button></div>
+  <div class="wui-dialog-body wui-form">
+    <div class="wui-field"><label class="wui-label" for="d-name">Title</label><input class="wui-input" id="d-name"></div>
+    <div class="wui-field"><label class="wui-label" for="d-note">Note</label><textarea class="wui-input" id="d-note"></textarea></div>
+  </div>
+  <div class="wui-dialog-foot"><button class="wui-button wui-line" type="button" commandfor="new-order" command="close">Cancel</button><button class="wui-button" type="button" data-demo="notify">Create</button></div>
+</dialog>
+<dialog class="wui-dialog wui-drawer" id="filters" aria-labelledby="filters-t">
+  <div class="wui-dialog-head"><h2 id="filters-t">Filters</h2><button class="wui-close" type="button" commandfor="filters" command="close" aria-label="Close"></button></div>
+  <div class="wui-dialog-body wui-choices">
+    <label class="wui-option-card"><input class="wui-box" type="radio" name="f" checked><span><strong>All orders</strong><br><small class="wui-muted">Everything since 2019</small></span></label>
+    <label class="wui-option-card"><input class="wui-box" type="radio" name="f"><span><strong>Mine</strong><br><small class="wui-muted">Only what I created</small></span></label>
+  </div>
+</dialog>

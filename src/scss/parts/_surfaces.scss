@@ -1,0 +1,186 @@
+@use "../core/mixins" as *;
+
+@mixin rules {
+  .wui-card {
+    position: relative;
+    min-width: 0;
+    @include box;
+
+    @include when(surface-style, frame) {
+      outline: var(--wui-box-line) solid var(--wui-line);
+      outline-offset: 3px;
+    }
+
+    @include when(surface-style, tonal) {
+      border-color: transparent;
+    }
+
+    @include when(surface-style, fold) {
+      border-color: transparent;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        border: solid;
+        border-width: 0.7rem;
+        border-color: var(--wui-page) var(--wui-page) var(--wui-tone-edge) var(--wui-tone-edge);
+      }
+
+      &:dir(rtl)::after {
+        border-color: var(--wui-page) var(--wui-tone-edge) var(--wui-tone-edge) var(--wui-page);
+      }
+    }
+  }
+
+  .wui-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+    padding: space(4) space(5) 0;
+
+    > :is(h2, h3, h4) {
+      margin: 0;
+      font-size: 1.125em;
+    }
+
+    @include when(surface-style, fold) {
+      padding-inline-end: space(8);
+    }
+  }
+
+  .wui-card-body {
+    padding: space(4) space(5) space(5);
+  }
+
+  .wui-card-foot {
+    padding: space(3) space(5);
+  }
+
+  .wui-stat {
+    container-type: inline-size; // the number shrinks before it leaves the box
+    display: grid;
+    gap: space(1);
+    justify-items: start;
+    align-content: start;
+    padding: space(4) space(5);
+
+    dt,
+    > :first-child {
+      color: var(--wui-muted);
+      font-size: 0.875em;
+      font-weight: var(--wui-label-weight);
+      letter-spacing: var(--wui-label-track);
+      text-transform: var(--wui-label-case);
+    }
+
+    strong {
+      font: var(--wui-head-weight) min(1em * pow(var(--wui-ratio), 3.4), 19cqi) / 1.15 var(--wui-font-number);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wui-alert {
+    display: flex;
+    gap: space(3);
+    align-items: start;
+    padding: space(3.5) space(4);
+    border: var(--wui-box-line) solid var(--wui-tone-edge);
+    border-inline-start-width: max(4px, var(--wui-box-line));
+    border-inline-start-color: var(--wui-tone);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-tone-soft);
+    color: var(--wui-ink);
+
+    &::before {
+      @include icon(info, 1.4em);
+
+      color: var(--wui-tone-text);
+    }
+
+    &.wui-success::before {
+      mask-image: url("icons/check.svg");
+    }
+
+    &:is(.wui-danger, .wui-warning)::before {
+      mask-image: url("icons/warning.svg");
+    }
+
+    > :last-child,
+    p:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .wui-progress {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: max(0.5rem, calc(var(--wui-control) * 0.22));
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--wui-round-small);
+    background: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+
+    &::-webkit-progress-bar {
+      background: none;
+    }
+
+    &::-webkit-progress-value {
+      background: var(--wui-tone);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--wui-tone);
+    }
+  }
+
+  .wui-accordion {
+    align-self: start;
+    overflow: hidden;
+    @include box;
+
+    details + details {
+      border-block-start: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: calc(var(--wui-control) * 1.15);
+      padding: space(2) space(5);
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        @include icon(chevron, 1em);
+        @include motion(rotate);
+      }
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+    }
+
+    details[open] > summary::after {
+      rotate: 180deg;
+    }
+
+    details > div {
+      padding: 0 space(5) space(4);
+    }
+  }
+}

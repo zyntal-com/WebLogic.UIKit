@@ -1,0 +1,100 @@
+@use "mixins" as *;
+
+// Plain HTML inside .wui already looks finished.
+@mixin rules {
+  .wui,
+  .wui *,
+  .wui ::before,
+  .wui ::after {
+    box-sizing: border-box;
+  }
+
+  .wui {
+    margin: 0;
+    background-color: var(--wui-page);
+    background-image: var(--wui-page-image);
+    color: var(--wui-ink);
+    overflow-wrap: anywhere; // long addresses and words stay inside
+    font: 400 var(--wui-text) / var(--wui-leading) var(--wui-font);
+    font-variant-numeric: lining-nums;
+    accent-color: var(--wui-accent);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  // An area with its own theme or scheme: text colour and type are inherited as finished values, so set them again.
+  .wui [data-wui-theme],
+  .wui [data-wui-scheme] {
+    color: var(--wui-ink);
+  }
+
+  .wui [data-wui-theme] {
+    font: 400 var(--wui-text) / var(--wui-leading) var(--wui-font);
+    accent-color: var(--wui-accent);
+  }
+
+  .wui :where(h1, h2, h3, h4) {
+    margin: 0 0 space(3);
+    font-family: var(--wui-font-head);
+    font-weight: var(--wui-head-weight);
+    line-height: 1.2;
+    letter-spacing: var(--wui-head-track);
+    text-transform: var(--wui-head-case);
+    text-wrap: balance;
+  }
+
+  @for $i from 1 through 4 {
+    .wui :where(h#{$i}, .wui-h#{$i}) {
+      font-size: calc(1em * pow(var(--wui-ratio), #{4.5 - $i}));
+    }
+  }
+
+  .wui :where(p, ul, ol, dl, pre, blockquote) {
+    margin: 0 0 space(4);
+  }
+
+  .wui :where(a) {
+    color: var(--wui-tone-text);
+    text-underline-offset: 0.18em;
+  }
+
+  .wui :where(small) {
+    font-size: 0.875em;
+  }
+
+  .wui :where(code, kbd, pre) {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.9375em;
+  }
+
+  .wui :where(hr) {
+    margin: space(6) 0;
+    border: 0;
+    border-top: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui :where(img, svg, video) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .wui :focus-visible {
+    @include focus-ring;
+  }
+
+  .wui [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important; // conditional fields: no class may show them
+  }
+
+  .wui-muted {
+    color: var(--wui-muted);
+  }
+
+  .wui-number {
+    font-family: var(--wui-font-number);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .wui-sr {
+    @include hidden-text;
+  }
+}

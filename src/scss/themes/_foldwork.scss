@@ -1,0 +1,47 @@
+@use "../core/theme" as *;
+
+// Folded paper: flat planes in close tints, a folded corner on every card, no outlines.
+@mixin rules {
+  @include theme(
+    "foldwork",
+    $colours: (
+      page: (#dcebe7, #112020),
+      surface: (#eef6f3, #1a2e2d),
+      raised: (#ffffff, #223a38),
+      ink: (#123331, #ddf0ec),
+      muted: (#44645f, #98b8b1),
+      line: (#b5d0c9, #375650),
+      field: (#ffffff, #132423),
+      field-line: (#5f847c, #6d938b),
+      accent: (#9a3a4e, #f6a3b1),
+      on-accent: (#ffffff, #40060f),
+      second: (#6b5200, #e5c75f),
+      on-second: (#ffffff, #281e00)
+    ),
+    $character: (
+      chart-line: 2.5px,
+      chart-round: 0px,
+      chart-fill: 0.5,
+      cap: butt,
+      ratio: 1.25,
+      font: ("Trebuchet MS", "Segoe UI", system-ui, sans-serif),
+      head-weight: 700,
+      head-track: -0.02em,
+      control: 2.375rem,
+      round-box: 0px,
+      round-field: 0px,
+      round-button: 0px,
+      round-small: 0px,
+      box-line: 1px,
+      field-width: 0 0 0 4px,
+      button-line: 0px,
+      raise: none,
+      pop: (10px 10px 0 -2px color-mix(in oklab, var(--wui-ink) 18%, transparent)),
+      surface-style: fold,
+      tabs: folder,
+      table: cards,
+      mark: fill,
+      speed: 120ms
+    )
+  );
+}

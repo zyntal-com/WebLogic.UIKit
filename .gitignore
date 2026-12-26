@@ -1,0 +1,16 @@
+node_modules/
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.DS_Store
+__pycache__/
+
+gallery/data/
+gallery/themes/weblogic-ui/
+
+# Planning notes, and the checks of the sample shop that is not published yet
+docs/plan.md
+docs/design-notes.md
+checks/showcase.mjs

@@ -1,0 +1,223 @@
+@use "../core/mixins" as *;
+
+// Lines between things, in the theme's own line. Two ways:
+//   wui-divided    on a card, dialog, drawer, widget or guide, or on a section or the whole page: a line under every head and
+//                  over every foot inside it. wui-undivided takes them away again. On a menu, a list, a stack or a row: lines
+//                  between its parts.
+//   <hr>           a line where you put it; standing in a row or a toolbar. <div class="wui-divider">or</div> has words in it.
+@mixin rules {
+  .wui-divided {
+    --wui-divide: 1;
+  }
+
+  .wui-undivided {
+    --wui-divide: 0;
+  }
+
+  .wui {
+    --wui-rule: max(1px, var(--wui-box-line)); // some themes draw their boxes without a line; a divider is always seen
+  }
+
+  .wui-card-head,
+  .wui-dialog-head {
+    border-block-end: calc(var(--wui-rule) * var(--wui-divide, 0)) var(--wui-line-style) var(--wui-line);
+    padding-block-end: calc(var(--wui-space) * 3 * var(--wui-divide, 0));
+  }
+
+  .wui-card-foot {
+    border-block-start: calc(var(--wui-rule) * var(--wui-divide, 1)) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-dialog-foot,
+  .wui-guide-foot {
+    border-block-start: calc(var(--wui-rule) * var(--wui-divide, 0)) var(--wui-line-style) var(--wui-line);
+    padding-block-start: calc(var(--wui-space) * (3 + var(--wui-divide, 0)));
+  }
+
+  // Folded, a widget is only its head.
+  .wui-widget[data-collapsed]:not([popover]) > .wui-card-head {
+    border-block-end-width: 0;
+  }
+
+  // ── Between the parts ──
+  :is(.wui-menu, .wui-nav, .wui-stack, .wui-timeline, .wui-menu-links, .wui-items).wui-divided > * + *,
+  .wui-menubar.wui-divided:not([data-shown="bar"], [data-shown="mega"]) > li + li {
+    border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-stack.wui-divided > * + * {
+    padding-block-start: space(5);
+  }
+
+  .wui-row.wui-divided > * + *,
+  .wui-menubar.wui-divided:is([data-shown="bar"], [data-shown="mega"]) > li + li {
+    border-inline-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+    padding-inline-start: space(2);
+  }
+
+  // ── A line of its own ──
+  .wui-divider {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    height: auto;
+    margin-block: space(5);
+    border: 0;
+    background: none;
+    color: var(--wui-muted);
+    font-size: 0.9375em;
+
+    // With an icon class the icon stands between the lines, so the lines are drawn by the box itself.
+    &:not(hr) {
+      background: linear-gradient(var(--wui-line), var(--wui-line)) center / 100% var(--wui-rule) no-repeat;
+      justify-content: center;
+
+      > * {
+        padding-inline: space(3);
+        background: var(--wui-divider-on, var(--wui-surface));
+      }
+    }
+
+    &.wui-divider-start {
+      justify-content: start;
+
+      > * {
+        padding-inline-start: 0;
+      }
+    }
+  }
+
+  hr.wui-divider {
+    border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+  }
+
+  hr.wui-divider-dashed {
+    border-block-start-style: dashed;
+  }
+
+  hr.wui-divider-thick {
+    border-block-start: max(3px, var(--wui-rule) * 2) solid var(--wui-tone);
+  }
+
+  hr.wui-divider-fade {
+    height: var(--wui-rule);
+    border: 0;
+    background: linear-gradient(to right, transparent, var(--wui-field-line), transparent);
+
+    @media (forced-colors: active) {
+      border-block-start: 1px solid;
+    }
+  }
+
+  // Standing: between buttons in a row, and between the entries of a lying menu.
+  .wui-row > hr,
+  .wui-tools > hr,
+  .wui-tabs > hr,
+  .wui-menubar:is([data-shown="bar"], [data-shown="mega"]) > li > hr {
+    flex: none;
+    align-self: stretch;
+    width: 0;
+    height: auto;
+    min-height: 1.5rem;
+    margin: 0 space(1);
+    border: 0;
+    border-inline-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+  }
+
+  .wui-menubar:not([data-shown="bar"], [data-shown="mega"]) > li > hr,
+  .wui-menubar [data-level] > li > hr {
+    margin: space(1) var(--wui-pad);
+  }
+
+  // ── Groups: a name over its entries, in page menus, in the plain wui-nav and in dropdowns ──
+  .wui-menubar li > strong:only-child,
+  .wui-menubar strong.wui-menu-group-name,
+  .wui-nav > li > strong {
+    display: block;
+    padding: space(3) var(--wui-pad) space(1);
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .wui-nav > li > ul,
+  .wui-menubar .wui-menu-group {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-nav > li > ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-menubar li + li > strong.wui-menu-group-name,
+  .wui-nav > li + li > strong {
+    margin-block-start: space(1);
+  }
+
+  .wui .wui-menubar div.wui-menu-group-name > .wui-menu-entry {
+    min-height: max(1.75rem, var(--wui-control) * 0.8);
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    font-weight: 650;
+
+    &::after {
+      @include icon(chevron, 1em);
+      @include motion(rotate);
+
+      margin-inline-start: auto;
+    }
+
+    &[aria-expanded="false"]::after {
+      rotate: -90deg;
+    }
+
+    &:dir(rtl)[aria-expanded="false"]::after {
+      rotate: 90deg;
+    }
+  }
+
+  // Lying, a group stands with its name above its row.
+  .wui-menubar:is([data-shown="bar"], [data-shown="mega"]) > li:has(> .wui-menu-group) {
+    display: grid;
+
+    > strong,
+    > .wui-menu-group-name {
+      padding-block: 0;
+    }
+
+    > .wui-menu-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1);
+
+      > li {
+        display: flex;
+      }
+    }
+  }
+
+  // Icons only: the names would not fit, a line does.
+  .wui-menubar[data-shown="rail"] > li:has(> .wui-menu-group) {
+    > .wui-menu-group-name {
+      @include hidden-text;
+    }
+
+    > .wui-menu-group {
+      display: grid;
+      gap: space(1);
+    }
+
+    + li,
+    &:not(:first-child) {
+      border-block-start: var(--wui-rule) var(--wui-line-style) var(--wui-line);
+      padding-block-start: space(1);
+    }
+  }
+}

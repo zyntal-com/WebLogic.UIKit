@@ -1,0 +1,52 @@
+@use "../core/theme" as *;
+
+// Architect's drawing: hairlines, a faint grid behind the page, small spaced capitals.
+@mixin rules {
+  @include theme(
+    "planroom",
+    $colours: (
+      page: (#eaf0f7, #0c2039),
+      surface: (#f8fafd, #102848),
+      raised: (#ffffff, #163256),
+      ink: (#123057, #dceaff),
+      muted: (#47658c, #9db9dd),
+      line: (#93acca, #3f669a),
+      field: (#ffffff, #0c2039),
+      field-line: (#5f7fa8, #6f95c8),
+      accent: (#14509c, #9cc7ff),
+      on-accent: (#ffffff, #052145),
+      second: (#a5381d, #ffb199),
+      on-second: (#ffffff, #3a0c00)
+    ),
+    $character: (
+      chart-line: 1.25px,
+      chart-round: 0px,
+      chart-fill: 0.1,
+      cap: butt,
+      font: ("Century Gothic", "Avenir Next", Avenir, Futura, "Segoe UI", sans-serif),
+      text: 0.9375rem,
+      ratio: 1.2,
+      font-number: (ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace),
+      head-weight: 400,
+      head-track: 0.02em,
+      label-weight: 500,
+      label-case: uppercase,
+      label-track: 0.1em,
+      label-size: 0.75em,
+      button-weight: 500,
+      control: 2.25rem,
+      round-box: 0px,
+      round-field: 0px,
+      round-button: 0px,
+      round-small: 0px,
+      raise: none,
+      pop: (0 0 0 4px color-mix(in oklab, var(--wui-page) 70%, transparent)),
+      page-image: (repeating-linear-gradient(0deg, color-mix(in oklab, var(--wui-line) 30%, transparent) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, color-mix(in oklab, var(--wui-line) 30%, transparent) 0 1px, transparent 1px 24px)),
+      surface-style: frame,
+      tabs: folder,
+      table: grid,
+      mark: bar,
+      focus: 2px
+    )
+  );
+}

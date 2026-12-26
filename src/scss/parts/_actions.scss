@@ -1,0 +1,200 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+@mixin rules {
+  .wui-button {
+    display: inline-flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: center;
+    min-height: var(--wui-control);
+    padding: 0.3em calc(var(--wui-pad) * 1.35);
+    border: var(--wui-button-line) solid var(--wui-button-edge, var(--wui-tone));
+    border-radius: var(--wui-round-button);
+    background: var(--wui-tone) var(--wui-gloss);
+    box-shadow: var(--wui-button-depth);
+    color: var(--wui-on-tone);
+    font: inherit;
+    font-weight: var(--wui-button-weight);
+    font-family: var(--wui-font);
+    letter-spacing: var(--wui-label-track);
+    text-transform: var(--wui-label-case);
+    line-height: 1.2;
+    overflow-wrap: break-word; // a word is only cut when it has a line of its own and still does not fit
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    @include motion(background-color, border-color, box-shadow, transform);
+
+    &:hover {
+      background-color: var(--wui-tone-hover);
+    }
+
+    &:active {
+      transform: var(--wui-press);
+      box-shadow: none;
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    &[aria-busy="true"]::before {
+      content: "";
+      width: 1em;
+      height: 1em;
+      border: 2px solid currentcolor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: wui-turn 900ms linear infinite;
+    }
+  }
+
+  // A button that stays on: aria-pressed="true".
+  .wui-button[aria-pressed="true"],
+  .wui-button[aria-current="page"] {
+    border-color: var(--wui-button-edge, var(--wui-tone));
+    background-color: var(--wui-tone);
+    color: var(--wui-on-tone);
+  }
+
+  .wui-soft:not([aria-pressed="true"], [aria-current="page"]) {
+    border-color: var(--wui-button-edge, transparent);
+    background-color: var(--wui-tone-soft);
+    background-image: none;
+    color: var(--wui-tone-text);
+
+    &:hover {
+      background-color: var(--wui-tone-soft-hover);
+    }
+  }
+
+  .wui-line:not([aria-pressed="true"], [aria-current="page"]) {
+    border-color: var(--wui-button-edge, var(--wui-tone-edge));
+    background-color: var(--wui-surface);
+    background-image: none;
+    color: var(--wui-tone-text);
+
+    &:hover {
+      background-color: var(--wui-tone-soft);
+    }
+  }
+
+  .wui-plain:not([aria-pressed="true"], [aria-current="page"]) {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    color: var(--wui-tone-text);
+
+    &:hover {
+      background-color: var(--wui-tone-soft);
+    }
+  }
+
+  .wui-small {
+    min-height: calc(var(--wui-control) * 0.8);
+    padding-inline: var(--wui-pad);
+    font-size: 0.875em;
+  }
+
+  .wui-large {
+    min-height: calc(var(--wui-control) * 1.2);
+    font-size: 1.125em;
+  }
+
+  .wui-square {
+    width: var(--wui-control);
+    padding-inline: 0;
+
+    &.wui-small {
+      width: calc(var(--wui-control) * 0.8);
+    }
+  }
+
+  // Joined buttons
+  .wui-join {
+    display: inline-flex;
+
+    max-width: 100%;
+
+    > * {
+      min-width: 0;
+    }
+
+    > :not(:first-child) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    > :not(:last-child) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    > :is(:hover, :focus-visible, [aria-pressed="true"]) {
+      position: relative;
+      z-index: 1;
+    }
+
+    > * + * {
+      margin-inline-start: calc(var(--wui-button-line) * -1);
+    }
+  }
+
+  .wui-badge {
+    display: inline-flex;
+    gap: space(1.5);
+    align-items: center;
+    padding: 0.15em 0.6em;
+    border: 1px solid var(--wui-tone-edge);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font-size: 0.8125em;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .wui-dot::before {
+    content: "";
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--wui-tone);
+  }
+
+  .wui-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25em;
+    height: 2.25em;
+    flex: none;
+    border-radius: var(--wui-round-knob);
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+    font-size: 0.875em;
+    font-weight: 700;
+  }
+
+  @each $name in settings.$icons {
+    .wui-icon-#{$name}::before {
+      @include icon($name);
+    }
+  }
+
+  :is(.wui-icon-left, .wui-icon-right):dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  @keyframes wui-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}

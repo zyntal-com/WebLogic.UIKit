@@ -1,0 +1,205 @@
+@use "../core/mixins" as *;
+
+@mixin rules {
+  .wui-check {
+    display: flex;
+    gap: space(2.5);
+    align-items: start;
+    width: fit-content;
+    padding-block: space(1);
+    line-height: 1.4;
+    cursor: pointer;
+
+    label {
+      cursor: inherit;
+    }
+
+    > div {
+      min-width: 0;
+    }
+  }
+
+  .wui-choices {
+    display: grid;
+    gap: space(1);
+  }
+
+  .wui-box {
+    vertical-align: middle;
+    --size: max(1.25rem, calc(var(--wui-control) * 0.5));
+
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: var(--size);
+    height: var(--size);
+    margin: calc((1.4em - var(--size)) / 2) 0 0;
+    border: max(1.5px, var(--wui-button-line)) solid var(--wui-field-line);
+    border-radius: min(var(--wui-round-small), 0.4rem);
+    background: var(--wui-field);
+    box-shadow: var(--wui-field-depth);
+    color: var(--wui-on-tone);
+    cursor: pointer;
+    @include motion(background-color, border-color);
+
+    &:hover {
+      border-color: var(--wui-tone);
+    }
+
+    &[type="radio"] {
+      border-radius: 50%;
+    }
+
+    &:checked,
+    &[type="checkbox"]:indeterminate {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone);
+    }
+
+    &:checked::before {
+      content: "";
+      width: calc(var(--size) * 0.3);
+      height: calc(var(--size) * 0.55);
+      margin-top: -12%;
+      border: solid currentcolor;
+      border-width: 0 0.15em 0.15em 0;
+      rotate: 45deg;
+    }
+
+    &[type="checkbox"]:indeterminate::before {
+      content: "";
+      width: calc(var(--size) * 0.5);
+      border-top: 0.15em solid;
+    }
+
+    &[type="radio"]:checked::before {
+      width: calc(var(--size) * 0.4);
+      height: calc(var(--size) * 0.4);
+      margin: 0;
+      border: 0;
+      border-radius: 50%;
+      background: currentcolor;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--wui-danger);
+      box-shadow: 0 0 0 1px var(--wui-danger);
+    }
+
+    // The browser would paint our colours away: let it draw its own.
+    @media (forced-colors: active) {
+      appearance: auto;
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+
+  .wui-switch {
+    --height: max(1.5rem, calc(var(--wui-control) * 0.6));
+
+    place-content: center start;
+    width: calc(var(--height) * 1.8);
+    height: var(--height);
+    margin-top: calc((1.4em - var(--height)) / 2);
+    padding: 0 3px;
+    border-radius: var(--wui-round-knob);
+    background: color-mix(in oklab, var(--wui-ink) 16%, var(--wui-field));
+
+    &::before,
+    &:checked::before {
+      content: "";
+      width: calc(var(--height) - 11px);
+      height: calc(var(--height) - 11px);
+      margin: 0;
+      border: 0;
+      border-radius: var(--wui-round-knob);
+      background: var(--wui-ink);
+      rotate: none;
+      @include motion(translate, background-color);
+    }
+
+    &:checked::before {
+      background: currentcolor;
+      translate: calc(var(--height) * 0.8) 0;
+    }
+
+    &:checked:dir(rtl)::before {
+      translate: calc(var(--height) * -0.8) 0;
+    }
+
+    // Some of several are on: in the middle, neither on nor off.
+    &[type="checkbox"]:indeterminate {
+      background: color-mix(in oklab, var(--wui-tone) 55%, var(--wui-field));
+
+      &::before {
+        width: calc(var(--height) - 11px);
+        border: 0;
+        background: var(--wui-on-tone);
+        translate: calc(var(--height) * 0.4) 0;
+      }
+
+      &:dir(rtl)::before {
+        translate: calc(var(--height) * -0.4) 0;
+      }
+    }
+  }
+
+  // Three looks of the same radio group: a row of buttons, cards, stars.
+  .wui-segment {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    padding: 3px;
+    border: var(--wui-button-line) solid var(--wui-line);
+    border-radius: var(--wui-round-button);
+    background: color-mix(in oklab, var(--wui-ink) 6%, var(--wui-surface));
+
+    label {
+      display: inline-flex;
+      gap: space(1.5);
+      align-items: center;
+      min-height: calc(var(--wui-control) - 8px);
+      padding: 0 min(var(--wui-pad) * 1.1, 4vw);
+      border-radius: var(--wui-round-knob);
+      font-weight: 600;
+      overflow-wrap: break-word;
+      cursor: pointer;
+
+      &:has(:checked) {
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+
+      &:has(:focus-visible) {
+        @include focus-ring;
+      }
+    }
+
+    input {
+      @include hidden-text;
+    }
+  }
+
+  .wui-option-card {
+    display: flex;
+    gap: space(3);
+    align-items: start;
+    padding: space(4);
+    cursor: pointer;
+    @include box;
+
+    &:has(:checked) {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+      box-shadow: inset 0 0 0 1px var(--wui-tone);
+    }
+  }
+}

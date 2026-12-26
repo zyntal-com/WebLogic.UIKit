@@ -1,0 +1,658 @@
+@use "../core/mixins" as *;
+
+// Overviews of many things at once: a console, the addresses of a network, Wi-Fi channels.
+@mixin rules {
+  // ── What they share ──
+  .wui-overview-head {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+
+    // The legend stands between name and tools, or below both where there is no room.
+    > .wui-filters {
+      flex: 1 1 auto;
+      margin-inline-start: space(2);
+
+      @container (width < 42rem) {
+        flex-basis: 100%;
+        order: 1;
+        margin-inline-start: 0;
+
+        > button {
+          flex: 1 0 auto;
+          justify-content: center;
+        }
+      }
+    }
+
+    @container (width < 42rem) {
+      flex-wrap: wrap;
+    }
+  }
+
+  .wui-overview-table {
+    max-height: 24rem;
+    overflow: auto;
+    overflow-wrap: break-word; // the box scrolls: a name is not cut into letters
+
+    thead th {
+      position: sticky;
+      z-index: 1;
+      inset-block-start: 0;
+      background: var(--wui-surface);
+    }
+
+    tbody th {
+      font-weight: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // A legend that filters: a sample, a word, how many.
+  .wui-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1.5);
+  }
+
+  .wui-filter {
+    display: inline-flex;
+    gap: space(1.5);
+    align-items: center;
+    min-height: max(1.75rem, calc(var(--wui-control) * 0.8));
+    padding: 0 space(2.5);
+    border: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+    font: inherit;
+    font-size: 0.875em;
+    cursor: pointer;
+    @include motion(background-color, border-color);
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+
+    > i {
+      display: inline-flex;
+      flex: none;
+      color: var(--wui-tone-text);
+    }
+
+    > b {
+      color: var(--wui-muted);
+      font-family: var(--wui-font-number);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone-soft);
+      box-shadow: inset 0 0 0 1px var(--wui-tone);
+      color: var(--wui-tone-text);
+
+      > b {
+        color: inherit;
+      }
+    }
+  }
+
+  // ── Console ──
+  .wui-log {
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    container-type: inline-size;
+  }
+
+  .wui-log-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+  }
+
+  .wui-log-search {
+    position: relative;
+    display: flex;
+    flex: 1 1 8rem;
+    align-items: center;
+
+    &::before {
+      position: absolute;
+      inset-inline-start: var(--wui-pad);
+      color: var(--wui-muted);
+      pointer-events: none;
+    }
+
+    > input {
+      width: 100%;
+      min-width: 0;
+      min-height: max(1.75rem, calc(var(--wui-control) * 0.8));
+      padding-block: 0;
+      padding-inline-start: calc(var(--wui-pad) + 1.75em);
+      font-size: 0.9375em;
+    }
+
+    > input:not(:placeholder-shown) {
+      padding-inline-end: 8.5em;
+    }
+  }
+
+  .wui-log-hits {
+    position: absolute;
+    inset-inline-end: 2.25em;
+    color: var(--wui-muted);
+    font-size: 0.8125em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+
+    :placeholder-shown + & {
+      display: none; // the levels already say how many
+    }
+  }
+
+  .wui-log-tools {
+    display: flex;
+    gap: space(2);
+
+    > button {
+      min-width: max(1.75rem, calc(var(--wui-control) * 0.8));
+      min-height: max(1.75rem, calc(var(--wui-control) * 0.8));
+      padding: 0 space(1.5);
+      font-size: 0.875em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .wui-log[data-paused] .wui-icon-play {
+    border-color: var(--wui-warning);
+    background: color-mix(in oklab, var(--wui-warning) 14%, var(--wui-surface));
+    color: var(--wui-ink);
+  }
+
+  .wui-log-frame {
+    position: relative;
+    min-width: 0;
+
+    > :is(ol, ul) {
+      height: calc(var(--rows, 12) * 1.75em + 1em);
+      margin: 0;
+      padding: 0.5em 0;
+      overflow: auto;
+      overflow-anchor: none; // the script keeps the place; two of them would push twice
+      overscroll-behavior: contain;
+      border: max(1px, var(--wui-box-line)) var(--wui-line-style) var(--wui-line);
+      border-radius: min(var(--wui-round-field), 12px);
+      background: var(--wui-field);
+      box-shadow: var(--wui-field-depth);
+      font: 0.8125em / 1.5 var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      list-style: none;
+    }
+
+    > ol > li,
+    > ul > li {
+      display: grid;
+      grid-template-columns: 5.5em 6.75em 8em minmax(0, 1fr);
+      gap: 0 0.75em;
+      padding: 0.125em space(3);
+      border-inline-start: 3px solid transparent;
+      contain: content;
+
+      > time {
+        color: var(--wui-muted);
+      }
+
+      > i {
+        display: flex;
+        gap: 0.5em;
+        align-items: center;
+        align-self: start;
+        color: var(--wui-tone-text);
+        font-style: normal;
+        font-weight: 600;
+      }
+
+      > b {
+        overflow: hidden;
+        color: var(--wui-muted);
+        font-weight: 400;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      > .text {
+        unicode-bidi: plaintext; // each line in its own direction
+        white-space: pre-wrap;
+      }
+
+      &[data-level="debug"] {
+        color: var(--wui-muted);
+
+        > i {
+          color: inherit;
+          font-weight: 400;
+        }
+      }
+
+      &:is([data-level="warning"], [data-level="error"]) {
+        border-inline-start-color: var(--wui-tone);
+        background: color-mix(in oklab, var(--wui-tone) 9%, transparent);
+      }
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      @container (width < 38rem) {
+        grid-template-columns: auto auto minmax(0, 1fr);
+        padding-block: 0.375em;
+
+        > .text {
+          grid-column: 1 / -1;
+        }
+      }
+    }
+
+    mark {
+      border-radius: 2px;
+      background: var(--wui-warning);
+      color: var(--wui-on-warning);
+    }
+  }
+
+  .wui-log-none {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    margin: 0;
+    color: var(--wui-muted);
+    pointer-events: none;
+  }
+
+  .wui .wui-log-new {
+    position: absolute;
+    inset-block-end: space(3);
+    inset-inline: 0;
+    width: fit-content;
+    margin-inline: auto;
+    box-shadow: var(--wui-pop);
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Small screens: icon and number say enough; the word stays for screen readers.
+  @container (width < 38rem) {
+    .wui-log-top {
+      .wui-filters {
+        flex: 1 1 100%;
+        flex-wrap: nowrap;
+      }
+
+      .wui-filter {
+        flex: 1;
+        justify-content: center;
+        padding-inline: space(1);
+
+        > span {
+          @include hidden-text;
+        }
+      }
+    }
+  }
+
+  // ── Addresses ──
+  .wui-addresses {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    container-type: inline-size;
+
+    > ul,
+    > ol {
+      margin: 0;
+    }
+  }
+
+  .wui-addresses-grid {
+    --cell: max(1.375rem, calc(var(--wui-control) * 0.56));
+
+    display: grid;
+    grid-template-columns: auto repeat(16, minmax(0, 1fr));
+    gap: 3px;
+    align-items: center;
+    user-select: none;
+
+    > small {
+      min-width: 2.25em;
+      margin-inline-end: space(1);
+      color: var(--wui-muted);
+      font-size: 0.75em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      text-align: end;
+    }
+
+    > button {
+      min-width: 0;
+      width: 100%;
+      height: var(--cell);
+      padding: 0;
+      cursor: pointer;
+      touch-action: pan-y;
+      @include motion(opacity);
+
+      &:is(:hover, :focus-visible) {
+        z-index: 1;
+        outline: 2px solid var(--wui-ink);
+        outline-offset: 1px;
+      }
+
+      &[aria-pressed="true"] {
+        z-index: 2;
+        outline: 3px solid var(--wui-accent);
+        outline-offset: 1px;
+      }
+
+      &[data-out] {
+        opacity: 0.16;
+      }
+    }
+
+    @container (width >= 42rem) {
+      grid-template-columns: auto repeat(32, minmax(0, 1fr));
+
+      > small:nth-of-type(even) {
+        display: none;
+      }
+    }
+  }
+
+  // The states, in cells and in the legend. Each has a shape of its own, so they can be told apart without colours.
+  .wui-addresses [data-state] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--state);
+    border-radius: min(var(--wui-round-small), 5px);
+    background: var(--state);
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .wui-addresses [data-state="used"] {
+    --state: var(--wui-success);
+  }
+
+  .wui-addresses [data-state="free"] {
+    --state: color-mix(in oklab, var(--wui-ink) 26%, var(--wui-surface));
+
+    background: none;
+  }
+
+  .wui-addresses [data-state="reserved"] {
+    --state: var(--wui-info);
+
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--state) 70%, var(--wui-surface)) 0 2px, transparent 2px 5px);
+  }
+
+  .wui-addresses [data-state="offline"] {
+    --state: var(--wui-warning);
+
+    background: color-mix(in oklab, var(--state) 16%, var(--wui-surface));
+
+    &::before {
+      content: "";
+      width: min(55%, 0.7em);
+      height: 2.5px;
+      background: var(--state);
+    }
+  }
+
+  .wui-addresses [data-state="conflict"] {
+    --state: var(--wui-danger);
+
+    &::before {
+      content: "!";
+      color: var(--wui-on-danger);
+      font: 800 0.8125rem / 1 var(--wui-font);
+    }
+  }
+
+  .wui-filter > i[data-state] {
+    width: 1.125em;
+    height: 1.125em;
+  }
+
+  .wui-addresses-now {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(4);
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(var(--wui-control) * 0.8);
+
+    > div {
+      display: flex;
+      flex: 1 1 14rem;
+      flex-wrap: wrap;
+      gap: space(1) space(2.5);
+      align-items: center;
+    }
+
+    strong {
+      font: var(--wui-head-weight) 1.125em / 1.3 var(--wui-font-number);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    > button {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // ── Wi-Fi channels ──
+  .wui-channels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(3);
+    container-type: inline-size;
+  }
+
+  .wui-channels [data-own] > td:first-child {
+    font-weight: 650;
+
+    &::after {
+      content: var(--own);
+      color: var(--wui-tone-text);
+    }
+  }
+
+  .wui-channels-bands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(5) space(6);
+  }
+
+  .wui-channels-band {
+    flex: 1 1 100%;
+    min-width: 0;
+
+    @container (width >= 46rem) {
+      flex: 1 1 0;
+
+      + .wui-channels-band {
+        flex-grow: 1.6;
+      }
+    }
+  }
+
+  .wui-channels-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(2.5);
+    align-items: center;
+    margin-block-end: space(1);
+
+    > strong {
+      font-size: 1.125em;
+    }
+  }
+
+  .wui-channels-plot {
+    direction: ltr; // numbers along a line, in every language
+    border-radius: var(--wui-round-small);
+    touch-action: pan-y;
+
+    > svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+      font-size: calc(0.75rem * var(--wui-scale-text, 1));
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    text {
+      fill: var(--wui-muted);
+      unicode-bidi: plaintext;
+    }
+
+    .line {
+      stroke: var(--wui-line);
+      stroke-dasharray: var(--wui-chart-dash);
+      opacity: 0.7;
+    }
+
+    .ground,
+    .tick {
+      stroke: var(--wui-field-line);
+    }
+
+    .quiet {
+      fill: var(--wui-success);
+    }
+
+    .best {
+      fill: var(--wui-on-success);
+      font-weight: 700;
+    }
+
+    .mine {
+      fill: var(--wui-accent);
+      font-weight: 700;
+    }
+
+    .hill {
+      fill: color-mix(in oklab, var(--c) 15%, transparent);
+      stroke: var(--c);
+      stroke-width: 1.75;
+      vector-effect: non-scaling-stroke;
+      @include motion(transform);
+
+      &.own {
+        --c: var(--wui-accent);
+
+        fill: color-mix(in oklab, var(--c) 34%, transparent);
+        stroke-width: 3.5;
+      }
+
+      &[data-here] {
+        fill: color-mix(in oklab, var(--c) 45%, transparent);
+        stroke-width: 3.5;
+      }
+    }
+
+    .name {
+      fill: var(--wui-ink);
+      font-weight: 600;
+      pointer-events: none;
+      @include motion(transform);
+
+      &.own {
+        fill: var(--wui-on-accent);
+      }
+    }
+
+    .pill {
+      fill: color-mix(in oklab, var(--wui-surface) 78%, transparent);
+      @include motion(transform);
+
+      &.own {
+        fill: var(--wui-accent);
+      }
+
+      &[data-here]:not(.own) {
+        fill: var(--wui-surface);
+        stroke: var(--wui-field-line);
+      }
+    }
+
+    [data-crowded]:not([data-here]) {
+      visibility: hidden;
+    }
+  }
+
+  .wui-channels-now {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: space(1) space(3);
+    align-items: center;
+    min-height: 1.75em;
+    color: var(--wui-muted);
+    font-variant-numeric: tabular-nums;
+
+    > strong {
+      color: var(--wui-ink);
+    }
+
+    // The picture below does not jump when a longer name takes a second line.
+    @container (width < 30rem) {
+      min-height: 3.75em;
+      align-content: start;
+    }
+  }
+
+  // Colours a contrast theme takes away are said again.
+  @media (forced-colors: active) {
+    .wui-filter[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+
+      > i {
+        color: HighlightText;
+      }
+    }
+
+    .wui-addresses [data-state] {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+
+    .wui-addresses [data-state="used"] {
+      background: CanvasText;
+    }
+
+    .wui-addresses [data-state="conflict"] {
+      border-color: Highlight;
+      background: Highlight;
+
+      &::before {
+        color: HighlightText;
+      }
+    }
+
+    .wui-channels-plot .own.hill {
+      stroke: Highlight;
+    }
+  }
+}

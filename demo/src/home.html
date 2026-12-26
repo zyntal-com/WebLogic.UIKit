@@ -1,0 +1,75 @@
+<div class="wui-page-head">
+  <div><h1>Smart home</h1><span class="wui-muted">Outside <span data-wui-live="outside" data-unit="°" data-decimals="1">6.5°</span></span></div>
+  <div class="wui-row" data-wui-shelf="house"></div>
+</div>
+<div data-wui="board" id="house" data-remember="demo">
+<section data-wui="widget" id="climate" data-title="Climate" data-icon="thermometer"   >
+  <input type="range" name="target" min="10" max="28" step="0.5" value="21" data-wui="dial" data-unit="°" data-now="20.4" aria-label="Living room" data-wui-live="target">
+  <p class="home-line">Now <strong data-wui-live="temp" data-unit="°" data-decimals="1" data-wui-stale="15">20.4°</strong></p>
+  <select name="mode" data-wui="slide" aria-label="Heating" data-wui-live="mode"><option value="off" data-icon="power" data-tone="" >Off</option><option value="eco" data-icon="leaf" data-tone="success" >Eco</option><option value="home" data-icon="home" data-tone="" selected>Home</option><option value="boost" data-icon="flame" data-tone="danger" >Boost</option></select>
+</section>
+<section data-wui="widget" id="light" data-title="Light" data-icon="bulb"   >
+  <div class="home-light">
+    <input type="range" name="dim" value="60" data-wui="fader" data-tall data-icon="sun" data-unit="%" aria-label="Brightness" data-wui-live="dim">
+    <input type="range" name="hue" max="360" value="28" data-wui="hue" aria-label="Colour" data-wui-live="hue">
+  </div>
+  <input type="range" name="warmth" min="2200" max="6500" step="100" value="2900" data-wui="fader" data-look="warm" data-unit=" K" aria-label="Warm to cold" data-wui-live="warmth">
+</section>
+<section data-wui="widget" id="scenes" data-title="Scenes" data-icon="star"   >
+  <select name="scene" data-wui="slide" aria-label="Scene" data-wui-live="scene"><option value="morning" data-icon="sun" data-tone="" >Morning</option><option value="day" data-icon="cloud" data-tone="" >Day</option><option value="evening" data-icon="bulb" data-tone="" selected>Evening</option><option value="night" data-icon="moon" data-tone="" >Night</option><option value="away" data-icon="away" data-tone="warning" >Away</option></select>
+  <p class="wui-help">Tap a scene, or pull the marker across. The other widgets follow.</p>
+  <label class="wui-label" for="blinds">Blinds</label>
+  <input type="range" name="blinds" id="blinds" value="40" data-wui="fader" data-icon="blinds" data-unit="% open" data-wui-live="blinds">
+</section>
+<section data-wui="widget" id="devices" data-title="Devices" data-icon="plug"  data-wide >
+  <div class="wui-tiles">
+    <label data-wui="tile" data-icon="bulb"><input type="checkbox" name="lamp" checked data-wui-live="lamp" data-wui-send="/home/device" data-wui-wait="live"> Living room</label>
+    <label data-wui="tile" data-icon="bulb"><input type="checkbox" name="kitchen"  data-wui-live="kitchen" data-wui-send="/home/device" data-wui-wait="live" data-wui-done="The kitchen light has answered."> Kitchen</label>
+    <label data-wui="tile" data-icon="door"><input type="checkbox" name="hall" checked data-wui-live="hall" data-wui-send="/home/device" data-wui-wait="live"> Hall</label>
+    <label data-wui="tile" data-icon="leaf"><input type="checkbox" name="garden"  data-wui-live="garden" data-wui-send="/home/device" data-wui-wait="live" data-wui-timeout="4"> Garden (no contact)</label>
+    <label data-wui="tile" data-icon="fan"><input type="checkbox" name="fan"  data-wui-live="fan" data-wui-send="/home/device" data-wui-wait="live"> Fan</label>
+    <label data-wui="tile" data-icon="flame" data-words="Brewing/Ready"><input type="checkbox" name="coffee"  data-wui-live="coffee" data-wui-send="/home/device" data-wui-wait="live"> Coffee</label>
+    <label data-wui="tile" data-icon="plug"><input type="checkbox" name="plug" checked data-wui-live="plug" data-wui-send="/home/device" data-wui-wait="live"> Desk</label>
+  </div>
+  <p class="wui-help">Devices take a second to answer: they stay grey until they really have. The garden lamp never does.</p>
+</section>
+<section data-wui="widget" id="air" data-title="Air" data-icon="wind"   >
+  <div class="home-gauges">
+    <meter data-wui="gauge" min="400" max="1500" value="640" aria-label="CO₂, ppm" data-wui-live="co2" data-wui-tones="0:success 800:warning 1200:danger"></meter>
+    <meter data-wui="gauge" min="0" max="100" value="46" data-unit="%" aria-label="Humidity" data-wui-live="humidity" data-wui-tones="0:warning 35:success 60:info"></meter>
+  </div>
+</section>
+<section data-wui="widget" id="energy" data-title="Energy" data-icon="bolt"  data-wide >
+  <div class="home-energy">
+    <svg class="wui-flow" viewBox="0 0 260 130" role="img" aria-label="Power goes from the sun to the house, the battery and the grid"><path d="M50 30H130V65M130 65V100H50M130 65H210"/><path class="wui-flow-on wui-warning" d="M50 30H130V65H210"/><path class="wui-flow-on wui-success" d="M50 100H130V65"/><circle cx="50" cy="30" r="22"/><circle cx="50" cy="100" r="22"/><circle cx="210" cy="65" r="26"/><text x="50" y="34">Sun</text><text x="50" y="104">Battery</text><text x="210" y="69">House</text></svg>
+    <dl class="home-numbers">
+      <div><dt>Sun</dt><dd data-wui="tally" data-wui-live="solar" data-unit=" kW" data-decimals="1">1.8 kW</dd></div>
+      <div><dt>House</dt><dd data-wui="tally" data-wui-live="use" data-unit=" kW" data-decimals="2">1.1 kW</dd></div>
+      <div><dt>Grid</dt><dd data-wui="tally" data-wui-live="grid" data-unit=" kW" data-decimals="2">0 kW</dd></div>
+      <div><dt>Today</dt><dd data-wui="tally" data-wui-live="today" data-unit=" kWh" data-decimals="2">7.4 kWh</dd></div>
+    </dl>
+    <meter data-wui="level" min="0" max="100" value="72" data-unit="%" aria-label="Battery" data-wui-live="charge" data-wui-tones="0:danger 20:warning 45:success"></meter>
+    <meter data-wui="level" min="0" max="100" value="63" data-unit="%" aria-label="Rainwater" data-wui-live="tank" data-wui-tones="0:info"></meter>
+  </div>
+  <svg data-wui="spark" data-values="1.1" data-keep="60" role="img" aria-label="What the house used in the last two minutes" data-wui-live="use"></svg>
+</section>
+<section data-wui="widget" id="door" data-title="Front door" data-icon="lock"   >
+  <p class="home-line"><span class="wui-badge wui-dot wui-success" data-wui-live="locked" data-wui-words="true:Locked false:Open" data-wui-tones="true:success false:danger">Locked</span></p>
+  <button type="button" data-wui="unlock" data-icon="lock">Slide to lock or open</button>
+</section>
+<section data-wui="widget" id="music" data-title="Music" data-icon="music"   >
+  <div class="wui-player">
+    <div><strong>Harbour lights</strong><br><span class="wui-muted">The Quay Band</span></div>
+    <progress class="wui-progress" max="100" value="38" data-wui-live="song" aria-label="How far the song is">38%</progress>
+    <div class="wui-tiles home-one"><label data-wui="tile" data-icon="play" data-words="Playing/Paused"><input type="checkbox" name="playing" checked data-wui-live="playing"> Kitchen speaker</label></div>
+    <input type="range" name="volume" value="35" data-wui="fader" data-icon="volume" aria-label="Volume" data-wui-live="volume">
+  </div>
+</section>
+<section data-wui="widget" id="plan" data-title="Heating plan" data-icon="clock"  data-wide >
+  <fieldset class="wui-paint" data-wui="paint"><legend class="wui-sr">Hours with heating</legend><label><input type="checkbox" name="hour" value="0" >0</label><label><input type="checkbox" name="hour" value="1" >1</label><label><input type="checkbox" name="hour" value="2" >2</label><label><input type="checkbox" name="hour" value="3" >3</label><label><input type="checkbox" name="hour" value="4" >4</label><label><input type="checkbox" name="hour" value="5" >5</label><label><input type="checkbox" name="hour" value="6" checked>6</label><label><input type="checkbox" name="hour" value="7" checked>7</label><label><input type="checkbox" name="hour" value="8" checked>8</label><label><input type="checkbox" name="hour" value="9" >9</label><label><input type="checkbox" name="hour" value="10" >10</label><label><input type="checkbox" name="hour" value="11" >11</label><label><input type="checkbox" name="hour" value="12" >12</label><label><input type="checkbox" name="hour" value="13" >13</label><label><input type="checkbox" name="hour" value="14" >14</label><label><input type="checkbox" name="hour" value="15" >15</label><label><input type="checkbox" name="hour" value="16" checked>16</label><label><input type="checkbox" name="hour" value="17" checked>17</label><label><input type="checkbox" name="hour" value="18" checked>18</label><label><input type="checkbox" name="hour" value="19" checked>19</label><label><input type="checkbox" name="hour" value="20" checked>20</label><label><input type="checkbox" name="hour" value="21" checked>21</label><label><input type="checkbox" name="hour" value="22" checked>22</label><label><input type="checkbox" name="hour" value="23" >23</label></fieldset>
+  <p class="wui-help">Press an hour and pull across the others. This plan is only for trying; it is not saved.</p>
+</section>
+<section data-wui="widget" id="camera" data-title="Garden camera" data-icon="camera"   hidden>
+  <div class="wui-screen"><svg viewBox="0 0 320 180" role="img" aria-label="A garden at night"><path fill="#16242b" d="M0 0h320v180H0z"/><circle cx="250" cy="38" r="14" fill="#f3ecd0"/><path fill="#0d171b" d="M0 120l50-34 40 26 55-46 60 48 50-22 65 34v54H0z"/><path fill="#22363c" d="M0 140h320v40H0z"/><path fill="#ffcf6b" d="M60 118h10v14H60zM76 118h10v14H76z"/></svg><span class="wui-badge wui-danger wui-dot wui-pulse">Live</span></div>
+</section>
+</div>

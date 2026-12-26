@@ -1,0 +1,49 @@
+@use "../core/theme" as *;
+
+// Hand-shaped clay: uneven corners, pressed-in fields, raised buttons that sink.
+@mixin rules {
+  @include theme(
+    "kiln",
+    $colours: (
+      page: (#efe2d3, #1f1712),
+      surface: (#f8efe4, #2b201a),
+      raised: (#fdf6ed, #35281f),
+      ink: (#3a231a, #f3e4d5),
+      muted: (#74584a, #c9ae9b),
+      line: (#d8bfa9, #55402f),
+      field: (#f2e4d5, #231913),
+      field-line: (#94735e, #a3826a),
+      accent: (#97401f, #f0a17c),
+      on-accent: (#fff8f2, #391202),
+      second: (#4b5e2c, #b9cf8e),
+      on-second: (#ffffff, #182206)
+    ),
+    $character: (
+      chart-line: 3px,
+      chart-round: 8px,
+      chart-curve: round,
+      chart-fill: 0.22,
+      font: (Optima, Candara, "Gill Sans Nova", "Gill Sans", "Segoe UI", sans-serif),
+      text: 1.0625rem,
+      ratio: 1.25,
+      head-weight: 700,
+      head-track: 0,
+      control: 2.875rem,
+      pad: 1rem,
+      round-box: 18px 26px 16px 24px,
+      round-field: 12px 16px 11px 15px,
+      round-button: 14px 18px 13px 17px,
+      round-small: 8px,
+      round-pop: 14px,
+      round-knob: 12px,
+      field-depth: inset 0 3px 5px -1px var(--wui-shade),
+      button-depth: (inset 0 -3px 0 rgb(0 0 0 / 0.22), 0 3px 6px -2px var(--wui-shade)),
+      rest: (inset 0 -4px 0 color-mix(in oklab, var(--wui-ink) 8%, transparent), 0 6px 14px -8px var(--wui-shade)),
+      press: translateY(2px),
+      tabs: pill,
+      table: banded,
+      mark: fill,
+      surface-style: tonal
+    )
+  );
+}

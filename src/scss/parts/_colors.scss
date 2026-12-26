@@ -1,0 +1,97 @@
+@use "../core/mixins" as *;
+@use "../core/tokens";
+
+// What data-wui-colors paints: the element takes the colour as its tone, and straight tracks show the whole scale.
+@mixin rules {
+  // Twice, so it wins over a tone class on the same element.
+  .wui-colored.wui-colored {
+    --wui-on-tone: light-dark(#fff, #10151a);
+    @include tokens.roles;
+  }
+
+  // Text that is the value takes the colour itself.
+  .wui-colored:is(output, .wui-number, td, .wui-stat) :is(strong, dd),
+  :is(output, .wui-number, span, p, strong, dd, i).wui-colored:not(.wui-badge, .wui-shown) {
+    color: var(--wui-tone-text);
+  }
+
+  .wui-badge.wui-colored {
+    background: var(--wui-tone-soft);
+    color: var(--wui-tone-text);
+  }
+
+  // The cell wears the colour; its number stays in ink, which can always be read.
+  .wui td.wui-colored.wui-colored {
+    color: var(--wui-ink);
+    background: color-mix(in oklab, var(--wui-tone) 24%, var(--wui-surface));
+  }
+
+  // ── The whole scale on straight tracks ──
+  .wui-colored.wui-fader > input,
+  .wui-colored .wui-fader > input,
+  .wui .wui-colored.wui-fader.wui-fader-warm > input {
+    background:
+      linear-gradient(to var(--side), transparent var(--at), color-mix(in oklab, var(--wui-field) 82%, transparent) 0),
+      linear-gradient(to var(--side), var(--wui-scale-colors));
+
+    &::-webkit-slider-thumb {
+      background: linear-gradient(var(--wui-ink), var(--wui-ink)) center / 5px 55% no-repeat;
+    }
+
+    &::-moz-range-thumb {
+      background: linear-gradient(var(--wui-ink), var(--wui-ink)) center / 5px 55% no-repeat;
+    }
+  }
+
+  .wui-colored.wui-fader-tall > input::-webkit-slider-thumb {
+    background-size: 45% 5px;
+  }
+
+  input[type="range"].wui-colored.wui-colored {
+    --side: right;
+
+    appearance: none;
+    height: 1.5rem;
+    background: none;
+
+    &:dir(rtl) {
+      --side: left;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 0.625rem;
+      border-radius: 99px;
+      background: linear-gradient(to var(--side), var(--wui-scale-colors));
+    }
+
+    &::-moz-range-track {
+      height: 0.625rem;
+      border-radius: 99px;
+      background: linear-gradient(to var(--side), var(--wui-scale-colors));
+    }
+
+    &::-moz-range-progress {
+      background: transparent;
+    }
+
+    &::-webkit-slider-thumb {
+      --thumb: 1.25rem;
+
+      appearance: none;
+      margin-block-start: -0.3125rem;
+      @include thumb;
+    }
+
+    &::-moz-range-thumb {
+      --thumb: 1.25rem;
+
+      @include thumb;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui td.wui-colored.wui-colored {
+      background: Canvas;
+    }
+  }
+}

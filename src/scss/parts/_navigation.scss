@@ -1,0 +1,349 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+@mixin rules {
+  .wui-brand {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    margin-block-end: space(5);
+    padding-inline: space(3);
+    color: inherit;
+    font: var(--wui-head-weight) 1.2em / 1.2 var(--wui-font-head);
+    letter-spacing: var(--wui-head-track);
+    text-decoration: none;
+    text-transform: var(--wui-head-case);
+  }
+
+  .wui-nav {
+    display: grid;
+    gap: space(1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      position: relative;
+      display: flex;
+      gap: space(3);
+      align-items: center;
+      min-height: calc(var(--wui-control) * 0.95);
+      padding: space(1) space(3);
+      border-radius: var(--wui-round-field);
+      color: inherit;
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+    }
+
+    a[aria-current] {
+      color: var(--wui-tone-text);
+      font-weight: 650;
+      box-shadow: inset var(--bar, 3px) 0 0 var(--wui-tone);
+
+      &:dir(rtl) {
+        --bar: -3px;
+      }
+
+      @include when(mark, fill) {
+        background: var(--wui-tone);
+        box-shadow: none;
+        color: var(--wui-on-tone);
+      }
+
+      @include when(mark, dot) {
+        box-shadow: none;
+
+        &::after {
+          content: "";
+          width: 0.5em;
+          height: 0.5em;
+          margin-inline-start: auto;
+          border-radius: 50%;
+          background: var(--wui-tone);
+        }
+      }
+
+      @include when(mark, underline) {
+        box-shadow: none;
+        text-decoration: underline 2px;
+        text-underline-offset: 0.35em;
+      }
+    }
+  }
+
+  .wui-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1.5);
+    margin: 0 0 space(2);
+    padding: 0;
+    color: var(--wui-muted);
+    font-size: 0.875em;
+    list-style: none;
+
+    li + li::before {
+      content: "/" / "";
+      margin-inline-end: space(1.5);
+    }
+  }
+
+  // ── Tabs ──
+  // The theme chooses the look; a class chooses it for one row of tabs.
+  @each $look in (line, pill, folder, block) {
+    :has(> .wui-tabs-#{$look}) {
+      --wui-tabs: #{$look};
+    }
+
+    .wui-tabs-#{$look} {
+      --wui-tabs: #{$look};
+    }
+  }
+
+  .wui-tabs {
+    display: flex;
+    gap: space(1);
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block-end: space(4);
+    border-block-end: var(--wui-box-line) solid var(--wui-line);
+    scrollbar-width: none;
+
+    @include when(tabs, pill) {
+      width: fit-content;
+      padding: 4px;
+      border: 0;
+      border-radius: var(--wui-round-button);
+      background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface));
+    }
+
+    @include when(tabs, block) {
+      gap: 0;
+      border-block-end: max(2px, var(--wui-box-line)) solid var(--wui-ink);
+    }
+  }
+
+  .wui-tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--wui-control);
+    margin: 0;
+    padding: 0 var(--wui-pad);
+    border: 0;
+    border-block-end: 3px solid transparent;
+    background: none;
+    color: var(--wui-muted);
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: var(--wui-label-track);
+    text-decoration: none;
+    text-transform: var(--wui-label-case);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--wui-ink);
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+
+    &:is([aria-selected="true"], [aria-current]) {
+      border-color: var(--wui-tone);
+      color: var(--wui-ink);
+    }
+
+    @include when(tabs, pill) {
+      min-height: calc(var(--wui-control) * 0.85);
+      border: 0;
+      border-radius: var(--wui-round-button);
+
+      &:is([aria-selected="true"], [aria-current]) {
+        background: var(--wui-raised);
+        box-shadow: var(--wui-raise);
+      }
+    }
+
+    @include when(tabs, folder) {
+      border: var(--wui-box-line) solid transparent;
+      border-block-end: 0;
+      border-radius: var(--wui-round-pop) var(--wui-round-pop) 0 0;
+
+      &:is([aria-selected="true"], [aria-current]) {
+        border-color: var(--wui-line);
+        background: var(--wui-surface);
+        box-shadow: inset 0 3px 0 var(--wui-tone);
+      }
+    }
+
+    @include when(tabs, block) {
+      border: 0;
+
+      &:is([aria-selected="true"], [aria-current]) {
+        background: var(--wui-ink);
+        color: var(--wui-surface);
+
+        &:focus-visible {
+          outline-color: var(--wui-surface);
+        }
+      }
+    }
+  }
+
+  .wui-tab {
+    gap: space(2);
+  }
+
+  .wui-tabs-fill {
+    width: 100%;
+
+    > .wui-tab {
+      flex: 1 0 auto; // a row that is too long is pulled sideways; words are not broken
+      justify-content: center;
+    }
+  }
+
+  // Where a row stands that does not fill the width; "safe" keeps the first tab in reach when they do not all fit.
+  .wui-tabs-middle {
+    justify-content: safe center;
+  }
+
+  .wui-tabs-end {
+    justify-content: safe end;
+  }
+
+  .wui-tabs-under > .wui-tab {
+    flex-direction: column;
+    gap: space(1);
+    padding-block: space(2);
+    font-size: 0.875em;
+  }
+
+  .wui-tabs-beside {
+    display: grid;
+    gap: space(5);
+
+    @media (width >= #{settings.$narrow}) {
+      grid-template-columns: minmax(10rem, auto) 1fr;
+      align-items: start;
+    }
+  }
+
+  .wui-tabs.wui-tabs-standing {
+    display: grid;
+    gap: 2px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+
+    > .wui-tab {
+      justify-content: start;
+      border: 0;
+      border-radius: var(--wui-round-small);
+      box-shadow: none;
+
+      > .wui-badge {
+        margin-inline-start: auto;
+      }
+
+      &:is([aria-selected="true"], [aria-current]) {
+        background: var(--wui-tone-soft);
+        box-shadow: inset 3px 0 0 var(--wui-tone);
+        color: var(--wui-tone-text);
+
+        &:dir(rtl) {
+          box-shadow: inset -3px 0 0 var(--wui-tone);
+        }
+      }
+    }
+  }
+
+  // ── Wizard steps ──
+  .wui-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(4);
+    margin: 0 0 space(5);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .wui-step {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    color: var(--wui-muted);
+    counter-increment: step;
+
+    &::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 1.9em;
+      height: 1.9em;
+      border: max(1.5px, var(--wui-box-line)) solid currentcolor;
+      border-radius: var(--wui-round-knob);
+      font-size: 0.875em;
+      font-weight: 700;
+    }
+  }
+
+  .wui-step-current {
+    color: var(--wui-ink);
+    font-weight: 650;
+
+    &::before {
+      border-color: var(--wui-tone);
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+  }
+
+  .wui-step-done {
+    color: var(--wui-tone-text);
+
+    &::before {
+      content: "✓" / "done";
+    }
+  }
+
+  .wui-pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1);
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    :is(a, span) {
+      display: grid;
+      place-items: center;
+      min-width: calc(var(--wui-control) * 0.85);
+      min-height: calc(var(--wui-control) * 0.85);
+      padding-inline: space(2);
+      border-radius: var(--wui-round-button);
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      text-decoration: none;
+    }
+
+    a:hover {
+      background: var(--wui-hover);
+    }
+
+    [aria-current] {
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+      font-weight: 650;
+    }
+  }
+}

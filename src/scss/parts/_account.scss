@@ -1,0 +1,354 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+// A person's menu, and their settings in a window (data-wui="settings").
+@mixin rules {
+  // ── The menu under the avatar ──
+  .wui-user-button {
+    display: inline-flex;
+    gap: space(2);
+    align-items: center;
+    padding: 2px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover > .wui-avatar {
+      box-shadow: 0 0 0 3px var(--wui-tone-soft-hover);
+    }
+  }
+
+  .wui .wui-user-menu[popover] {
+    min-width: 17rem;
+
+    > .wui-user-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 space(3);
+      align-items: center;
+      padding: space(3);
+      border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+      margin-block-end: space(1);
+
+      > .wui-avatar {
+        grid-row: span 2;
+      }
+
+      > small {
+        overflow: hidden;
+        color: var(--wui-muted);
+        text-overflow: ellipsis;
+      }
+    }
+
+    > hr {
+      margin: space(1) 0;
+      border: 0;
+      border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+    }
+  }
+
+  // A person is round, whatever the theme's corners.
+  .wui-user-button > .wui-avatar,
+  .wui-user-head > .wui-avatar {
+    border-radius: 50%;
+  }
+
+  .wui-user-head > .wui-avatar {
+    width: calc(var(--wui-control) * 1.25);
+    height: calc(var(--wui-control) * 1.25);
+  }
+
+  // ── The window ──
+  dialog.wui-settings {
+    width: min(58rem, 100vw - 2rem);
+    max-width: none;
+    height: min(40rem, 100dvh - 2rem);
+
+    &[open] {
+      display: grid;
+      grid-template:
+        "tabs head" auto
+        "tabs body" minmax(0, 1fr)
+        "tabs foot" auto
+        / 14rem minmax(0, 1fr);
+    }
+
+    &::backdrop {
+      background: color-mix(in oklab, var(--wui-page) 45%, rgb(8 14 20 / 0.45));
+      backdrop-filter: blur(14px) saturate(1.15);
+
+      @media (prefers-reduced-transparency: reduce) {
+        background: var(--wui-page);
+        backdrop-filter: none;
+      }
+    }
+
+    > .wui-tabs {
+      grid-area: tabs;
+      align-content: start;
+      padding: space(4) space(3);
+      border-inline-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+      background: var(--wui-surface);
+      overflow-y: auto;
+    }
+
+    > .wui-settings-head {
+      grid-area: head;
+      display: flex;
+      gap: space(3);
+      align-items: center;
+      justify-content: space-between;
+      padding: space(4) space(5) space(3);
+      border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+      > h2 {
+        margin: 0;
+        font-size: 1.3em;
+      }
+    }
+
+    > .wui-settings-body {
+      grid-area: body;
+      overflow-y: auto;
+      padding: space(5);
+      overscroll-behavior: contain;
+    }
+
+    > .wui-settings-foot {
+      grid-area: foot;
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(2);
+      justify-content: flex-end;
+      align-items: center;
+      padding: space(3) space(5);
+      border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+      background: var(--wui-raised);
+
+      > :first-child {
+        margin-inline-end: auto;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    // A phone: the whole screen, the tabs in a row that is pulled sideways.
+    @media (width < #{settings.$narrow}) {
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border: 0;
+      border-radius: 0;
+
+      &[open] {
+        grid-template:
+          "head" auto
+          "tabs" auto
+          "body" minmax(0, 1fr)
+          "foot" auto
+          / minmax(0, 1fr);
+      }
+
+      > .wui-tabs {
+        display: flex;
+        padding: space(2) space(3);
+        overflow-x: auto;
+        border-inline-end: 0;
+        border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+      }
+    }
+  }
+
+  // Rows of a setting and what it does.
+  .wui-setting {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: space(3);
+
+    + .wui-setting {
+      border-block-start: 1px var(--wui-line-style) var(--wui-line);
+    }
+
+    > :first-child {
+      display: grid;
+      flex: 1 1 14rem;
+    }
+
+    small {
+      color: var(--wui-muted);
+    }
+  }
+}
+
+// A round picture: in any avatar, and the field that changes it (data-wui="portrait").
+@mixin portraits {
+  .wui-avatar > img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  .wui-avatar {
+    overflow: hidden;
+  }
+
+  .wui-portrait {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(4);
+    align-items: center;
+
+    &[aria-busy="true"] {
+      opacity: 0.6;
+    }
+  }
+
+  .wui-portrait-circle {
+    --size: calc(var(--wui-control) * 2.6);
+
+    position: relative;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    cursor: pointer;
+
+    > .wui-avatar {
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--wui-line);
+      border-radius: 50%;
+      font-size: calc(var(--size) * 0.34);
+    }
+
+    > i {
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      display: grid;
+      place-items: center;
+      width: 34%;
+      height: 34%;
+      border: 2px solid var(--wui-surface);
+      border-radius: 50%;
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+      @include motion(scale);
+    }
+
+    &:hover > i {
+      scale: 1.12;
+    }
+
+    &:has(+ input:focus-visible) {
+      @include focus-ring;
+    }
+  }
+
+  // The field is what the keyboard reaches; the circle is what is seen.
+  .wui-portrait > .wui-portrait-field {
+    @include hidden-text;
+  }
+}
+
+// Other shapes of the settings window: tabs across the top, one section without tabs, or a drawer at the side.
+@mixin shapes {
+  dialog.wui-settings.wui-settings-top,
+  dialog.wui-settings.wui-settings-small,
+  dialog.wui-settings.wui-settings-side {
+    &[open] {
+      grid-template:
+        "head" auto
+        "tabs" auto
+        "body" minmax(0, 1fr)
+        "foot" auto
+        / minmax(0, 1fr);
+    }
+
+    > .wui-tabs {
+      display: flex;
+      gap: space(1);
+      padding: space(2) space(4);
+      overflow-x: auto;
+      border-inline-end: 0;
+      border-block-end: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+      > .wui-tab {
+        flex: none;
+      }
+    }
+  }
+
+  dialog.wui-settings.wui-settings-small {
+    width: min(30rem, 100vw - 2rem);
+    height: min(32rem, 100dvh - 2rem);
+
+    > .wui-tabs {
+      display: none;
+    }
+  }
+
+  dialog.wui-settings.wui-settings-side {
+    width: min(30rem, 100vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    border-radius: var(--wui-round-pop) 0 0 var(--wui-round-pop);
+
+    &:dir(rtl) {
+      margin: 0 auto 0 0;
+      border-radius: 0 var(--wui-round-pop) var(--wui-round-pop) 0;
+    }
+  }
+
+  // A card about a person, with the picture over a band of colour.
+  .wui-profile {
+    overflow: hidden;
+    text-align: center;
+
+    > .wui-profile-band {
+      height: calc(var(--wui-control) * 1.8);
+      background: linear-gradient(120deg, var(--wui-tone), color-mix(in oklab, var(--wui-tone) 45%, var(--wui-violet)));
+    }
+
+    > .wui-avatar {
+      width: calc(var(--wui-control) * 2.2);
+      height: calc(var(--wui-control) * 2.2);
+      margin-block-start: calc(var(--wui-control) * -1.1);
+      border: 4px solid var(--wui-surface);
+      border-radius: 50%;
+    }
+
+    > :is(h3, p) {
+      margin-inline: space(4);
+    }
+
+    > .wui-profile-facts {
+      display: flex;
+      justify-content: space-around;
+      margin: 0;
+      padding: space(3);
+      border-block-start: max(1px, var(--wui-box-line)) solid var(--wui-line);
+
+      dt {
+        color: var(--wui-muted);
+        font-size: 0.8125em;
+      }
+
+      dd {
+        margin: 0;
+        font-weight: 700;
+      }
+    }
+  }
+}

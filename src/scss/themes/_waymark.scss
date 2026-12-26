@@ -1,0 +1,50 @@
+@use "../core/theme" as *;
+
+// Outdoor sign: the most readable one. Large text, strong borders, tall controls, a big focus ring.
+@mixin rules {
+  @include theme(
+    "waymark",
+    $colours: (
+      page: (#ffffff, #000000),
+      surface: (#ffffff, #0c0c0c),
+      raised: (#ffffff, #161616),
+      ink: (#0b1a0f, #ffffff),
+      muted: (#3a4a3f, #d0d6d1),
+      line: (#4c5d51, #9aa79e),
+      field: (#ffffff, #000000),
+      field-line: (#26362b, #dbe3dd),
+      accent: (#00592b, #ffd84a),
+      on-accent: (#ffffff, #1d1600),
+      second: (#003f7d, #9fd0ff),
+      on-second: (#ffffff, #001c38)
+    ),
+    $character: (
+      chart-line: 4px,
+      chart-round: 4px,
+      chart-fill: 0.15,
+      font: (Verdana, "DejaVu Sans", "Segoe UI", sans-serif),
+      text: 1.125rem,
+      ratio: 1.2,
+      leading: 1.6,
+      head-weight: 700,
+      head-track: 0,
+      label-weight: 700,
+      label-size: 1em,
+      button-weight: 700,
+      control: 3.375rem,
+      pad: 1rem,
+      round-box: 10px,
+      round-field: 10px,
+      round-button: 10px,
+      round-small: 6px,
+      box-line: 2px,
+      field-width: 2px,
+      button-line: 2px,
+      focus: 5px,
+      speed: 1ms,
+      tabs: folder,
+      table: banded,
+      mark: fill
+    )
+  );
+}

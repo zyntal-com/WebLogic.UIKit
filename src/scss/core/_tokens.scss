@@ -1,0 +1,100 @@
+@use "sass:list";
+@use "theme";
+
+// What components use. Written again on every element that changes a theme or a tone: a custom property is worked out where
+// it is declared, so a tone inside a tone would otherwise keep the outer one's colours.
+
+$tone-classes: ".wui-primary, .wui-second, .wui-success, .wui-warning, .wui-danger, .wui-info, .wui-neutral";
+
+@mixin roles {
+  --wui-tone-soft: color-mix(in oklab, var(--wui-tone) 13%, var(--wui-surface));
+  --wui-tone-soft-hover: color-mix(in oklab, var(--wui-tone) 21%, var(--wui-surface));
+  --wui-tone-edge: color-mix(in oklab, var(--wui-tone) 45%, var(--wui-surface));
+  --wui-tone-text: color-mix(in oklab, var(--wui-tone) 78%, var(--wui-ink));
+  --wui-tone-hover: color-mix(in oklab, var(--wui-tone) 86%, var(--wui-ink));
+}
+
+// Sizes: for the page (on <html>), a section or one element. Text grows more slowly than the controls around it.
+$sizes: (
+  xs: (0.86, 0.76),
+  s: (0.93, 0.88),
+  m: (1, 1),
+  l: (1.09, 1.15),
+  xl: (1.2, 1.32)
+);
+
+@mixin rules {
+  :root {
+    @include theme.values;
+  }
+
+  @each $name, $scale in $sizes {
+    [data-wui-size="#{$name}"] {
+      --wui-scale-text: #{list.nth($scale, 1)};
+      --wui-scale: #{list.nth($scale, 2)};
+    }
+  }
+
+  // Always from the theme's own measurements: an "l" inside an "s" is an "l".
+  :root,
+  [data-wui-theme],
+  [data-wui-size] {
+    --wui-text: calc(var(--wui-base-text) * var(--wui-scale-text, 1));
+    --wui-control: max(1.5rem, var(--wui-base-control) * var(--wui-scale, 1)); // never too small to hit
+    --wui-space: calc(var(--wui-base-space) * var(--wui-scale, 1));
+    --wui-pad: calc(var(--wui-base-pad) * var(--wui-scale, 1));
+    --wui-tool: max(1.5rem, 1.75rem * var(--wui-scale, 1));
+  }
+
+  :root,
+  [data-wui-theme] {
+    // For colour scales (data-wui-colors). A theme may set its own.
+    --wui-cold: light-dark(#1666d9, #5aa9ff);
+    --wui-mild: light-dark(#0b7f86, #3fd0c9);
+    --wui-warm: light-dark(#c05a00, #ffab45);
+    --wui-hot: light-dark(#c8202a, #ff6f6a);
+    --wui-sun: light-dark(#8a6d00, #f2cf3f);
+    --wui-violet: light-dark(#6d3fc4, #b193ff);
+    --wui-mist: light-dark(#5f93b8, #b5dcf5);
+    --wui-deep: light-dark(#0b3a8a, #3f7fe0);
+    --wui-shade: light-dark(rgb(15 25 35 / 0.2), rgb(0 0 0 / 0.55));
+    --wui-hover: color-mix(in oklab, var(--wui-ink) 6%, transparent);
+    --wui-tone: var(--wui-accent);
+    --wui-on-tone: var(--wui-on-accent);
+    @include roles;
+  }
+
+  // Only the page follows the system; a theme inside a page keeps the page's light or dark.
+  :root {
+    color-scheme: light dark;
+  }
+
+  [data-wui-scheme="light"] {
+    color-scheme: light;
+  }
+
+  [data-wui-scheme="dark"] {
+    color-scheme: dark;
+  }
+
+  .wui-primary {
+    --wui-tone: var(--wui-accent);
+    --wui-on-tone: var(--wui-on-accent);
+  }
+
+  @each $tone in ("second", "success", "warning", "danger", "info") {
+    .wui-#{$tone} {
+      --wui-tone: var(--wui-#{$tone});
+      --wui-on-tone: var(--wui-on-#{$tone});
+    }
+  }
+
+  .wui-neutral {
+    --wui-tone: color-mix(in oklab, var(--wui-ink) 82%, var(--wui-surface));
+    --wui-on-tone: var(--wui-surface);
+  }
+
+  #{$tone-classes} {
+    @include roles;
+  }
+}

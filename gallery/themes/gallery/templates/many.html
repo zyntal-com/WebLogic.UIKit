@@ -1,0 +1,8 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>500 controls</h1></div>
+<div class="wui-grid">{foreach:model:Rows as row}<div class="wui-card wui-card-body wui-form">
+<div class="wui-pick" data-wui="pick"><select class="wui-input" aria-label="Pick {row:n}"><option>One</option><option>Two</option><option>Three</option></select></div>
+<div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" aria-label="Date {row:n}"></div>
+<div data-wui="range"><input class="wui-range" type="range" aria-label="Range {row:n}"></div>
+<input class="wui-box wui-switch" type="checkbox" role="switch" aria-label="Switch {row:n}">
+</div>{/foreach}</div>

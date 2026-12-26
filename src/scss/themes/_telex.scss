@@ -1,0 +1,57 @@
+@use "../core/theme" as *;
+
+// Printer roll: one mono typeface in one size; capitals, spacing and dashed rules do the rest.
+@mixin rules {
+  @include theme(
+    "telex",
+    $colours: (
+      page: (#f2f2ec, #101210),
+      surface: (#f9f9f4, #161916),
+      raised: (#ffffff, #1d211d),
+      ink: (#1c1f1c, #cfe3cf),
+      muted: (#555c55, #8fa78f),
+      line: (#9aa39a, #4a5a4a),
+      field: (#f9f9f4, #161916),
+      field-line: (#5f6a5f, #7c937c),
+      accent: (#1f4fa3, #86e08a),
+      on-accent: (#ffffff, #04260a),
+      second: (#8c2f2f, #f2b866),
+      on-second: (#ffffff, #2b1700)
+    ),
+    $character: (
+      chart-line: 1.5px,
+      chart-round: 0px,
+      chart-dash: 4 4,
+      chart-curve: steps,
+      chart-fill: 0.1,
+      cap: butt,
+      font: (ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace),
+      text: 0.9375rem,
+      ratio: 1.0,
+      leading: 1.55,
+      head-weight: 700,
+      head-case: uppercase,
+      head-track: 0.12em,
+      label-weight: 400,
+      label-case: uppercase,
+      label-track: 0.08em,
+      label-size: 0.875em,
+      button-weight: 700,
+      control: 2rem,
+      pad: 0.625rem,
+      round-box: 0px,
+      round-field: 0px,
+      round-button: 0px,
+      round-small: 0px,
+      line-style: dashed,
+      field-width: 0 0 1px,
+      raise: none,
+      pop: none,
+      speed: 1ms,
+      tabs: line,
+      table: grid,
+      mark: underline,
+      focus: 2px
+    )
+  );
+}

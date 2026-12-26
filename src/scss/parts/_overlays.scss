@@ -1,0 +1,251 @@
+@use "../core/mixins" as *;
+@use "../settings";
+
+@mixin rules {
+  .wui-dialog {
+    width: min(32rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-raised);
+    box-shadow: var(--wui-pop);
+    color: var(--wui-ink);
+
+    &::backdrop {
+      background: rgb(8 14 20 / 0.5);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--wui-speed), translate var(--wui-speed) var(--wui-ease), display var(--wui-speed) allow-discrete, overlay var(--wui-speed) allow-discrete;
+
+      &:not([open]) {
+        opacity: 0;
+      }
+
+      @starting-style {
+        &[open] {
+          opacity: 0;
+          translate: 0 1rem;
+        }
+      }
+    }
+  }
+
+  .wui-dialog-head {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    justify-content: space-between;
+    padding: space(4) space(5) 0;
+
+    > :is(h2, h3) {
+      margin: 0;
+      font-size: 1.25em;
+    }
+  }
+
+  .wui-dialog-body {
+    padding: space(4) space(5);
+  }
+
+  .wui-dialog-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2.5);
+    justify-content: flex-end;
+    padding: space(3) space(5) space(4);
+  }
+
+  .wui-drawer {
+    width: min(26rem, 100vw - 3rem);
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    border-radius: var(--wui-round-pop) 0 0 var(--wui-round-pop);
+
+    &:dir(rtl) {
+      margin: 0 auto 0 0;
+      border-radius: 0 var(--wui-round-pop) var(--wui-round-pop) 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([open]) {
+        translate: 2rem 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: 2rem 0;
+        }
+      }
+    }
+  }
+
+  // Popovers: next to their button where the browser can, otherwise a panel at the bottom of the screen.
+  .wui [popover] {
+    margin: 0;
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-raised);
+    box-shadow: var(--wui-pop);
+    color: var(--wui-ink);
+
+    &:popover-open {
+      inset: auto space(4) space(4);
+    }
+
+    @supports (position-area: block-end) {
+      &:popover-open {
+        inset: auto;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        margin-block: space(1);
+      }
+    }
+  }
+
+  .wui-menu {
+    min-width: 12rem;
+    padding: space(1);
+
+    :is(button, a) {
+      display: flex;
+      gap: space(2.5);
+      align-items: center;
+      width: 100%;
+      min-height: max(1.75rem, calc(var(--wui-control) * 0.9));
+      padding: 0.3em var(--wui-pad);
+      border: 0;
+      border-radius: min(var(--wui-round-small), 0.75rem);
+      background: none;
+      color: var(--wui-tone-text);
+      font: inherit;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:not(.wui-danger) {
+        color: inherit;
+      }
+
+      &:is(:hover, :focus-visible) {
+        background: var(--wui-tone-soft);
+        outline-offset: -2px;
+      }
+    }
+
+    hr {
+      margin: space(1) 0;
+    }
+  }
+
+  // ── Notifications ──
+  .wui-toasts {
+    position: fixed;
+    z-index: 100;
+    inset: auto space(4) space(4) auto;
+    display: grid;
+    gap: space(2);
+    width: min(24rem, 100vw - 2rem);
+
+    // Inside an open dialog, the only place that can still be used.
+    dialog > & {
+      position: sticky;
+      inset: auto 0 0;
+      width: auto;
+      padding: space(3);
+    }
+  }
+
+  .wui-toast {
+    display: flex;
+    gap: space(3);
+    align-items: center;
+    padding: space(3) space(3) space(3) space(4);
+    border: var(--wui-box-line) solid var(--wui-tone-edge);
+    border-inline-start: max(5px, var(--wui-box-line)) solid var(--wui-tone);
+    border-radius: var(--wui-round-pop);
+    background: var(--wui-raised);
+    box-shadow: var(--wui-pop);
+
+    > :first-child {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--wui-speed), translate var(--wui-speed) var(--wui-ease);
+
+      &:not(.wui-shown) {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+  }
+
+  .wui-close {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: max(1.75rem, calc(var(--wui-control) * 0.75));
+    height: max(1.75rem, calc(var(--wui-control) * 0.75));
+    padding: 0;
+    border: 0;
+    border-radius: var(--wui-round-button);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &::before {
+      @include icon(close);
+    }
+
+    &:hover {
+      background: var(--wui-hover);
+    }
+  }
+
+  .wui-overlay {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgb(8 14 20 / 0.5);
+
+    > * {
+      max-width: 28rem;
+      padding: space(5);
+      @include box;
+
+      border-block-start: 4px solid var(--wui-tone);
+      background: var(--wui-raised);
+    }
+  }
+
+  .wui-loading {
+    position: fixed;
+    z-index: 110;
+    inset: 0 auto auto 0;
+    width: 0;
+    height: 3px;
+    background: var(--wui-accent);
+    opacity: 0;
+    transition: width 0.3s, opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .wui-loading-on {
+    width: 70%;
+    opacity: 1;
+    transition: width 8s cubic-bezier(0.1, 0.7, 0.2, 1);
+  }
+
+  .wui-loading-done {
+    width: 100%;
+  }
+}

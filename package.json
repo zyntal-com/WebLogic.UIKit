@@ -1,0 +1,21 @@
+{
+  "name": "weblogic-uikit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build tools of WebLogic.UIKit. A site that uses the kit needs none of this.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "put": "node tools/put.mjs",
+    "demo": "node tools/demo.mjs",
+    "check": "node checks/run.mjs",
+    "check:firefox": "node checks/firefox.mjs",
+    "shots": "node checks/shots.mjs",
+    "check:demo": "node checks/demo.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sass": "2.3.0"
+  }
+}

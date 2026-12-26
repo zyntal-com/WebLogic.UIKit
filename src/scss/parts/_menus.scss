@@ -1,0 +1,682 @@
+@use "../core/mixins" as *;
+
+// Menus in up to five levels: dropdowns of a button, and the looks of a page's own menu (data-wui="nav").
+@mixin rules {
+  // ── Dropdown ──
+  .wui-dropdown {
+    margin: 0;
+    padding: space(1);
+    list-style: none;
+
+    > li > strong {
+      display: block;
+      padding: space(2) var(--wui-pad) space(1);
+      color: var(--wui-muted);
+      font-size: 0.8125em;
+      font-weight: 650;
+    }
+
+    > li > :is(a, button) {
+      position: relative;
+
+      kbd {
+        margin-inline-start: auto;
+        padding-inline-start: space(4);
+        border: 0;
+        background: none;
+        color: var(--wui-muted);
+      }
+
+      &[aria-haspopup]::after {
+        @include icon(right, 0.9em);
+
+        margin-inline-start: auto;
+      }
+
+      // The way that is open stays marked.
+      &[aria-expanded="true"] {
+        background: var(--wui-tone-soft);
+        color: var(--wui-tone-text);
+      }
+
+      &[aria-checked]::after {
+        @include icon(check, 1em);
+
+        margin-inline-start: auto;
+        visibility: hidden;
+      }
+
+      &[aria-checked="true"]::after {
+        visibility: visible;
+      }
+    }
+  }
+
+  .wui .wui-dropdown[popover]:not([data-level="1"]):popover-open,
+  .wui .wui-menubar [data-level][popover]:not([data-level="2"]):popover-open,
+  .wui .wui-menubar:is([data-shown="fly"], [data-shown="rail"]) [data-level][popover]:popover-open {
+    @supports (position-area: block-end) {
+      inset: auto;
+      margin-block: 0;
+      margin-inline: 2px;
+      position-area: inline-end span-block-end;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --wui-below;
+    }
+  }
+
+  // Where neither side has room, such as a small window.
+  @position-try --wui-below {
+    position-area: block-end span-all;
+    margin-inline: space(2);
+  }
+
+  // A level that had to turn back takes the deeper ones the same way, instead of over their own parents.
+  .wui .wui-dropdown[data-side="start"] > li > ul[popover][popover]:popover-open,
+  .wui .wui-menubar [data-side="start"] > li > [data-level][popover]:popover-open {
+    @supports (position-area: block-end) {
+      position-area: inline-start span-block-end;
+    }
+  }
+
+  .wui-dropdown > li > [aria-haspopup]:dir(rtl)::after {
+    scale: -1 1;
+  }
+
+  // ── A page's menu, whatever its look ──
+  .wui-menubar {
+    &,
+    [data-level] {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .wui-menu-entry,
+    .wui-menu-more {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      min-height: calc(var(--wui-control) * 0.95);
+      padding: space(1) var(--wui-pad);
+      border: 0;
+      border-radius: var(--wui-round-small);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 550;
+      text-align: start;
+      text-decoration: none;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      &[aria-current] {
+        color: var(--wui-tone-text);
+        font-weight: 700;
+      }
+
+      &:disabled {
+        cursor: default;
+      }
+    }
+
+    .wui-menu-entry {
+      width: 100%;
+    }
+
+    .wui-menu-split {
+      display: grid;
+      grid-template-columns: 1fr auto;
+
+      > [data-level] {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .wui-menu-more {
+      padding-inline: space(2);
+    }
+
+    .wui-menu-opens::after {
+      @include icon(chevron, 0.9em);
+      @include motion(rotate);
+
+      margin-inline-start: auto;
+    }
+
+    .wui-menu-opens:is(.wui-menu-more)::after {
+      margin: 0;
+    }
+
+    [data-level][popover] {
+      min-width: 13rem;
+      max-width: min(20rem, 90vw);
+      padding: space(1);
+    }
+
+    .wui-menu-back {
+      display: none;
+    }
+
+    // The way that is open.
+    .wui-menu-opens[aria-expanded="true"]:not(:disabled) {
+      color: var(--wui-tone-text);
+    }
+
+    &[data-folded] {
+      display: none;
+    }
+  }
+
+  .wui-menu-toggle[hidden] {
+    display: none;
+  }
+
+  // ── Bar and mega ──
+  .wui-menubar:is([data-shown="bar"], [data-shown="mega"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1);
+
+    > li {
+      display: flex;
+
+      > .wui-menu-entry:is([aria-current], :has(~ [data-level] [aria-current])) {
+        box-shadow: inset 0 -3px 0 var(--wui-tone);
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+
+    [data-level] .wui-menu-opens::after {
+      rotate: -90deg;
+    }
+
+    &:dir(rtl) [data-level] .wui-menu-opens::after {
+      rotate: 90deg;
+    }
+  }
+
+  .wui .wui-menubar[data-shown="mega"] > li > [data-level][popover]:popover-open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: space(3);
+    width: max-content;
+    max-width: min(60rem, 94vw);
+    padding: space(4);
+
+    > li > .wui-menu-entry {
+      font-family: var(--wui-font-head);
+      font-weight: 700;
+    }
+
+    > li > .wui-menu-opens:disabled::after,
+    > li > .wui-menu-more {
+      display: none;
+    }
+
+    > li > [data-level] > li > .wui-menu-entry {
+      min-height: calc(var(--wui-control) * 0.8);
+      color: var(--wui-muted);
+      font-weight: 500;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--wui-ink);
+      }
+    }
+  }
+
+  // ── Standing ──
+  .wui-menubar[data-shown="side"] {
+    display: grid;
+    gap: 2px;
+
+    [data-level] {
+      display: none;
+      margin-inline-start: min(var(--wui-pad) + 0.4em, 3vw);
+      padding-inline-start: space(2);
+      border-inline-start: 1px var(--wui-line-style) var(--wui-line);
+
+      &[data-open] {
+        display: grid;
+        gap: 2px;
+      }
+    }
+
+    .wui-menu-opens[aria-expanded="false"]::after {
+      rotate: -90deg;
+    }
+
+    [aria-current] {
+      background: var(--wui-tone-soft);
+    }
+  }
+
+  .wui-menubar[data-shown="fly"] {
+    display: grid;
+    gap: 2px;
+
+    .wui-menu-opens::after {
+      rotate: -90deg;
+    }
+
+    &:dir(rtl) .wui-menu-opens::after {
+      rotate: 90deg;
+    }
+  }
+
+  .wui-menubar[data-shown="rail"] {
+    display: grid;
+    gap: space(1);
+    width: fit-content;
+    padding: space(1);
+    @include box;
+
+    > li > .wui-menu-entry,
+    > li > .wui-menu-group > li > .wui-menu-entry {
+      display: grid;
+      place-items: center;
+      width: calc(var(--wui-control) * 1.1);
+      height: calc(var(--wui-control) * 1.1);
+      padding: 0;
+      overflow: hidden;
+      font-size: 0;
+
+      &::before {
+        width: 1.3rem;
+        height: 1.3rem;
+      }
+
+      &::after {
+        display: none;
+      }
+
+      &:is([aria-current], :has(~ [data-level] [aria-current]), [aria-expanded="true"]) {
+        background: var(--wui-tone-soft);
+        color: var(--wui-tone-text);
+      }
+    }
+
+    > li,
+    > li > .wui-menu-group > li {
+      display: block;
+      position: relative;
+
+      > .wui-menu-more {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-end: 0;
+        display: grid;
+        place-content: end;
+        min-width: 1.5rem;
+        min-height: 1.5rem;
+        padding: 2px;
+
+        &::after {
+          width: 0.6rem;
+          height: 0.6rem;
+          rotate: -90deg;
+        }
+
+        &:dir(rtl)::after {
+          rotate: 90deg;
+        }
+      }
+    }
+
+    [data-level] .wui-menu-opens::after {
+      rotate: -90deg;
+    }
+
+    &:dir(rtl) [data-level] .wui-menu-opens::after {
+      rotate: 90deg;
+    }
+  }
+
+  // ── Drill: levels side by side, one at a time ──
+  .wui-menubar[data-shown="drill"] {
+    position: relative;
+    min-height: var(--wui-tall, 0);
+    overflow: clip;
+    @include box;
+    @include motion(min-height);
+
+    > li {
+      @include motion(translate, opacity);
+    }
+
+    &[data-deep]:not([data-deep="0"]) > li > :not([data-level]) {
+      visibility: hidden;
+    }
+
+    [data-level] {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      height: max-content;
+      min-height: 100%;
+      visibility: hidden;
+      background: var(--wui-surface);
+      translate: 100% 0;
+      @include motion(translate, visibility);
+
+      &:dir(rtl) {
+        translate: -100% 0;
+      }
+
+      // Visible at once, so it can take the focus; hidden only after it has slid away.
+      &[data-open] {
+        visibility: visible;
+        translate: 0 0;
+        transition-property: translate;
+      }
+    }
+
+    // A deeper level covers this one completely.
+    li {
+      position: static;
+    }
+
+    .wui-menu-split {
+      grid-template-columns: 1fr auto;
+    }
+
+    .wui-menu-entry,
+    .wui-menu-more {
+      min-height: calc(var(--wui-control) * 1.1);
+      border-radius: 0;
+    }
+
+    .wui-menu-more {
+      padding-inline: var(--wui-pad);
+      border-inline-start: 1px solid var(--wui-line);
+    }
+
+    .wui-menu-opens::after {
+      rotate: -90deg;
+    }
+
+    &:dir(rtl) .wui-menu-opens::after {
+      rotate: 90deg;
+    }
+
+    .wui-menu-back {
+      display: block;
+      border-block-end: 1px solid var(--wui-line);
+
+      button {
+        color: var(--wui-tone-text);
+      }
+    }
+  }
+
+  // ── A panel with content of any kind ──
+  .wui-menu-panel {
+    container-type: inline-size;
+  }
+
+  .wui .wui-menubar .wui-menu-panel[popover] {
+    --wui-open: 220ms;
+
+    width: min(34rem, 90vw);
+    max-width: none;
+    max-height: 80vh;
+    padding: space(5);
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    &[data-size="small"] {
+      width: min(20rem, 90vw);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity var(--wui-open), clip-path var(--wui-open) var(--wui-ease), display var(--wui-open) allow-discrete, overlay var(--wui-open) allow-discrete;
+      clip-path: inset(0 -3rem -3rem);
+
+      &:not(:popover-open) {
+        opacity: 0;
+        clip-path: inset(0 -3rem 100%);
+      }
+
+      @starting-style {
+        &:popover-open {
+          opacity: 0;
+          clip-path: inset(0 -3rem 100%);
+        }
+      }
+    }
+  }
+
+  .wui .wui-menubar:is([data-shown="bar"], [data-shown="mega"]) > li > .wui-menu-panel[popover]:not([data-size="small"]):popover-open {
+    display: block;
+
+    @supports (position-area: block-end) {
+      width: max(anchor-size(width), min(34rem, 94vw));
+      max-width: 96vw;
+      margin: space(2) 0 0;
+      position-area: block-end;
+      position-try-fallbacks: none;
+    }
+  }
+
+  // Beside a standing menu: as in the other levels. In place, or sliding: it takes the room there is.
+  .wui-menubar[data-shown="side"] .wui-menu-panel[data-open] {
+    display: block;
+    padding-block: space(2);
+  }
+
+  .wui-menubar[data-shown="drill"] .wui-menu-panel {
+    > .wui-menu-content,
+    > .wui-menu-cards,
+    > .wui-menu-wait {
+      padding: space(4);
+    }
+  }
+
+  .wui-menu-title {
+    margin: 0 0 space(3);
+    font: var(--wui-head-weight) 1.25em / 1.2 var(--wui-font-head);
+  }
+
+  .wui-menu-inside {
+    display: grid;
+    gap: space(5);
+
+    @container (width >= 40rem) {
+      &:has(> .wui-menu-links) {
+        grid-template-columns: minmax(0, 1fr) 12rem;
+      }
+    }
+  }
+
+  .wui .wui-menu-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    :is(a, button, span) {
+      display: flex;
+      gap: space(2);
+      align-items: center;
+      width: 100%;
+      min-height: calc(var(--wui-control) * 0.85);
+      padding: 0 space(2);
+      border: 0;
+      border-radius: var(--wui-round-small);
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 550;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--wui-hover);
+      }
+    }
+  }
+
+  .wui-menu-all {
+    display: inline-flex;
+    gap: space(1);
+    align-items: center;
+    min-height: 1.75rem;
+    margin-block-start: space(4);
+    font-weight: 650;
+
+    &::after {
+      @include icon(right, 1em);
+    }
+
+    &:dir(rtl)::after {
+      scale: -1 1;
+    }
+  }
+
+  .wui-menu-cards {
+    display: grid;
+    gap: space(3);
+  }
+
+  .wui-menu-card {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+    text-decoration: none;
+    @include motion(border-color, box-shadow, translate);
+
+    &:not(:has(> img)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &:is(a):hover {
+      border-color: var(--wui-tone);
+      box-shadow: var(--wui-pop);
+      translate: 0 -2px;
+    }
+
+    > img {
+      width: 100%;
+      height: 100%;
+      min-height: 4.5rem;
+      object-fit: cover;
+      @include motion(scale);
+    }
+
+    &:hover > img {
+      scale: 1.05;
+    }
+
+    > span {
+      position: relative;
+      display: grid;
+      gap: space(1);
+      justify-items: start;
+      padding: space(3);
+      background: inherit;
+    }
+
+    strong {
+      line-height: 1.25;
+    }
+
+    :is(small, time) {
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: wui-menu-rise 360ms var(--wui-ease) backwards;
+
+      @for $i from 2 through 6 {
+        &:nth-child(#{$i}) {
+          animation-delay: 45ms * ($i - 1);
+        }
+      }
+    }
+  }
+
+  @keyframes wui-menu-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.8rem);
+    }
+  }
+
+  // With room, the first story is the large one: its picture fills the card, and the words stand on it.
+  @container (width >= 40rem) {
+    .wui-menu-cards {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+
+    .wui-menu-card {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      align-items: start;
+
+      > img {
+        height: 7rem;
+      }
+
+      &:first-child:has(> img) {
+        position: relative;
+        grid-row: span 2;
+        align-content: end;
+        min-height: 19rem;
+
+        > img {
+          position: absolute;
+          inset: 0;
+          height: 100%;
+        }
+
+        > span {
+          padding: space(12) space(5) space(5);
+          background: linear-gradient(to top, rgb(6 12 18 / 0.88) 45%, transparent);
+          color: #fff;
+        }
+
+        strong {
+          font: var(--wui-head-weight) 1.5em / 1.15 var(--wui-font-head);
+        }
+
+        :is(small, time) {
+          color: rgb(255 255 255 / 0.88);
+        }
+      }
+
+      &:nth-child(even):last-child {
+        grid-column: span 2;
+      }
+    }
+  }
+
+  // Places for what is on its way.
+  .wui-menu-ghost > i {
+    min-height: 5.5rem;
+    border-radius: var(--wui-round-box);
+    background: color-mix(in oklab, var(--wui-ink) 9%, var(--wui-surface));
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: wui-menu-wait 1.1s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes wui-menu-wait {
+    to {
+      opacity: 0.45;
+    }
+  }
+}

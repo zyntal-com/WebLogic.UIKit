@@ -1,0 +1,68 @@
+@use "sass:list";
+@use "../core/mixins" as *;
+
+// How a window arrives, and what happens to the page behind it. On any <dialog> of the kit:
+//   <dialog class="wui-dialog" data-wui-enter="zoom" data-wui-blur="strong">
+//   data-wui-enter   fade | zoom | rise | drop | slide | flip | bounce | unfold
+//   data-wui-blur    none | dim | soft | strong | frost | tint
+@mixin rules {
+  $enters: (
+    fade: (200ms, ease-out), zoom: (260ms, var(--wui-ease)), rise: (300ms, var(--wui-ease)), drop: (320ms, var(--wui-ease)),
+    slide: (300ms, var(--wui-ease)), flip: (420ms, var(--wui-ease)), bounce: (520ms, ease-out), unfold: (360ms, var(--wui-ease))
+  );
+
+  @media (prefers-reduced-motion: no-preference) {
+    @each $name, $how in $enters {
+      dialog[data-wui-enter="#{$name}"][open] {
+        animation: wui-enter-#{$name} $how;
+      }
+    }
+  }
+
+  @keyframes wui-enter-fade { from { opacity: 0; } }
+  @keyframes wui-enter-zoom { from { opacity: 0; scale: 0.82; } }
+  @keyframes wui-enter-rise { from { opacity: 0; translate: 0 35vh; } }
+  @keyframes wui-enter-drop { from { opacity: 0; translate: 0 -35vh; } 70% { opacity: 1; translate: 0 0.6rem; } }
+  @keyframes wui-enter-slide { from { opacity: 0; translate: 45vw 0; } }
+  @keyframes wui-enter-flip { from { opacity: 0; transform: perspective(60rem) rotateX(-55deg); } }
+  @keyframes wui-enter-bounce { from { opacity: 0; scale: 0.5; } 45% { opacity: 1; scale: 1.06; } 65% { scale: 0.96; } 82% { scale: 1.02; } }
+  @keyframes wui-enter-unfold { from { clip-path: inset(48% 0 48% 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+
+  $blurs: (
+    none: (transparent, none),
+    dim: (rgb(6 10 16 / 0.7), none),
+    soft: (rgb(8 14 20 / 0.25), blur(5px)),
+    strong: (rgb(8 14 20 / 0.35), blur(28px) saturate(1.4)),
+    frost: (light-dark(rgb(255 255 255 / 0.6), rgb(20 26 34 / 0.6)), blur(18px) saturate(1.6)),
+    tint: (color-mix(in oklab, var(--wui-accent) 38%, rgb(8 14 20 / 0.45)), blur(10px))
+  );
+
+  @each $name, $look in $blurs {
+    // Twice, so it also wins over a window that has its own.
+    dialog[data-wui-blur="#{$name}"][data-wui-blur]::backdrop {
+      background: list.nth($look, 1);
+      backdrop-filter: list.nth($look, 2);
+
+      @media (prefers-reduced-transparency: reduce) {
+        backdrop-filter: none;
+      }
+    }
+  }
+
+  // ── A device tile with a way to its settings ──
+  .wui-tile-box {
+    position: relative;
+    display: grid;
+    min-width: 0;
+
+    > .wui-tile {
+      padding-inline-end: calc(var(--wui-tool) + var(--wui-space) * 3);
+    }
+
+    > .wui-tool {
+      position: absolute;
+      inset-block-start: space(1.5);
+      inset-inline-end: space(1.5);
+    }
+  }
+}

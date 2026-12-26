@@ -1,0 +1,49 @@
+@use "../core/mixins" as *;
+
+// Paper is light, and ticks and chosen things are colour: ask the browser to print those.
+@mixin rules {
+  @media print {
+    :root,
+    [data-wui-scheme] {
+      color-scheme: light;
+    }
+
+    .wui {
+      background: none;
+    }
+
+    .wui :is(.wui-box, .wui-segment label, .wui-chip, .wui-button, .wui-badge, .wui-progress, .wui-range, .wui-between, .wui-meter > *, .wui-strength i, .wui-swatches input, .wui-rating label, .wui-step, .wui-slide-choice i, .wui-tile-icon, .wui-paint label, .wui-fader, .wui-fader > input, .wui-level > i, .wui-unlock > i, .wui-booking-days > button, .wui-booking-times > button, .wui-chart-legend i, .wui-week-grid button, .wui-bars-row i, .wui-zones-bar *, .wui-signal b, .wui-battery b, .wui-state i, .wui-mixer-seen, .wui-odometer-digits > span),
+    .wui ::before,
+    .wui ::after {
+      print-color-adjust: exact;
+    }
+
+    .wui :is(.wui-side, .wui-top, .wui-toasts, .wui-actions, .wui-pager, .wui-overlay, .wui-reading, .wui-dock, .wui-tools, .wui-mover-keys, .wui-guide-foot) {
+      display: none;
+    }
+
+    .wui-app {
+      display: block;
+    }
+
+    // Lists that stand side by side on the screen go below each other: paper cannot be pulled sideways.
+    .wui .wui-lanes {
+      display: block;
+      overflow: visible;
+
+      > * {
+        margin-block-end: space(4);
+        break-inside: auto;
+      }
+
+      [data-id] {
+        break-inside: avoid;
+      }
+    }
+
+    .wui :is(.wui-card, tr) {
+      box-shadow: none;
+      break-inside: avoid;
+    }
+  }
+}

@@ -1,0 +1,122 @@
+@use "../core/mixins" as *;
+
+// Groups people arrange themselves (data-wui="arrange").
+@mixin rules {
+  .wui-arrange {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: space(5);
+
+    > section {
+      min-width: 0;
+      border-radius: var(--wui-round-box);
+      @include motion(outline-color);
+    }
+
+    [data-wui="board"],
+    [data-wui="drag"] {
+      margin: 0;
+    }
+  }
+
+  .wui-arrange-bar {
+    display: grid;
+    gap: space(2);
+
+    &[hidden] {
+      display: none;
+    }
+
+    [hidden] {
+      display: none;
+    }
+  }
+
+  .wui-arrange[data-editing] > .wui-arrange-bar {
+    position: sticky;
+    z-index: 15;
+    inset-block-start: var(--wui-arrange-top, #{space(2)});
+    padding: space(2.5) space(3);
+    @include box;
+
+    border-color: var(--wui-tone);
+    box-shadow: var(--wui-pop);
+  }
+
+  .wui-arrange-shelf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .wui-arrange-head {
+    margin-block-end: space(3);
+
+    > h2 {
+      margin: 0;
+      font-size: 1.25em;
+    }
+  }
+
+  .wui-arrange-edit {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+
+    &[hidden] {
+      display: none;
+    }
+
+    > input {
+      flex: 0 1 18rem;
+      min-width: 0;
+      margin-inline-end: space(1);
+      font-weight: 650;
+    }
+  }
+
+  .wui-arrange[data-editing] {
+    > section {
+      padding: space(3);
+      outline: 2px dashed var(--wui-tone-edge);
+    }
+
+    :is([data-wui="board"], [data-wui="drag"]) {
+      min-height: calc(var(--wui-control) * 2);
+    }
+
+    // Nothing in it that shows: say what the place is for.
+    :is([data-wui="board"], [data-wui="drag"]):not(:has(> :not([hidden])))::before {
+      content: attr(data-empty);
+      grid-column: 1 / -1;
+      display: grid;
+      place-items: center;
+      min-height: calc(var(--wui-control) * 1.8);
+      border-radius: var(--wui-round-box);
+      background: var(--wui-hover);
+      color: var(--wui-muted);
+    }
+
+    // On a packed board the rows are thin: the words need as many as they are tall.
+    [data-packed]:not(:has(> :not([hidden])))::before {
+      grid-row: span 12;
+    }
+
+    .wui-widget > .wui-card-body {
+      opacity: 0.7;
+    }
+
+    [data-wui="drag"] > [data-id] {
+      cursor: grab;
+    }
+  }
+
+  // Locked: it can still be folded and shown large, but not moved, widened or closed.
+  .wui-board[data-locked] > .wui-widget > .wui-card-head :is([data-tool="move"], [data-tool="wide"], [data-tool="close"]) {
+    display: none;
+  }
+}
