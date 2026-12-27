@@ -1,0 +1,441 @@
+@use "sass:map";
+@use "sass:string";
+@use "../core/mixins" as *;
+@use "../system/breakpoints" as bp;
+
+// Collapse, what windows and drawers can be set to, menus, placements, popovers and toasts (0.3).
+
+$places: (
+  "top-start": block-start span-inline-end,
+  "top": block-start,
+  "top-end": block-start span-inline-start,
+  "bottom-start": block-end span-inline-end,
+  "bottom": block-end,
+  "bottom-end": block-end span-inline-start,
+  "start-start": inline-start span-block-end,
+  "start": inline-start,
+  "start-end": inline-start span-block-start,
+  "end-start": inline-end span-block-end,
+  "end": inline-end,
+  "end-end": inline-end span-block-start,
+  "left-start": left span-bottom,
+  "left": left,
+  "left-end": left span-top,
+  "right-start": right span-bottom,
+  "right": right,
+  "right-end": right span-top
+);
+
+@mixin full-window {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+// Heading and buttons stay; what is between them scrolls.
+@mixin fixed-ends {
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  > form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .wui-dialog-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+@mixin rules {
+  // ── Collapse ──
+  // Without a script everything stays open and can be read.
+  @media (scripting: enabled) {
+    .wui-collapse:not(.wui-open) {
+      display: none;
+    }
+  }
+
+  .wui-collapse.wui-moving {
+    overflow: hidden;
+  }
+
+  .wui-collapse.wui-across {
+    width: fit-content;
+    max-width: 100%;
+
+    > * {
+      width: var(--wui-across, 18rem);
+      max-width: 100%;
+    }
+
+    &.wui-moving > * {
+      max-width: none;
+    }
+  }
+
+  // ── Windows ──
+  // The page behind a modal one does not scroll.
+  :root:has(dialog.wui-dialog:modal:not([data-wui-scroll])) {
+    overflow: hidden;
+  }
+
+  .wui-dialog-s {
+    width: min(18rem, 100vw - 2rem);
+  }
+
+  .wui-dialog-l {
+    width: min(50rem, 100vw - 2rem);
+  }
+
+  .wui-dialog-xl {
+    width: min(71rem, 100vw - 2rem);
+  }
+
+  .wui-dialog-2xl {
+    width: min(90rem, 100vw - 2rem);
+  }
+
+  .wui-dialog.wui-dialog-full {
+    @include full-window;
+  }
+
+  .wui-dialog.wui-dialog-scroll,
+  .wui-dialog.wui-dialog-full {
+    @include fixed-ends;
+  }
+
+  @each $at, $min in bp.$breakpoints {
+    @if $min != 0 {
+      @media (width < #{$min}) {
+        .wui-dialog.wui-dialog-full-under-#{$at} {
+          @include full-window;
+          @include fixed-ends;
+        }
+      }
+    }
+  }
+
+  .wui-dialog.wui-instant,
+  .wui-dialog.wui-instant::backdrop {
+    transition: none;
+  }
+
+  dialog.wui-dialog[data-wui-backdrop="none"]::backdrop {
+    background: transparent;
+  }
+
+  // Beside the page, which stays usable.
+  dialog.wui-dialog[data-wui-modal="false"][open]:not(:modal) {
+    position: fixed;
+    z-index: var(--wui-z-dialog);
+    inset: 0;
+    height: fit-content;
+
+    &.wui-drawer {
+      z-index: var(--wui-z-drawer);
+      height: 100dvh;
+    }
+
+    &:is(.wui-drawer-top, .wui-drawer-bottom) {
+      height: fit-content;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-dialog.wui-nudge {
+      animation: wui-nudge 0.3s ease;
+    }
+  }
+
+  @keyframes wui-nudge {
+    50% {
+      scale: 1.02;
+    }
+  }
+
+  // ── Drawers ──
+  .wui-drawer .wui-dialog-head {
+    touch-action: none;
+  }
+
+  .wui-drawer.wui-drawer-start {
+    margin: 0;
+    margin-inline-end: auto;
+    border-radius: 0;
+    border-start-end-radius: var(--wui-round-pop);
+    border-end-end-radius: var(--wui-round-pop);
+  }
+
+  .wui-drawer:is(.wui-drawer-top, .wui-drawer-bottom) {
+    width: 100%;
+    max-width: none;
+    height: fit-content;
+    max-height: min(85dvh, var(--wui-drawer-height, 30rem));
+    margin: 0 0 auto;
+    border-radius: 0 0 var(--wui-round-pop) var(--wui-round-pop);
+  }
+
+  .wui-drawer.wui-drawer-bottom {
+    margin: auto 0 0;
+    border-radius: var(--wui-round-pop) var(--wui-round-pop) 0 0;
+  }
+
+  // A sheet keeps to the middle on a wide screen.
+  .wui-drawer.wui-drawer-bottom.wui-drawer-middle {
+    width: min(48rem, 100%);
+    margin-inline: auto;
+  }
+
+  .wui-drawer.wui-drawer-full {
+    @include full-window;
+    @include fixed-ends;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-drawer.wui-drawer-start {
+      &:not([open]) {
+        translate: -2rem 0;
+      }
+
+      &:dir(rtl):not([open]) {
+        translate: 2rem 0;
+      }
+
+      @starting-style {
+        &[open] {
+          translate: -2rem 0;
+        }
+
+        &[open]:dir(rtl) {
+          translate: 2rem 0;
+        }
+      }
+    }
+
+    @each $edge, $from in ("top": 0 -2rem, "bottom": 0 2rem, "full": 0 2rem) {
+      .wui-drawer.wui-drawer-#{$edge} {
+        &:not([open]) {
+          translate: $from;
+        }
+
+        @starting-style {
+          &[open] {
+            translate: $from;
+          }
+        }
+      }
+    }
+  }
+
+  // From this width on, part of the page.
+  @each $at, $min in bp.$breakpoints {
+    @if $min != 0 {
+      @media (width >= #{$min}) {
+        dialog.wui-dialog.wui-drawer-#{$at}:not([open]) {
+          position: static;
+          display: block;
+          width: auto;
+          max-width: none;
+          height: auto;
+          margin: 0;
+          overflow: visible;
+          border-radius: var(--wui-round-box);
+          box-shadow: none;
+          opacity: 1;
+          translate: none;
+
+          .wui-dialog-head > .wui-close {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+
+  // ── See-through ──
+  .wui .wui-translucent.wui-translucent {
+    background: color-mix(in srgb, var(--wui-raised) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(1.5);
+  }
+
+  // ── Menus ──
+  .wui-menu {
+    :is(button, a) {
+      &[aria-current],
+      &[aria-current]:hover {
+        background: var(--wui-tone-soft);
+        color: var(--wui-tone-text);
+        font-weight: 650;
+      }
+
+      &:disabled,
+      &[aria-disabled="true"] {
+        background: none;
+        color: var(--wui-muted);
+        cursor: default;
+      }
+
+      small {
+        display: block;
+        color: var(--wui-muted);
+        font-size: 0.8125em;
+        font-weight: 400;
+      }
+    }
+
+    .wui-menu-text {
+      max-width: 18rem;
+      margin: 0;
+      padding: space(1) var(--wui-pad);
+      color: var(--wui-muted);
+      font-size: 0.875em;
+    }
+
+    form {
+      display: grid;
+      gap: space(2.5);
+      padding: space(2.5);
+    }
+  }
+
+  .wui .wui-menu.wui-menu-scroll {
+    max-height: min(80dvh, var(--wui-menu-height, 20rem));
+    overflow-y: auto;
+  }
+
+  // ── Where a panel stands next to its button ──
+  @supports (position-area: block-end) {
+    @each $name, $area in $places {
+      .wui [popover][data-wui-place="#{$name}"]:popover-open {
+        inset: auto;
+        margin: 0;
+        position-area: $area;
+
+        @if string.index($name, "top") == 1 {
+          margin-block-end: var(--wui-offset, 0.25rem);
+          margin-inline-start: var(--wui-skid, 0px);
+        } @else if string.index($name, "bottom") == 1 {
+          margin-block-start: var(--wui-offset, 0.25rem);
+          margin-inline-start: var(--wui-skid, 0px);
+        } @else if string.index($name, "start") == 1 {
+          margin-inline-end: var(--wui-offset, 0.25rem);
+          margin-block-start: var(--wui-skid, 0px);
+        } @else if string.index($name, "end") == 1 {
+          margin-inline-start: var(--wui-offset, 0.25rem);
+          margin-block-start: var(--wui-skid, 0px);
+        } @else if string.index($name, "left") == 1 {
+          margin-right: var(--wui-offset, 0.25rem);
+          margin-top: var(--wui-skid, 0px);
+        } @else {
+          margin-left: var(--wui-offset, 0.25rem);
+          margin-top: var(--wui-skid, 0px);
+        }
+      }
+    }
+  }
+
+  // ── Popovers ──
+  .wui .wui-popover.wui-pointed[popover] {
+    max-width: min(20rem, 100vw - 2rem);
+    padding: 0;
+    overflow: visible;
+    text-align: start;
+  }
+
+  .wui-popover-head {
+    margin: 0;
+    padding: space(3) space(4);
+    border-block-end: var(--wui-box-line) solid var(--wui-line);
+    font-size: 1em;
+  }
+
+  .wui-popover-body {
+    max-height: 60dvh;
+    padding: space(3) space(4);
+    overflow: auto;
+  }
+
+  // The arrow: a turned square on the side that faces the button.
+  .wui .wui-pointed[popover][data-wui-side]::after {
+    content: "";
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: var(--wui-box-line) solid var(--wui-line);
+    background: var(--wui-raised);
+    rotate: 45deg;
+  }
+
+  @each $side, $edge, $along, $gone in ("bottom", top, left, (bottom, right)), ("top", bottom, left, (top, left)), ("right", left, top, (top, right)), ("left", right, top, (bottom, left)) {
+    .wui .wui-pointed[popover][data-wui-side="#{$side}"]::after {
+      #{$edge}: calc(-0.3125rem - var(--wui-box-line) / 2);
+      #{$along}: calc(var(--wui-arrow-at, 50%) - 0.3125rem);
+
+      @each $one in $gone {
+        border-#{$one}-color: transparent;
+      }
+    }
+  }
+
+  // ── Toasts written in the page, and where they stand ──
+  .wui-toast[hidden] {
+    display: none;
+  }
+
+  .wui-toast-title {
+    display: block;
+  }
+
+  .wui-toast-head {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wui-toast:has(> .wui-toast-head) {
+    flex-direction: column;
+    gap: space(1.5);
+    align-items: stretch;
+  }
+
+  .wui-toast.wui-instant {
+    transition: none;
+  }
+
+  .wui .wui-toasts {
+    &[data-wui-place^="top"] {
+      inset-block: space(4) auto;
+    }
+
+    &[data-wui-place^="middle"] {
+      inset-block: 50% auto;
+      translate: 0 -50%;
+    }
+
+    &[data-wui-place$="start"] {
+      inset-inline: space(4) auto;
+    }
+
+    &[data-wui-place$="center"] {
+      inset-inline: 0;
+      margin-inline: auto;
+    }
+
+    &[data-wui-place="static"] {
+      position: static;
+    }
+  }
+}

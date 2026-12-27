@@ -61,6 +61,11 @@
     padding: space(3) space(5);
   }
 
+  // A figure card is narrow: its badge takes a second line instead of losing its end.
+  .wui-stat > .wui-badge {
+    white-space: normal;
+  }
+
   .wui-stat {
     container-type: inline-size; // the number shrinks before it leaves the box
     display: grid;

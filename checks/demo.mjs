@@ -46,6 +46,53 @@ try {
       await page.js("document.querySelector('#picker [data-wui-theme=telex]').click()");
       await page.until(`${theme} === 'telex'`);
     }),
+    check('windows and panels: collapse, dialog, popover, toast and code to copy, without a server', async (page) => {
+      await page.js("location.hash = 'windows'");
+      await page.until("!document.querySelector('[data-view=windows]').hidden && !document.querySelector('[data-view=windows] [data-wui]:not([data-wui-ready])')");
+      await page.js(`document.querySelector('[data-wui-target="#c-one"]').click()`);
+      await page.until("document.querySelector('#c-one').checkVisibility()");
+      await page.js("wui.use('#d-static').show()");
+      assert.equal(await page.js("wui.use('#d-static').hide()"), true);
+      await page.js("document.querySelector('#w-popover [data-wui-title=Delivery]').click()");
+      await page.until("!!document.querySelector('.wui-popover:popover-open')");
+      await page.key('Escape');
+      await page.js("document.querySelector('[data-demo=api]').click()");
+      await page.until("document.querySelector('#a-panel').checkVisibility() && /wui:shown collapse/.test(document.querySelector('#a-log').textContent)");
+      const code = await page.js("galleryCode(document.querySelector('#w-popover'))");
+      assert.match(code, /data-wui="popover"[^]*<template id="p-rich">/);
+      assert.equal(/data-wui-ready|aria-expanded|wui-popover-head/.test(code), false, code);
+    }),
+    check('cards, lists and navigation: dismiss, tabs, spy and code to copy, without a server', async (page) => {
+      await page.js("location.hash = 'variants'");
+      await page.until("!document.querySelector('[data-view=variants]').hidden && !document.querySelector('[data-view=variants] [data-wui]:not([data-wui-ready])')");
+      await page.js("document.querySelector('#v-alert .wui-close').click()");
+      await page.until("!document.querySelector('#v-alert')");
+      await page.js("document.querySelector('[data-demo=tab]').click()");
+      await page.until("document.querySelector('#v-t2').checkVisibility()");
+      await page.js(`document.querySelector('a[href="#v-s5"]').click()`);
+      await page.until(`!document.querySelector('[data-view=variants]').hidden && document.querySelector('a[href="#v-s5"]').getAttribute('aria-current') === 'location'`);
+      const code = await page.js("galleryCode(document.querySelector('#v-carousel'))");
+      assert.match(code, /data-wui="carousel"/);
+      assert.equal(/wui-slide-bar|data-wui-ready|role="group"/.test(code), false, code);
+    }),
+    check('text and form controls: chips, a code, a range and code to copy, without a server', async (page) => {
+      await page.js("location.hash = 'fields'");
+      await page.until("!document.querySelector('[data-view=fields]').hidden && !document.querySelector('[data-view=fields] [data-wui]:not([data-wui-ready])')");
+      await page.js("document.querySelector('#f-pick .wui-pick-chips .wui-close').click()");
+      assert.equal(await page.js("document.querySelector('#f-labels').selectedOptions.length"), 0);
+      await page.js("document.querySelector('#f-code').focus()");
+      for (const letter of '4821') await page.key(letter);
+      assert.equal(await page.js("document.querySelector('#f-code ~ .wui-otp-cells').textContent"), '4821');
+      await page.click('#f-from ~ .wui-date-button');
+      await page.until("document.querySelectorAll('.wui-calendar:popover-open table').length === 2");
+      await page.key('Escape');
+      const code = await page.js("galleryCode(document.querySelector('#f-more'))");
+      assert.match(code, /data-wui="code"[^]*data-wui="password"/);
+      assert.equal(/data-wui-ready|wui-otp-cells|wui-strength/.test(code), false, code);
+      await page.js("location.hash = 'content'");
+      await page.until("!document.querySelector('[data-view=content]').hidden");
+      assert.match(await page.js("galleryCode(document.querySelector('#c-tables'))"), /wui-table-framed/);
+    }),
     check('every page of the menu shows its content', async (page) => {
       const names = await page.js("[...document.querySelectorAll('.demo-pages a')].map((a) => a.hash.slice(1))");
       for (const name of names) {
@@ -86,7 +133,7 @@ try {
       await page.until("document.querySelectorAll('#order-form [aria-invalid=true]').length >= 4");
       if (folder) await page.shot(`${folder}/errors.png`, { full: true });
       await page.js("(() => { for (const [i, v] of Object.entries({ 'o-title': 'Autumn', 'o-customer': 'Skovgaard', 'o-date': '2027-01-05' })) { const e = document.getElementById(i); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } document.getElementById('o-terms').click(); document.querySelector('#order-form').requestSubmit(); })()");
-      await page.until("/Autumn/.test(document.querySelector('.wui-toast')?.textContent) && !document.querySelector('#order-form [aria-invalid=true]')");
+      await page.until("/Autumn/.test(document.querySelector('.wui-toasts[data-wui-region] .wui-toast')?.textContent) && !document.querySelector('#order-form [aria-invalid=true]')");
     }),
     check('sorting, bulk action, new content, order lines', async (page) => {
       await page.js("location.hash = 'dashboard'");

@@ -16,7 +16,7 @@ async function processor(page, parts = ['TaskDuration']) {
   return async () => (await read()) - from;
 }
 
-for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'layout', 'utilities']) check(`no console or CSP complaints on /${path}`, path, async () => {});
+for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'layout', 'utilities', 'windows', 'variants', 'content', 'fields']) check(`no console or CSP complaints on /${path}`, path, async () => {});
 
 check('contrast of text and controls in all 32 looks', 'sheet', async (page) => {
   const bad = await page.js(`(async () => {
@@ -289,8 +289,13 @@ check('asking for a change: answers, refusals, keeping, replacing, and a WebSock
   await page.until('calls.length === 1 && box.checked');
   await page.js('calls.shift().resolve()');
   await page.until("box.checked && box.dataset.wuiState === 'done'");
-  // Two quick changes: only the last one counts, whatever answers last.
-  await page.js("(() => { for (const v of [3, 4]) { num.value = v; num.dispatchEvent(new Event('change', { bubbles: true })); } calls[1].resolve({ value: 4 }); setTimeout(() => calls[0].resolve({ value: 3 }), 50); })()");
+  // Two quick changes: the second goes out when the first is answered, and only the last one counts.
+  await page.js("(() => { for (const v of [3, 4]) { num.value = v; num.dispatchEvent(new Event('change', { bubbles: true })); } })()");
+  await sleep(60);
+  assert.equal(await page.js('calls.length'), 1);
+  await page.js('calls[0].resolve({ value: 3 })');
+  await page.until('calls.length === 2');
+  await page.js('calls[1].resolve({ value: 4 })');
   await sleep(200);
   assert.equal(await page.js('num.value'), '4');
   await page.js('(() => { calls.length = 0; go.click(); })()');
@@ -1151,6 +1156,107 @@ check('asking for a change: back to what is true, whatever kind of control asked
   await page.js("wui.live.set({ m1: 'unavailable', m2: 'new' })");
   await page.until("document.querySelector('#m2').textContent === 'new'");
   assert.deepEqual(await page.js("[document.querySelector('#m1').value, document.querySelector('#m1').classList.contains('wui-stale')]"), [0.5, true]);
+});
+
+/** Controls of its own on the parts page, a way of its own that waits to be answered, and a lamp. */
+const asks = async (page, html) => {
+  await page.js(`(() => {
+    window.next = [];
+    wui.way('test', (changes, { signal }) => new Promise((resolve, reject) => { next.push({ changes, resolve, reject }); signal.addEventListener('abort', () => reject(signal.reason)); }));
+    window.q = (s) => document.querySelector('#asks ' + s);
+    window.change = (s, value) => { q(s).value = value; q(s).dispatchEvent(new Event('change', { bubbles: true })); };
+  })()`);
+  await page.html(`<div id="asks">${html}</div>`);
+};
+/** WebLogic's save address answers yes or no; its token is given. */
+const server = (page, ok) => page.js(`window.fetch = async (url) => new Response(String(url).includes('/lock') ? '{"ok":${ok},"message":"No"}' : '{"token":"t"}', { headers: { 'Content-Type': 'application/json' } })`);
+
+check('asking for a change: two controls of one name, clicked quickly, both show the outcome', 'parts', async (page) => {
+  await asks(page, '<input type="checkbox" name="lock" id="a" data-wui-send="test:"><input type="checkbox" name="lock" id="b" data-wui-send="test:"><input type="radio" name="mode" id="x" value="x" checked data-wui-send="test:"><input type="radio" name="mode" id="y" value="y" data-wui-send="test:"><input type="radio" name="mode" id="z" value="z" data-wui-send="test:">');
+  const boxes = "[q('#a'), q('#b')].map((e) => [e.checked, e.dataset.wuiState || e.closest('.wui-check')?.dataset.wuiState || '', e.getAttribute('aria-busy')])";
+  for (const [answer, shown, state] of [['reject(new Error("No"))', false, 'failed'], ['resolve()', true, 'done']]) {
+    await page.js("q('#a').click(); q('#b').click()");
+    await page.until('next.length === 1');
+    await page.js('next.shift().resolve()');
+    await page.until('next.length === 1');
+    // The first was saved; when the second is refused, that is what both go back to.
+    await page.js(`next.shift().${answer}`);
+    await page.until("!q('#a').hasAttribute('aria-busy') && !q('#b').hasAttribute('aria-busy')");
+    assert.deepEqual(await page.js(boxes), [[true, state, null], [true, state, null]], shown);
+    await page.js("q('#a').checked = q('#b').checked = false; q('#a').defaultChecked = q('#b').defaultChecked = false; wui.live.set('lock', false)");
+  }
+  await page.js("q('#y').click(); q('#z').click()");
+  await page.until('next.length === 1');
+  await page.js('next.shift().reject(new Error("No"))');
+  await page.until('next.length === 1');
+  await page.js('next.shift().reject(new Error("No"))');
+  await page.until("q('#x').checked && !q('#y').hasAttribute('aria-busy') && !q('#z').hasAttribute('aria-busy')");
+});
+
+check('asking for a change: answers cannot cross, and a sign-in page is not a yes', 'parts', async (page) => {
+  await asks(page, '<select name="s" id="s" data-wui-send="test:"><option>a</option><option>b</option><option>c</option><option>d</option></select><input type="checkbox" name="door" id="door" data-wui-send="/lock">');
+  await page.js("change('#s', 'b'); change('#s', 'c'); change('#s', 'd')");
+  await sleep(80);
+  assert.deepEqual(await page.js('next.map((one) => one.changes.s)'), ['b']);
+  await page.js('next.shift().resolve()');
+  await page.until('next.length === 1');
+  assert.deepEqual(await page.js('next.map((one) => one.changes.s)'), ['d'], 'one that was replaced while waiting is never sent');
+  await page.js('next.shift().reject(new Error("No"))');
+  await page.until("q('#s').value === 'b'");
+  await page.js(`window.fetch = async (url) => {
+    const answer = new Response(String(url).includes('/lock') ? '<h1>Sign in</h1>' : '{"token":"t"}', { headers: { 'Content-Type': String(url).includes('/lock') ? 'text/html' : 'application/json' } });
+    if (String(url).includes('/lock')) Object.defineProperty(answer, 'redirected', { value: true });
+    return answer;
+  }`);
+  await page.js("q('#door').click()");
+  await page.until("!q('#door').checked && !q('#door').hasAttribute('aria-busy')");
+});
+
+check('instant save of WebLogic: a refusal shows what is really so, on every control of the name', 'parts', async (page) => {
+  await asks(page, '<input type="checkbox" name="door" id="a" checked data-wui-live="door" data-wl-save="/lock"><button type="button" name="fan" id="t" aria-pressed="true" data-wui-live="fan" data-wl-save="/lock">Fan</button><input type="number" name="temp" id="n" value="5" data-wui-live="temp" data-wl-save="/lock"><span data-wui-live="door" id="door-lamp">true</span><span data-wui-live="fan" id="fan-lamp">true</span><span data-wui-live="temp" id="temp-lamp">5</span>');
+  const settled = (id) => page.until(`q('${id}').dataset.wlSaveState === 'failed'`).then(() => sleep(120));
+  await server(page, false);
+  // The outside says it is open; locking it is refused: it is still open.
+  await page.js("wui.live.set('door', false)");
+  await page.until("!q('#a').checked");
+  await page.js("q('#a').click()");
+  await settled('#a');
+  assert.deepEqual(await page.js("[q('#a').checked, q('#door-lamp').textContent]"), [false, 'false']);
+  // Saved since then: that is what is so, not the older news.
+  await server(page, true);
+  await page.js("q('#a').click()");
+  await page.until("q('#a').dataset.wlSaveState === 'saved'");
+  await server(page, false);
+  await page.js("q('#a').click()");
+  await settled('#a');
+  assert.deepEqual(await page.js("[q('#a').checked, q('#door-lamp').textContent]"), [true, 'true']);
+  await page.js("q('#t').click()");
+  await settled('#t');
+  assert.deepEqual(await page.js("[q('#t').getAttribute('aria-pressed'), q('#fan-lamp').textContent]"), ['true', 'true']);
+  // Typed text stays in its field, marked; nothing else takes it for saved.
+  await page.js("change('#n', '9')");
+  await settled('#n');
+  assert.deepEqual(await page.js("[q('#n').value, q('#temp-lamp').textContent]"), ['9', '5']);
+});
+
+check('instant save of WebLogic: "no" to the question changes nothing anywhere', 'parts', async (page) => {
+  await asks(page, '<input type="checkbox" name="door" id="a" checked data-wui-live="door" data-wl-save="/lock" data-wl-confirm="Unlock?"><span data-wui-live="door" id="lamp">true</span>');
+  const no = async () => {
+    await page.until("!!document.querySelector('dialog[open]')");
+    await sleep(80);
+    assert.equal(await page.js("q('#lamp').textContent"), await page.js('window.was'), 'nothing has changed while it asks');
+    await page.key('Escape');
+    await page.until("!document.querySelector('dialog[open]')");
+    await sleep(150);
+  };
+  await page.js("window.was = 'true'; q('#a').click()");
+  await no();
+  assert.deepEqual(await page.js("[q('#a').checked, q('#lamp').textContent]"), [true, 'true']);
+  await page.js("wui.live.set('door', false)");
+  await page.until("!q('#a').checked");
+  await page.js("window.was = 'false'; q('#a').click()");
+  await no();
+  assert.deepEqual(await page.js("[q('#a').checked, q('#lamp').textContent]"), [false, 'false']);
 });
 
 check('a control that is taken out stays out; a fieldset switches off and on; new options are drawn', 'parts', async (page) => {
@@ -4330,6 +4436,41 @@ check('uploads: a few files at a time, never more than the server keeps waiting;
   await page.until("count('done') === 2 && count('queued') === 0");
 });
 
+check('uploads: an empty file is listed as refused; a lost one is sent again, or replaced when chosen again', '', async (page) => {
+  await page.until('!!window.WebLogic');
+  // A made-up server that can forget an upload, and a form it always refuses.
+  await page.js(`(() => {
+    window.started = 0; window.lost = new Set(); window.refused = 0;
+    WebLogic.http.request = (url, { json, headers } = {}) => {
+      const ticket = headers?.['X-WebLogic-Upload'];
+      if (url === '/start') return Promise.resolve({ data: { ticket: 't' + ++started, partBytes: 1000, parts: 1 } });
+      if (url === '/refuse') { refused++; return Promise.resolve({ data: { ok: false, summary: 'No' }, response: { url: location.href } }); }
+      if (url === '/_weblogic/forms/upload-parts') return lost.has(ticket) ? Promise.reject(Object.assign(new Error('gone'), { status: 410 })) : Promise.resolve({ data: { received: [0] } });
+      return Promise.resolve({});
+    };
+    const form = Object.assign(document.createElement('form'), { id: 'lost', method: 'post' });
+    form.setAttribute('action', '/refuse'); form.setAttribute('data-wl-form', '');
+    const input = Object.assign(document.createElement('input'), { type: 'file', name: 'f', multiple: true });
+    input.dataset.wui = 'files'; input.dataset.wlUpload = '/start'; input.dataset.wlMaxFiles = '3';
+    form.append(input); document.querySelector('main').prepend(form);
+    window.choose = (...files) => { const d = new DataTransfer(); for (const [name, text] of files) d.items.add(new File(text ? [text] : [], name, { lastModified: 1 })); input.files = d.files; input.dispatchEvent(new Event('change', { bubbles: true })); };
+    window.rows = () => [...form.querySelectorAll('li')].map((row) => [row.querySelector('span').textContent, row.dataset.state, row.querySelector('[type=hidden]')?.value ?? '']);
+    window.tickets = () => new FormData(form).getAll('f__parts').sort();
+  })()`);
+  await page.until("!!document.querySelector('#lost [data-wui-ready]')");
+  await page.js("choose(['a.txt', 'one'], ['empty.txt', ''], ['b.txt', 'two'])");
+  await page.until("rows().filter((row) => row[1] === 'done').length === 2");
+  assert.deepEqual(await page.js('[rows().map((row) => row.slice(0, 2)), document.querySelector("#lost input[type=file]").files.length]'), [[['a.txt', 'done'], ['empty.txt', 'refused'], ['b.txt', 'done']], 0]);
+  // The server forgets the first; the refused form has it sent again.
+  const first = await page.js("rows()[0][2]");
+  await page.js(`(() => { lost.add('${first}'); WebLogic.forms.submit(document.querySelector('#lost')); })()`);
+  await page.until(`refused === 1 && tickets().join() === 't3,${first === 't1' ? 't2' : 't1'}'.split(',').sort().join()`);
+  // Chosen again, it takes the old one's place.
+  await page.js("choose(['a.txt', 'one'])");
+  await page.until("rows().length === 3 && rows().filter((row) => row[1] === 'done').length === 2 && tickets().includes('t4')");
+  assert.equal(await page.js('tickets().length'), 2);
+});
+
 check('the gallery\'s handlers refuse what they cannot read', 'codes', async (page) => {
   const answers = await page.js(`(async () => {
     const t = await WebLogic.http.csrfToken();
@@ -4347,7 +4488,742 @@ check('the gallery\'s handlers refuse what they cannot read', 'codes', async (pa
   assert.deepEqual(answers, [400, 400, 400, 400, 400]);
 }, { allow: /status of (400|404)/ });
 
+// ── Form controls and content (0.3) ──
+// What the gallery server got from a form of /fields: exactly what the form itself would post, token and all.
+const echoed = (page, form) => page.js(`fetch('/echo', { method: 'POST', body: new FormData(document.querySelector('${form}')) }).then((r) => r.json())`);
+const drawn = (page) => page.until("!document.querySelector('.wui-main [data-wui]:not([data-wui-ready])')");
+const typed = async (page, text) => { for (const letter of text) await page.key(letter); };
+
+check('chips and new values: choose, add, remove by key and button, the server gets them', 'fields', async (page) => {
+  await drawn(page);
+  await page.js("window.seen = 0; document.querySelector('#f-labels').addEventListener('change', () => window.seen++)");
+  await page.js("document.querySelector('#f-labels').parentElement.querySelector('button.wui-input').focus()");
+  await page.key('ArrowDown');
+  await page.until(`${focus}.getAttribute('role') === 'combobox'`);
+  await typed(page, 'glass');
+  assert.equal(await page.js("document.querySelector('#f-labels').parentElement.querySelector('[data-new]').textContent"), 'Add “glass”');
+  await page.key('Enter');
+  assert.deepEqual((await echoed(page, '#f-pick')).labels, ['gift', 'glass']);
+  await page.key('Backspace');
+  assert.deepEqual((await echoed(page, '#f-pick')).labels, ['gift']);
+  await page.key('Escape');
+  assert.equal(await page.js('window.seen'), 2);
+  await page.click('#f-pick button[aria-label="Remove Gift"]');
+  assert.equal((await echoed(page, '#f-pick')).labels, undefined);
+  assert.ok(await page.js(`${focus}.matches('#f-pick button')`), 'focus stays in the field');
+});
+
+check('at most two, with rich choices', 'fields', async (page) => {
+  await drawn(page);
+  await page.js("document.querySelector('#f-crew').parentElement.querySelector('button.wui-input').click()");
+  await page.until("!!document.querySelector('#f-pick [popover]:popover-open [data-value=anna] small')");
+  for (const value of ['anna', 'bo', 'ida']) await page.js(`document.querySelector('[popover]:popover-open [data-value=${value}]').click()`);
+  assert.deepEqual((await echoed(page, '#f-pick')).crew, ['anna', 'bo']);
+  assert.equal(await page.js("document.querySelector('[popover]:popover-open [data-value=ida]').getAttribute('aria-disabled')"), 'true');
+  assert.ok((await page.js("document.querySelector('[popover]:popover-open [role=status]').textContent")).includes('2'));
+});
+
+check('a range over two months, month and year choice, the end never before the start', 'fields', async (page) => {
+  await drawn(page);
+  assert.equal(await page.js("document.querySelectorAll('#f-dates .wui-date-range .wui-date-button').length"), 2);
+  await page.js("document.querySelector('#f-from').focus()");
+  await page.key('F4');
+  await page.until("!!document.querySelector('.wui-calendar:popover-open table')");
+  assert.equal(await page.js("document.querySelectorAll('.wui-calendar:popover-open table').length"), 2);
+  await page.js("(() => { const s = document.querySelector('.wui-calendar:popover-open .wui-calendar-month'); s.value = '2'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+  await page.js("document.querySelector('.wui-calendar:popover-open [data-day=\"2027-03-10\"]').click()");
+  assert.ok(await page.js("!!document.querySelector('.wui-calendar:popover-open')"), 'stays open for the last day');
+  await page.js("document.querySelector('.wui-calendar:popover-open [data-day=\"2027-04-02\"]').click()");
+  await page.until("!document.querySelector('.wui-calendar:popover-open')");
+  const sent = await echoed(page, '#f-dates');
+  assert.deepEqual([sent.from, sent.to], [['2027-03-10'], ['2027-04-02']]);
+  await page.js("(() => { const i = document.querySelector('#f-to'); i.value = '2027-03-01'; i.dispatchEvent(new Event('change', { bubbles: true })); })()");
+  assert.equal(await page.js("document.querySelector('#f-to').checkValidity()"), false);
+});
+
+check('several days with weekends off, and a calendar on the page', 'fields', async (page) => {
+  await drawn(page);
+  await page.click('#f-days ~ .wui-date-button');
+  await page.until("!!document.querySelector('.wui-calendar:popover-open [data-day=\"2027-01-07\"]')");
+  for (const day of ['07', '09', '05', '06']) await page.js(`document.querySelector('.wui-calendar:popover-open [data-day="2027-01-${day}"]').click()`);
+  // the 9th is a Saturday and stays out; the 5th was there and is taken out again
+  assert.deepEqual((await echoed(page, '#f-dates')).days, ['2027-01-06, 2027-01-07']);
+  await page.key('Escape');
+  await page.js("document.querySelector('.wui-calendar-inline [data-day=\"2027-01-13\"]').click()");
+  assert.deepEqual((await echoed(page, '#f-dates')).visit, ['2027-01-12']);
+  await page.js("document.querySelector('.wui-calendar-inline [data-day=\"2027-01-12\"]').focus()");
+  await page.key('ArrowDown');
+  await page.until(`${focus}.dataset.day === '2027-01-19'`);
+  await page.key('Enter');
+  assert.deepEqual((await echoed(page, '#f-dates')).visit, ['2027-01-19']);
+});
+
+check('slider bubble and ticks, a code in groups, a hidden PIN, what a password has', 'fields', async (page) => {
+  await drawn(page);
+  assert.deepEqual(await page.js("[document.querySelector('#f-more .wui-range-value').textContent, document.querySelector('#f-level').getAttribute('aria-valuetext'), document.querySelectorAll('#f-more .wui-range-ticks span').length]"), ['35 %', '35 %', 3]);
+  await page.js("window.done = []; document.addEventListener('wui:complete', (e) => window.done.push(e.detail.value)); document.querySelector('#f-code').focus()");
+  await typed(page, '12a3456');
+  assert.deepEqual(await page.js('window.done'), ['123456']);
+  assert.equal(await page.js("document.querySelectorAll('#f-code ~ .wui-otp-cells .wui-otp-dash').length"), 1);
+  await page.click('#f-code'); // the middle of the field: a box is pressed and written over
+  const at = await page.js("document.querySelector('#f-code').selectionStart");
+  await typed(page, '9');
+  assert.equal(await page.js("document.querySelector('#f-code').value"), '123456'.slice(0, at) + '9' + '123456'.slice(at + 1));
+  await page.js("document.querySelector('#f-pin').focus()");
+  await typed(page, '4711');
+  assert.deepEqual(await page.js("[document.querySelector('#f-pin').type, document.querySelector('#f-pin ~ .wui-otp-cells').textContent]"), ['password', '••••']);
+  await page.js("document.querySelector('#f-pass').focus()");
+  await typed(page, 'Harbour-7');
+  assert.equal(await page.js("document.querySelector('#f-more .wui-strength').dataset.score"), '1');
+  assert.equal(await page.js("document.querySelectorAll('#f-more .wui-rules .wui-met').length"), 3);
+  const sent = await echoed(page, '#f-more');
+  assert.deepEqual([sent.level, sent.pin, sent.pass], [['35'], ['4711'], ['Harbour-7']]);
+});
+
+check('labels beside, a valid state, messages without a script and as tips', 'fields', async (page) => {
+  await drawn(page);
+  const beside = await page.js("(() => { const i = document.querySelector('#f-mail'); return document.querySelector('label[for=f-mail]').getBoundingClientRect().right <= i.getBoundingClientRect().left; })()");
+  assert.ok(beside);
+  const shown = (selector) => page.js(`getComputedStyle(document.querySelector('${selector}')).display !== 'none'`);
+  await page.js("document.querySelector('#f-mail').focus()");
+  await typed(page, 'anna');
+  await page.key('Tab');
+  assert.deepEqual([await shown('#f-mail ~ .wui-bad'), await shown('#f-mail ~ .wui-ok')], [true, false]);
+  await page.js("document.querySelector('#f-mail').select()");
+  await page.call('Input.insertText', { text: 'anna@example.com' });
+  await page.key('Tab');
+  assert.deepEqual([await shown('#f-mail ~ .wui-bad'), await shown('#f-mail ~ .wui-ok')], [false, true]);
+  await page.js("document.querySelector('#f-zip').focus()");
+  await typed(page, '12');
+  await page.key('Tab');
+  assert.equal(await page.js("getComputedStyle(document.querySelector('#f-zip ~ .wui-bad')).position"), 'absolute');
+  assert.deepEqual((await echoed(page, '#f-side')).email, ['anna@example.com']);
+});
+
+check('plain HTML, text, pictures and table looks', 'content', async (page) => {
+  const style = (selector, property) => page.js(`getComputedStyle(document.querySelector(${JSON.stringify(selector)}))['${property}']`);
+  assert.notEqual(await style('#c-plain fieldset', 'borderTopStyle'), 'groove');
+  assert.equal(await style('#c-plain textarea', 'resize'), 'vertical');
+  assert.equal(await style('#c-plain table', 'borderCollapse'), 'collapse');
+  assert.equal(await style('#c-plain address', 'fontStyle'), 'normal');
+  assert.notEqual(await style('#c-tables tr.wui-success td', 'backgroundColor'), await style('#c-tables tbody tr:nth-child(2) td', 'backgroundColor'));
+  assert.equal(await style('#c-tables .wui-table-plain td', 'borderBottomStyle'), 'none');
+  assert.equal(await style('.wui-dl-side', 'display'), 'grid');
+});
+
+for (const path of ['content?dir=rtl&scheme=dark', 'fields?dir=rtl&scheme=dark']) check(`dark and right to left, and at 320 wide: /${path}`, path, async (page) => {
+  await drawn(page);
+  assert.ok(await page.js('document.documentElement.scrollWidth <= innerWidth'), 'no sideways scrolling');
+}, { width: 320 });
+
 // Alone at the end: it measures time.
+// ── What opens and closes (0.3) ──
+/** Waits for the page "Windows and panels" and writes down every event, so a check can ask for them. */
+async function listening(page) {
+  await page.until("!document.querySelector('[data-wui]:not([data-wui-ready]):not([data-wui=none])')");
+  await page.js(`(() => { window.seen = []; for (const n of ['show', 'shown', 'hide', 'hidden', 'hide-prevented', 'toggle', 'toggled']) document.addEventListener('wui:' + n, (e) => seen.push(n + ' ' + (e.target.id || e.detail.kind))); })()`);
+}
+const open = (id) => `document.querySelector('#${id}').open`;
+const gone = (id) => `!document.querySelector('#${id}').matches(':popover-open')`;
+
+check('collapse: triggers, names, events, refusal, one at a time, the address, sideways', 'windows', async (page) => {
+  await listening(page);
+  const trigger = '[data-wui-target="#c-one"]';
+  assert.deepEqual(await page.js(`[document.querySelector('${trigger}').getAttribute('aria-expanded'), document.querySelector('${trigger}').getAttribute('aria-controls'), document.querySelector('#c-one').checkVisibility()]`), ['false', 'c-one', false]);
+  await page.click(trigger);
+  await page.until("seen.includes('shown c-one') && document.querySelector('#c-one').checkVisibility()");
+  assert.equal(await page.js(`document.querySelector('${trigger}').getAttribute('aria-expanded')`), 'true');
+  assert.equal(await page.js("wui.use('#c-one').hide()"), true);
+  assert.equal(await page.js("document.querySelector('#c-one').checkVisibility()"), false);
+  assert.equal(await page.js("(async () => { addEventListener('wui:show', (e) => e.preventDefault(), { once: true }); return [await wui.use('#c-one').show(), wui.get('#c-one', 'collapse').isShown]; })()").then(String), 'false,false');
+  await page.click('[data-wui-target="#g-two"]');
+  await page.until("!document.querySelector('#g-one').checkVisibility() && document.querySelector('#g-two').checkVisibility()");
+  await page.js("document.querySelector('a[href=\"#c-side\"]').focus()");
+  await page.key(' ');
+  await page.until("seen.includes('shown c-side')");
+  assert.equal(await page.js("Math.round(document.querySelector('#c-side').getBoundingClientRect().width)"), await page.js("Math.round(document.querySelector('#c-side > *').getBoundingClientRect().width)"));
+  await page.js("location.hash = 'c-one'");
+  await page.until("document.querySelector('#c-one').checkVisibility()");
+  await page.js("document.querySelector('#a-keep').click(); document.querySelector('[data-demo=api]').click()");
+  await page.until("document.querySelector('#a-panel').checkVisibility()");
+  await page.js("document.querySelector('[data-demo=api]').click()");
+  await page.until("/wui:hide collapse \\(refused\\)/.test(document.querySelector('#a-log').textContent)");
+});
+
+check('toggler: class, attribute, pressed state, refusal, and what it never touches', 'windows', async (page) => {
+  await listening(page);
+  const [mark, hide, lock] = ['[data-wui-class="wui-theme-subtle"]', '[data-wui-target="#t-box"][data-wui-attribute="hidden"]', '[data-wui-target="#t-fields"]'];
+  await page.click(mark);
+  assert.deepEqual(await page.js(`[document.querySelector('#t-box').classList.contains('wui-theme-subtle'), document.querySelector('${mark}').getAttribute('aria-pressed')]`), [true, 'true']);
+  await page.click(hide);
+  await page.click(lock);
+  assert.deepEqual(await page.js("[document.querySelector('#t-box').hidden, document.querySelector('#t-field-name').matches(':disabled')]"), [true, true]);
+  await page.js("addEventListener('wui:toggle', (e) => e.preventDefault(), { once: true })");
+  await page.click(hide);
+  assert.equal(await page.js("document.querySelector('#t-box').hidden"), true);
+  await page.html('<button type="button" id="bad" data-wui="toggler" data-wui-attribute="onclick" data-wui-value="x">Bad</button>');
+  await page.until("document.querySelector('#bad').dataset.wuiReady === ''");
+  assert.equal(await page.js("wui.use('#bad').toggle()"), false);
+  assert.equal(await page.js("document.querySelector('#bad').hasAttribute('onclick')"), false);
+  page.complaints.length = 0; // the warning is the point
+});
+
+check('dialogs: outside click and Escape, refusal, static, swap, beside the page, locked page, sizes', 'windows', async (page) => {
+  await listening(page);
+  const opener = '[commandfor="d-any"][command="show-modal"]';
+  const corner = async () => { for (const type of ['mousePressed', 'mouseReleased']) await page.call('Input.dispatchMouseEvent', { type, x: 5, y: 5, button: 'left', clickCount: 1 }); };
+  await page.click(opener);
+  await page.until("seen.includes('shown d-any')");
+  assert.equal(await page.js('getComputedStyle(document.documentElement).overflow'), 'hidden');
+  await corner();
+  await page.until(`!${open('d-any')} && seen.includes('hidden d-any')`);
+  assert.deepEqual(await page.js("seen.filter((s) => s.endsWith('d-any'))"), ['show d-any', 'shown d-any', 'hide d-any', 'hidden d-any']);
+  assert.ok(await page.js(`document.activeElement.matches('${opener}')`), 'focus is back');
+  // A listener can say no to Escape and to the close button.
+  await page.click(opener);
+  await page.js("window.no = (e) => e.preventDefault(); document.querySelector('#d-any').addEventListener('wui:hide', no)");
+  await page.key('Escape');
+  await page.click('#d-any .wui-close');
+  await sleep(200);
+  assert.equal(await page.js(open('d-any')), true);
+  await page.js("document.querySelector('#d-any').removeEventListener('wui:hide', no)");
+  await page.click('#d-any [data-wui-swap]');
+  await page.until(`${open('d-next')} && !${open('d-any')}`);
+  await page.key('Escape');
+  await page.until(`!${open('d-next')} && document.activeElement.matches('${opener}')`);
+  await page.click('[commandfor="d-static"][command="show-modal"]');
+  await page.until("seen.includes('shown d-static')");
+  await corner();
+  await page.key('Escape');
+  await page.until("seen.filter((s) => s === 'hide-prevented d-static').length === 2");
+  assert.equal(await page.js(open('d-static')), true);
+  await page.click('#d-static .wui-dialog-foot .wui-button');
+  await page.until(`!${open('d-static')}`);
+  await page.click('[commandfor="d-long"][command="show-modal"]');
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 400, deviceScaleFactor: 1, mobile: false });
+  await page.until("(() => { const b = document.querySelector('#d-long .wui-dialog-body'); const f = document.querySelector('#d-long .wui-dialog-foot').getBoundingClientRect(); return b.scrollHeight > b.clientHeight && f.bottom <= innerHeight; })()");
+  await page.key('Escape');
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 400, height: 700, deviceScaleFactor: 1, mobile: false });
+  await page.js("wui.use('#d-full').show()");
+  assert.deepEqual(await page.js("(() => { const r = document.querySelector('#d-full').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()"), [400, 700]);
+  await page.js("wui.dialog.close('d-full')");
+  await page.click('[commandfor="d-beside"]');
+  await page.until(open('d-beside'));
+  assert.equal(await page.js("document.querySelector('#d-beside').matches(':modal')"), false);
+  await page.click('[commandfor="d-beside"][command="--toggle"]');
+  await page.until(`!${open('d-beside')}`);
+});
+
+check('drawers: the four edges in both directions, pushed back by the heading, part of the page when wide', 'windows', async (page) => {
+  await listening(page);
+  const box = (id) => `(() => { const r = document.querySelector('#${id}').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom)]; })()`;
+  const show = async (id) => { await page.js(`wui.use('#${id}').show()`); return page.js(box(id)); };
+  const hide = (id) => page.js(`wui.use('#${id}').hide()`);
+  assert.equal((await show('r-start'))[0], 0);
+  await hide('r-start');
+  assert.equal((await show('r-top'))[1], 0);
+  await hide('r-top');
+  assert.equal((await show('r-bottom'))[3], 0);
+  await hide('r-bottom');
+  assert.deepEqual(await show('r-full'), [0, 0, 0, 0]);
+  await hide('r-full');
+  await page.js("document.documentElement.dir = 'rtl'");
+  assert.equal((await show('r-start'))[2], 0);
+  // Pushed towards its own edge (the right one here).
+  const at = await page.js("(() => { const r = document.querySelector('#r-start h2').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, document.querySelector('#r-start').offsetWidth]; })()");
+  const mouse = (type, x) => page.call('Input.dispatchMouseEvent', { type, x, y: at[1], button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await mouse('mousePressed', at[0]);
+  for (let i = 1; i <= 5; i++) await mouse('mouseMoved', at[0] + (at[2] * 0.6 * i) / 5);
+  await mouse('mouseReleased', at[0] + at[2] * 0.6);
+  await page.until(`!${open('r-start')}`);
+  await page.js("document.documentElement.dir = 'ltr'");
+  await page.until("seen.includes('hidden r-start')");
+  assert.equal(await page.js("document.querySelector('#r-filters').checkVisibility()"), true);
+  assert.equal(await page.js("document.querySelector('[commandfor=r-filters][command=show-modal]').checkVisibility()"), false);
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 500, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.until("!document.querySelector('#r-filters').checkVisibility()");
+  await page.click('[commandfor="r-filters"][command="show-modal"]');
+  await page.until("document.querySelector('#r-filters').matches(':modal')");
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+  await page.until("!document.querySelector('#r-filters').matches(':modal') && document.querySelector('#r-filters').checkVisibility()");
+});
+
+check('menus: placement, events, two-line and switched-off entries, staying open, a form', 'windows', async (page) => {
+  await listening(page);
+  const account = '#w-menu [data-wui=dropdown]';
+  await page.js(`document.querySelector('${account}').focus()`);
+  await page.key('Enter');
+  await page.until("seen.includes('shown menu') && document.activeElement.textContent.startsWith('Profile')");
+  assert.deepEqual(await page.js("[document.activeElement.getAttribute('aria-label'), !!document.getElementById(document.activeElement.getAttribute('aria-describedby'))]"), ['Profile', true]);
+  assert.ok(await page.js(`(() => { const b = document.querySelector('${account}').getBoundingClientRect(); const m = document.querySelector('${account} + ul').getBoundingClientRect(); return m.left >= b.right; })()`), 'at the end from md on');
+  await page.key('End');
+  await page.key('ArrowUp');
+  await page.key('ArrowUp');
+  assert.equal(await page.js('document.activeElement.textContent'), 'Billing');
+  await page.key('Enter');
+  assert.ok(await page.js(`document.querySelector('${account} + ul').matches(':popover-open')`), 'switched off: nothing happens');
+  await page.key('Escape');
+  await page.until(`document.activeElement.matches('${account}') && seen.includes('hidden menu')`);
+  await page.js("addEventListener('wui:show', (e) => e.preventDefault(), { once: true })");
+  await page.click(account);
+  await sleep(200);
+  assert.ok(await page.js(`!document.querySelector('${account} + ul').matches(':popover-open')`));
+  await page.click('[popovertarget=m-view]');
+  await page.until("document.querySelector('#m-view').matches(':popover-open')");
+  // Where it is now: scrolling first would move the panel after its place was read.
+  const [x, y] = await page.js("(() => { const r = document.querySelector('#m-view [aria-checked=false]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
+  for (const type of ['mousePressed', 'mouseReleased']) await page.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#m-view button')].map((b) => b.getAttribute('aria-checked'))"), ['true', 'true']);
+  assert.ok(await page.js("document.querySelector('#m-view').matches(':popover-open')"), 'stays open');
+  await page.click('h1');
+  await page.until(gone('m-view'));
+  await page.click('[popovertarget=m-mailing]');
+  await page.until("document.activeElement.id === 'm-mail'");
+  assert.equal(await page.js("document.querySelector('#m-mailing').getAttribute('role')"), 'dialog');
+  await page.key('a');
+  await page.key('ArrowDown');
+  assert.equal(await page.js('document.activeElement.value'), 'a');
+  await page.key('Escape');
+  await page.until(gone('m-mailing'));
+});
+
+check('popovers and tooltips: triggers, sides, an arrow, content, events, switched off', 'windows', async (page) => {
+  await listening(page);
+  const click = '#w-popover [data-wui-title=Delivery]';
+  const panel = `document.getElementById(document.querySelector('${click}').getAttribute('aria-controls'))`;
+  await page.click(click);
+  await page.until(`${panel}.matches(':popover-open') && seen.includes('shown popover')`);
+  assert.deepEqual(await page.js(`[${panel}.getAttribute('role'), document.getElementById(${panel}.getAttribute('aria-labelledby')).textContent, ${panel}.dataset.wuiSide, document.querySelector('${click}').getAttribute('aria-expanded')]`), ['dialog', 'Delivery', 'bottom', 'true']);
+  await page.key('Escape');
+  await page.until(`!${panel}.matches(':popover-open') && seen.includes('hidden popover')`);
+  await page.js(`wui.use('${click}').setContent({ content: '<b>text</b>' })`);
+  await page.js(`wui.use('${click}').show()`);
+  assert.deepEqual(await page.js(`[${panel}.querySelector('b'), ${panel}.querySelector('.wui-popover-body').textContent]`), [null, '<b>text</b>']);
+  await page.click('h1');
+  await page.until(`!${panel}.matches(':popover-open')`);
+  assert.equal(await page.js(`(async () => { const p = wui.get('${click}'); p.disable(); const no = await p.show(); p.enable(); return no; })()`), false);
+  await page.click('#w-popover [data-wui-template]');
+  await page.until("!!document.querySelector('.wui-popover:popover-open a[href=\"#w-popover\"]')");
+  await page.key('Tab');
+  assert.equal(await page.js('document.activeElement.textContent'), 'Read more');
+  await page.key('Escape');
+  await page.until("document.activeElement.matches('[data-wui-template]')");
+  const side = async (selector) => {
+    await page.js(`wui.use('${selector}').show()`);
+    const seenAt = await page.js(`(() => { const b = document.querySelector('${selector}').getBoundingClientRect(); const t = wui.get('${selector}').panel.getBoundingClientRect(); return t.bottom <= b.top ? 'top' : t.top >= b.bottom ? 'bottom' : t.right <= b.left ? 'left' : 'right'; })()`);
+    await page.js(`wui.get('${selector}').hide()`);
+    return seenAt;
+  };
+  const tip = (at) => `#w-tooltip ${at ? `[data-wui-placement=${at}]` : 'button:not([data-wui-placement])'}`;
+  assert.deepEqual([await side(tip('')), await side(tip('bottom')), await side(tip('start'))], ['top', 'bottom', 'left']);
+  await page.js("document.documentElement.dir = 'rtl'");
+  assert.equal(await side(tip('start')), 'right');
+  await page.js("document.documentElement.dir = 'ltr'");
+  await page.click(tip('end'));
+  await page.until(`document.querySelector('${tip('end')}') && wui.get('${tip('end')}').isShown`);
+  await page.key('Escape');
+  await page.until(`!wui.get('${tip('end')}').isShown`);
+});
+
+check('toasts written in the page: show, hide by itself or not, events, refusal, place', 'windows', async (page) => {
+  await listening(page);
+  await page.click('[data-wui-target="#n-saved"]');
+  await page.until("seen.includes('shown n-saved')");
+  assert.deepEqual(await page.js("[document.querySelector('#n-saved').closest('.wui-toasts').getAttribute('role'), document.querySelector('#n-saved').getBoundingClientRect().top < innerHeight / 3, wui.get('#n-saved').isShown]"), ['status', true, true]);
+  await page.until("seen.includes('hidden n-saved') && document.querySelector('#n-saved').hidden", 7000);
+  await page.click('[data-wui-target="#n-stays"]');
+  await page.until("seen.includes('shown n-stays')");
+  await page.js("addEventListener('wui:hide', (e) => e.preventDefault(), { once: true })");
+  await page.click('#n-stays .wui-close');
+  await sleep(200);
+  assert.equal(await page.js("wui.get('#n-stays').isShown"), true);
+  await page.click('#n-stays .wui-close');
+  await page.until("seen.includes('hidden n-stays')");
+  await page.js("wui.notify('Above', { title: 'Note', place: 'top-end', duration: 0 })");
+  await page.until("document.querySelector('.wui-toasts[data-wui-place=top-end] .wui-toast')?.getBoundingClientRect().top < 100");
+  assert.equal(await page.js("wui.get(document.querySelector('[data-wui-place=top-end] .wui-toast')).hide()"), true);
+  assert.equal(await page.js("document.querySelectorAll('[data-wui-place=top-end] .wui-toast').length"), 0);
+});
+
+check('windows and panels in both schemes and right to left: nothing scrolls sideways', 'windows', async (page) => {
+  await listening(page);
+  for (const [scheme, dir] of [['light', 'rtl'], ['dark', 'ltr']]) {
+    await page.js(`(() => { const d = document.documentElement; d.dataset.wuiScheme = '${scheme}'; d.dir = '${dir}'; })()`);
+    for (const width of [1280, 360]) {
+      await page.call('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+      await sleep(150);
+      assert.ok(await page.js('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), `${scheme} ${dir} ${width}`);
+    }
+  }
+});
+
+// Cards, lists and navigation (0.3).
+async function ready(page) {
+  await page.until("!document.querySelector('[data-wui]:not([data-wui-ready]):not([data-wui=none])')");
+  await page.js(`(() => { window.seen = []; for (const n of ['show', 'shown', 'hide', 'hidden', 'slide', 'slid', 'activate', 'fit']) document.addEventListener('wui:' + n, (e) => seen.push(n + ' ' + (e.target.id || e.detail.kind))); })()`);
+}
+const style = (selector, property, pseudo = null) => `getComputedStyle(document.querySelector('${selector}'), ${pseudo ? `'${pseudo}'` : null}).getPropertyValue('${property}')`;
+
+check('accordion: all at once, events, refusal, one at a time, variants', 'variants', async (page) => {
+  await ready(page);
+  const opened = "[...document.querySelectorAll('#v-acc > details')].map((d) => d.open).join()";
+  const button = '[data-wui="expand"]';
+  await page.click(button);
+  await page.until(`seen.filter((s) => s.startsWith('shown')).length >= 2 && document.querySelector('${button}').getAttribute('aria-expanded') === 'true'`);
+  assert.equal(await page.js(opened), 'true,true');
+  assert.equal(await page.js("wui.use('#v-acc').hide()"), true);
+  await page.js("document.addEventListener('wui:show', (e) => e.preventDefault(), { once: true })");
+  await page.click('#v-acc summary');
+  await sleep(100);
+  assert.equal(await page.js(opened), 'false,false');
+  await page.click('#v-acc summary');
+  await page.until("document.querySelector('#v-acc details').open");
+  await page.click('.wui-accordion-plus details:not([open]) summary');
+  await page.until("document.querySelectorAll('.wui-accordion-plus details[open]').length === 1");
+  assert.match(await page.js(style('.wui-accordion-plus details[open] summary', 'mask-image', '::after')), /url/);
+  assert.equal(await page.js(style('.wui-accordion-flush', 'border-top-width')), '0px');
+});
+
+check('alerts and chips are dismissed: events, refusal, focus moves on, kept ones come back', 'variants', async (page) => {
+  await ready(page);
+  await page.js("document.addEventListener('wui:hide', (e) => e.preventDefault(), { once: true }); document.querySelector('#v-alert .wui-close').click()");
+  await sleep(100);
+  assert.equal(await page.js("!!document.querySelector('#v-alert')"), true);
+  await page.js("document.querySelector('#v-alert .wui-close').focus()");
+  await page.key('Enter');
+  await page.until("!document.querySelector('#v-alert') && seen.includes('hidden v-alert')");
+  assert.equal(await page.js("document.activeElement === document.querySelector('#v-kept .wui-close')"), true);
+  assert.equal(await page.js("wui.use('#v-kept').hide()"), true);
+  assert.equal(await page.js("document.querySelector('#v-kept').checkVisibility()"), false);
+  assert.equal(await page.js("wui.use('#v-kept').show()"), true);
+  await page.click('[aria-label="Remove Rope"]');
+  await page.until("document.querySelectorAll('#v-dismiss .wui-chip').length === 2");
+});
+
+check('badges, avatars, breadcrumbs, pages, buttons, cards, lists, waiting and steps look as asked', 'variants', async (page) => {
+  await ready(page);
+  const width = (s) => page.js(`document.querySelector('${s}').getBoundingClientRect().width`);
+  assert.ok(await width('.wui-avatar-xs') < await width('.wui-avatar-s') && await width('.wui-avatar-l') < await width('.wui-avatar-xl'));
+  assert.notEqual(await page.js(style('[data-status=online]', 'background-color', '::after')), await page.js(style('[data-status=busy]', 'background-color', '::after')));
+  assert.notEqual(await page.js(style('.wui-badge-solid', 'background-color')), await page.js(style('.wui-badge-line', 'background-color')));
+  assert.match(await page.js(style('.wui-crumbs-arrow li + li', 'mask-image', '::before')), /url/);
+  assert.match(await page.js(style('.wui-crumbs-dot li + li', 'content', '::before')), /•/);
+  assert.ok(await page.js("document.querySelector('.wui-xsmall').getBoundingClientRect().height >= 24"));
+  assert.ok(await page.js("(() => { const b = document.querySelector('.wui-block'); return Math.abs(b.getBoundingClientRect().width - b.parentElement.getBoundingClientRect().width) < 2; })()"));
+  const off = await page.js(style('#v-buttons label.wui-button', 'background-color'));
+  await page.click('#v-buttons label.wui-button');
+  assert.equal(await page.js("document.querySelector('#v-buttons [type=checkbox]').checked"), true);
+  assert.notEqual(await page.js(style('#v-buttons label.wui-button', 'background-color')), off);
+  await page.click('#v-buttons [aria-pressed]');
+  assert.equal(await page.js("document.querySelector('#v-buttons [aria-pressed]').getAttribute('aria-pressed')"), 'true');
+  assert.ok(await page.js("(() => { const [a, b] = document.querySelector('.wui-join-down').children; return b.getBoundingClientRect().top > a.getBoundingClientRect().top; })()"));
+  assert.ok(await page.js("(() => { const c = document.querySelector('.wui-card-row'), [i, t] = c.children; return i.getBoundingClientRect().right <= t.getBoundingClientRect().left + 1; })()"), 'picture beside the text');
+  assert.ok(await page.js("(() => { const c = [...document.querySelectorAll('.wui-card-group > .wui-card')].map((e) => e.getBoundingClientRect().height); return Math.max(...c) - Math.min(...c) < 1; })()"));
+  assert.match(await page.js(style('.wui-items-numbered > li', 'content', '::before')), /counter/);
+  assert.ok(await page.js("new Set([...document.querySelectorAll('.wui-items-across > *')].map((e) => e.getBoundingClientRect().top)).size === 1"));
+  assert.ok(await page.js("document.querySelector('.wui-pager-small a').getBoundingClientRect().height < document.querySelector('.wui-pager-large a').getBoundingClientRect().height"));
+  assert.match(await page.js(style('.wui-skeleton-wave', 'animation-name')), /wui-wave/);
+  assert.equal(await page.js(style('.wui-spinner-grow', 'animation-name')), 'wui-grow');
+  assert.ok(await page.js("document.querySelector('.wui-spinner-s').offsetWidth < document.querySelector('.wui-spinner-l').offsetWidth"));
+  assert.ok(await page.js("document.querySelector('.wui-progress-thin').offsetHeight < document.querySelector('.wui-progress-thick').offsetHeight"));
+  assert.equal(await page.js("document.querySelector('.wui-progress-box > span').checkVisibility()"), true);
+  const tops = (s) => page.js(`new Set([...document.querySelectorAll('${s} > .wui-step')].map((e) => Math.round(e.getBoundingClientRect().top))).size`);
+  assert.equal(await tops('.wui-steps-line'), 1);
+  assert.equal(await tops('.wui-steps-down'), 3);
+  assert.equal(await tops('.wui-steps-across-lg'), 1);
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(200);
+  assert.equal(await tops('.wui-steps-across-lg'), 3);
+  assert.ok(await page.js("(() => { const c = document.querySelector('.wui-card-row'), [i, t] = c.children; return i.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1; })()"), 'picture above the text on a phone');
+});
+
+check('links that do not fit: what stays, the words, the place, collapse under a breakpoint, events', 'variants', async (page) => {
+  await ready(page);
+  const shown = (id) => `[...document.querySelectorAll('#${id} > li:not(.wui-nav-more)')].length`;
+  assert.equal(await page.js(`${shown('v-fit-all')}`), 7);
+  assert.equal(await page.js("document.querySelector('#v-fit-two ~ .wui-menu li')?.textContent ?? ''"), '', 'everything fits on a wide screen');
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.until(`${shown('v-fit-all')} === 0 && seen.includes('fit v-fit-all')`);
+  assert.equal(await page.js("document.querySelector('#v-fit-all > li:first-child button').textContent"), 'Menu');
+  assert.ok(await page.js(`${shown('v-fit-two')} >= 2 && wui.get('#v-fit-two', 'fit').hidden > 0`));
+  assert.equal(await page.js("document.querySelector('#v-fit-two > .wui-nav-more button').textContent"), 'Everything else');
+});
+
+check('navbar: the links are a drawer on a phone and part of the bar when wide', 'variants', async (page) => {
+  await ready(page);
+  assert.equal(await page.js("document.querySelector('#v-nav').checkVisibility() && !document.querySelector('#v-navbar .wui-navbar-toggle').checkVisibility()"), true);
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.until("!document.querySelector('#v-nav').checkVisibility()");
+  await page.click('#v-navbar .wui-navbar-toggle');
+  await page.until("document.querySelector('#v-nav').matches(':modal')");
+  await page.key('Escape');
+  await page.until("!document.querySelector('#v-nav').open");
+});
+
+check('contents that follow: its own box, the link above, the event, smooth without losing the keyboard', 'variants', async (page) => {
+  await ready(page);
+  await page.js("document.querySelector('#v-scroll').scrollIntoView({ block: 'center' })");
+  await page.js("(() => { const b = document.querySelector('#v-scroll'); b.scrollTop = document.querySelector('#v-s3').offsetTop; })()");
+  await page.until("document.querySelector('a[href=\"#v-s3\"]').getAttribute('aria-current') === 'location'");
+  assert.equal(await page.js("document.querySelector('a[href=\"#v-s2\"]').hasAttribute('data-wui-within') && seen.some((s) => s.startsWith('activate'))"), true);
+  await page.click('a[href="#v-s5"]');
+  await page.until(`document.activeElement.id === 'v-s5' && location.hash === '#v-s5' && document.querySelector('a[href="#v-s5"]').getAttribute('aria-current') === 'location'`);
+});
+
+check('tabs: from code, events both ways, refusal, fade', 'variants', async (page) => {
+  await ready(page);
+  await page.click('[data-demo=tab]');
+  await page.until("document.querySelector('#v-t2').checkVisibility() && seen.includes('shown v-second')");
+  assert.equal(await page.js("document.querySelector('#v-second').getAttribute('aria-selected')"), 'true');
+  assert.equal(await page.js(style('#v-t2', 'animation-name')), 'wui-fade-in');
+  assert.equal(await page.js("(async () => { addEventListener('wui:hide', (e) => e.preventDefault(), { once: true }); return wui.use('#v-tabs .wui-tab').show(); })()"), false);
+  assert.equal(await page.js("document.querySelector('#v-t2').checkVisibility()"), true);
+});
+
+check('carousel: ends, wrap, keys, methods and events, moving by itself with a pause, fading', 'variants', async (page) => {
+  await ready(page);
+  const at = (n) => `wui.get(document.querySelectorAll('#v-carousel .wui-carousel')[${n}]).index`;
+  const nth = (n) => `document.querySelectorAll('#v-carousel .wui-carousel')[${n}]`;
+  const moving = `wui.use(${nth(0)})`;
+  assert.equal(await page.js(`${moving}.isPlaying`), true);
+  assert.equal(await page.js(`${nth(0)}.querySelector('[aria-label=Pause]') !== null`), true);
+  await page.js(`${nth(0)}.querySelector('[aria-label=Pause]').click()`);
+  assert.equal(await page.js(`${moving}.isPlaying`), false);
+  assert.equal(await page.js(`${moving}.play()`), true);
+  await page.until(`${at(0)} === 1`, 9000);
+  assert.equal(await page.js(`${moving}.pause()`), true);
+  // The third one does not wrap.
+  assert.equal(await page.js(`${nth(2)}.querySelector('[aria-label=Previous]').getAttribute('aria-disabled')`), 'true');
+  assert.equal(await page.js(`wui.use(${nth(2)}).prev()`), false);
+  await page.js(`${nth(2)}.querySelector('.wui-slides').focus()`);
+  await page.key('ArrowRight');
+  await page.until(`${at(2)} === 1 && seen.filter((s) => s === 'slid carousel').length > 0`);
+  await page.key('End');
+  await page.until(`${at(2)} === 2`);
+  // The fading one goes round, and only the slide that is shown can be reached.
+  assert.equal(await page.js(`wui.use(${nth(1)}).prev()`), true);
+  assert.equal(await page.js(`[...${nth(1)}.querySelectorAll('.wui-slides > *')].map((s) => s.inert).join()`), 'true,true,false');
+  assert.equal(await page.js(`(async () => { addEventListener('wui:slide', (e) => e.preventDefault(), { once: true }); return wui.use(${nth(1)}).next(); })()`), false);
+});
+
+check('carousel waits for a yes when less motion is asked for', 'variants', async (page) => {
+  await page.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await page.html('<div class="wui-carousel" data-wui="carousel" data-wui-autoplay="300" id="calm"><div class="wui-slides"><p>a</p><p>b</p></div></div>');
+  await page.until("!!document.querySelector('#calm[data-wui-ready]')");
+  await sleep(700);
+  assert.equal(await page.js("wui.get('#calm').isPlaying || wui.get('#calm').index"), 0);
+  assert.equal(await page.js("!!document.querySelector('#calm [aria-label=Play]')"), true);
+});
+
+check('cards, lists and navigation in both schemes and right to left: nothing scrolls sideways', 'variants', async (page) => {
+  await ready(page);
+  for (const [scheme, dir] of [['light', 'rtl'], ['dark', 'ltr']]) {
+    await page.js(`(() => { const d = document.documentElement; d.dataset.wuiScheme = '${scheme}'; d.dir = '${dir}'; })()`);
+    for (const width of [1280, 360]) {
+      await page.call('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false });
+      await sleep(150);
+      assert.ok(await page.js('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), `${scheme} ${dir} ${width}`);
+    }
+  }
+});
+
+// ── Found by the audit of 0.3 ──
+/** Puts a piece of page in and waits until every behaviour in it has started. */
+async function put(page, markup) {
+  await page.html(`<div id="t">${markup}</div>`);
+  // The page's policy refuses style attributes; set from script they are its own.
+  await page.js("document.querySelectorAll('#t [data-css]').forEach((e) => { e.style.cssText = e.dataset.css; })");
+  await page.until("!!document.querySelector('#t') && !document.querySelector('#t [data-wui]:not([data-wui-ready])')");
+}
+const value = (selector) => `document.querySelector('${selector}').value`;
+
+check('a pasted code keeps every digit; digits by default; a length that cannot freeze', '', async (page) => {
+  await put(page, '<input id="c" class="wui-input wui-code" data-wui="code" maxlength="6"><input id="long" class="wui-input wui-code" data-wui="code" maxlength="100000" data-chars="any">');
+  await page.js("document.querySelector('#c').focus()");
+  await page.call('Input.insertText', { text: '123-456' });
+  assert.equal(await page.js(value('#c')), '123456');
+  await page.js("wui.get('#c').clear(); (() => { const d = new DataTransfer(); d.setData('text/plain', ' 98 76 54 '); document.querySelector('#c').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); })()");
+  assert.deepEqual(await page.js("[wui.get('#c').getValue(), document.querySelector('#c').inputMode, document.querySelector('#c').autocomplete]"), ['987654', 'numeric', 'one-time-code']);
+  assert.equal(await page.js("document.querySelectorAll('#long ~ .wui-otp-cells .wui-otp-box').length"), 32);
+});
+
+check('More with only an icon has a name; the row collapses by its own width; what must stay wraps', '', async (page) => {
+  await put(page, '<div data-css="width:9rem"><ul class="wui-nav" id="n" data-wui="fit" data-wui-label="" data-wui-icon="more"><li><a href="#a">Overview of all</a></li><li><a href="#b">Second page</a></li><li><a href="#c">Third page</a></li></ul></div><div data-css="width:30rem"><ul class="wui-nav" id="p" data-wui="fit" data-wui-collapse="600"><li><a href="#a">One</a></li><li><a href="#b">Two</a></li></ul></div><div data-css="width:10rem"><ul class="wui-nav" id="k" data-wui="fit" data-wui-keep="2" data-wui-label="Everything else"><li><a href="#a">Overview</a></li><li><a href="#b">Invoices</a></li><li><a href="#c">Third</a></li></ul></div>');
+  await page.until("!!document.querySelector('#n > .wui-nav-more') && !!document.querySelector('#p > .wui-nav-more')");
+  assert.equal(await page.js("document.querySelector('#n > .wui-nav-more button').getAttribute('aria-label')"), 'More');
+  assert.equal(await page.js("wui.get('#p').hidden"), 1);
+  assert.ok(await page.js("[...document.querySelectorAll('#k > li')].every((li) => li.getBoundingClientRect().right <= document.querySelector('#k').getBoundingClientRect().right + 1)"), 'nothing is cut off');
+});
+
+check('a calendar of three months stays on a small screen, and shows one', '', async (page) => {
+  await put(page, '<div data-wui="calendar" data-months="3" data-own><input id="d" type="date" class="wui-input" aria-label="Day" value="2027-03-10"></div>');
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 420, height: 480, deviceScaleFactor: 1, mobile: false });
+  await page.click('#t .wui-date-button');
+  await page.until("!!document.querySelector('.wui-calendar:popover-open table')");
+  assert.equal(await page.js("document.querySelectorAll('.wui-calendar:popover-open table').length"), 1);
+  await sleep(300);
+  assert.ok(await page.js("(() => { const p = document.querySelector('.wui-calendar:popover-open'); const r = p.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && (p.scrollHeight <= p.clientHeight + 1 || getComputedStyle(p).overflowY === 'auto'); })()"));
+});
+
+check('a calendar on a phone at the largest size shows all seven days', '', async (page) => {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.js("document.documentElement.dataset.wuiSize = 'xl'");
+  await put(page, '<div class="wui-card"><div data-wui="calendar" data-inline><input type="date" class="wui-input" aria-label="Day" value="2027-03-10"></div></div>');
+  await sleep(200);
+  assert.ok(await page.js("(() => { const p = document.querySelector('#t .wui-calendar').getBoundingClientRect(); return [...document.querySelectorAll('#t [data-day]')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= p.left && r.right <= p.right; }); })()"));
+});
+
+check('calendar: methods, events, one field for a range, words shown elsewhere, a first day that is nonsense', '', async (page) => {
+  await put(page, '<div id="one" data-wui="calendar" data-range data-own data-first="mon" data-display="#shown" data-locale="da-DK"><input class="wui-input" aria-label="Stay"></div><p id="shown">Nothing yet</p>');
+  await page.js("window.ev = []; for (const n of ['show', 'shown', 'hide', 'hidden', 'change']) document.querySelector('#one').addEventListener('wui:' + n, (e) => ev.push(n))");
+  assert.equal(await page.js("wui.use('#one').show()"), true);
+  await page.until("ev.includes('shown')");
+  await page.js("document.querySelector('.wui-calendar:popover-open [data-day]').click()");
+  await page.js("wui.get('#one').setSelectedDates(['2027-01-02', '2027-01-09'])");
+  assert.equal(await page.js("document.querySelector('#one input').value"), '2027-01-02 – 2027-01-09');
+  assert.deepEqual(await page.js("wui.get('#one').getSelectedDates()"), ['2027-01-02', '2027-01-09']);
+  assert.match(await page.js("document.querySelector('#shown').textContent"), /jan.*–.*jan/);
+  await page.js("wui.get('#one').hide()");
+  await page.until("ev.includes('hidden')");
+  assert.ok(await page.js("['show', 'change', 'hide'].every((n) => ev.includes(n))"));
+});
+
+check('pick: accents, a separator, methods, events that can refuse, chips by the keyboard, no search', '', async (page) => {
+  await put(page, '<div id="p" data-wui="pick" data-chips data-create data-separator=","><select multiple aria-label="Where"><option value="c">Café</option><option value="b">Bakery</option><option value="s">Shop</option></select></div><div id="q" data-wui="pick" data-search="false"><select aria-label="Plain"><option value="1">One</option><option value="2">Two</option></select></div>');
+  await page.js("window.ev = []; for (const n of ['show', 'shown', 'hide', 'hidden', 'add', 'remove', 'select', 'change']) document.querySelector('#p').addEventListener('wui:' + n, () => ev.push(n))");
+  const chosen = () => page.js("wui.get('#p').getValues()");
+  await page.js("wui.get('#p').show()");
+  await page.until("document.activeElement.getAttribute('role') === 'combobox'");
+  await page.call('Input.insertText', { text: 'cafe' });
+  assert.equal(await page.js("document.querySelector('#p [popover]:popover-open [data-value=c]')?.textContent"), 'Café');
+  await page.js("document.querySelector('#p [role=combobox]').value = ''");
+  await page.call('Input.insertText', { text: "bakery, a$&b$'c," });
+  assert.deepEqual(await chosen(), ['b', "a$&b$'c"]);
+  await page.call('Input.insertText', { text: 'x$&y' });
+  assert.equal(await page.js("document.querySelector('#p [data-new]').textContent"), 'Add “x$&y”');
+  await page.js("wui.get('#p').hide()");
+  await page.until("ev.includes('hidden')");
+  assert.equal(await page.js("(document.querySelector('#p').addEventListener('wui:add', (e) => e.preventDefault(), { once: true }), wui.get('#p').add('s'))"), false);
+  assert.equal(await page.js("wui.get('#p').add('s')"), true);
+  await page.js("[...document.querySelectorAll('#p .wui-pick-chips button')].at(-1).focus()");
+  await page.key('ArrowLeft', { modifiers: 8 });
+  await page.key('Delete', { vk: 46 });
+  assert.equal((await chosen()).length, 1);
+  assert.equal(await page.js("wui.get('#p').clear()"), true);
+  assert.deepEqual(await chosen(), []);
+  assert.ok(await page.js("['show', 'shown', 'hide', 'add', 'remove', 'select', 'change'].every((n) => ev.includes(n))"));
+  await page.js("wui.get('#q').show()");
+  await page.until("document.activeElement.getAttribute('role') === 'listbox'");
+  await page.key('ArrowDown');
+  await page.key('Enter');
+  assert.equal(await page.js(value('#q select')), '2');
+});
+
+check('range, strength and code have instances, also before they have started; strength tells a change of level', '', async (page) => {
+  await put(page, '<div id="r" data-wui="range"><input type="range" aria-label="R" value="10"></div><div id="s" data-wui="password" data-strength><input type="password" class="wui-input" aria-label="Password"></div><input type="password" id="own" aria-label="Own"><div id="m" data-wui="password" data-input="#own"></div>');
+  await page.js("window.levels = []; document.addEventListener('wui:strength', (e) => levels.push(e.detail.level)); window.values = []; document.addEventListener('wui:changed', (e) => values.push(e.detail.value))");
+  await page.js("wui.use('#r').set(40)");
+  assert.deepEqual(await page.js('values'), [40]);
+  await page.js("document.querySelector('#s input').focus()");
+  await typed(page, 'abcd');
+  assert.deepEqual(await page.js('levels'), ['weak']);
+  assert.deepEqual(await page.js("wui.use('#s').evaluate('Harbour-Lantern-72!')"), { score: 4, level: 'strong' });
+  await page.js("document.querySelector('#own').focus()");
+  await typed(page, 'x');
+  assert.equal(await page.js("document.querySelector('#m .wui-strength').dataset.score"), '1');
+  assert.equal(await page.js("(async () => { const b = document.createElement('input'); b.className = 'wui-input wui-code'; b.dataset.wui = 'code'; b.maxLength = 4; document.querySelector('#t').append(b); await wui.use(b).setValue('12a3'); return b.value; })()"), '123');
+});
+
+check('a popover on focus opens with the mouse; a template by selector is copied and the page keeps its own', '', async (page) => {
+  await put(page, '<button type="button" id="f" data-wui="popover" data-wui-trigger="focus" data-wui-content="Press elsewhere">Focus</button> <button type="button" id="v" data-wui="popover" data-wui-template=".victim">Copy</button><p class="victim" id="victim">keep <b>me</b></p>');
+  await page.click('#f');
+  await page.until("!!document.querySelector('.wui-popover:popover-open')");
+  await page.click('#v');
+  await page.until("[...document.querySelectorAll('.wui-popover:popover-open')].some((p) => p.textContent === 'keep me')");
+  await page.js("document.querySelector('#v').removeAttribute('data-wui')");
+  await sleep(100);
+  assert.equal(await page.js("document.querySelector('#victim')?.textContent"), 'keep me');
+  assert.equal(await page.js("document.querySelector('#victim').closest('.wui-popover')"), null);
+});
+
+check('toggler and dismiss reach nothing that matters; an unknown command and a menu without a panel do no harm', '', async (page) => {
+  await put(page, '<iframe id="i" sandbox="" title="x"></iframe><a id="a" href="#x">a</a><button type="button" data-wui="toggler" data-wui-target="#i" data-wui-attribute="sandbox">s</button><button type="button" data-wui="toggler" data-wui-target="#a" data-wui-attribute="ping" data-wui-value="/echo">p</button><button type="button" data-wui="dismiss" data-wui-target="main">d</button><dialog class="wui-dialog" id="dg"></dialog><button type="button" commandfor="dg" command="constructor">c</button><button type="button" id="nope" data-wui="menu" popovertarget="missing">n</button>');
+  for (const n of [1, 2, 3, 4]) await page.js(`document.querySelectorAll('#t button')[${n - 1}].click()`);
+  await sleep(300);
+  assert.deepEqual(await page.js("[document.querySelector('#i').hasAttribute('sandbox'), document.querySelector('#a').hasAttribute('ping'), !!document.querySelector('main')]"), [true, false, true]);
+  assert.equal(await page.js("wui.use('#nope').show()"), undefined);
+}, { allow: /never switches/ });
+
+check('contents that follow: a line given in percent', '', async (page) => {
+  await put(page, '<ul class="wui-nav" data-wui="spy" data-wui-top-margin="50%"><li><a href="#z1">1</a></li><li><a href="#z2">2</a></li></ul><section id="z1" data-css="height:600px">1</section><section id="z2" data-css="height:2000px">2</section>');
+  await page.js("scrollTo(0, document.querySelector('#z2').getBoundingClientRect().top + scrollY - 200)");
+  await page.until("document.querySelector('a[href=\"#z2\"]').getAttribute('aria-current') === 'location'");
+});
+
+check('tabs made of buttons', '', async (page) => {
+  await put(page, '<div class="wui-tabs" data-wui="tabs"><button type="button" data-wui-target="#b1">One</button><button type="button" data-wui-target="#b2">Two</button></div><section id="b1">1</section><section id="b2">2</section>');
+  assert.deepEqual(await page.js("[document.querySelector('#t .wui-tabs').getAttribute('role'), document.querySelector('#b2').hidden]"), ['tablist', true]);
+  await page.click('#t .wui-tabs button:nth-child(2)');
+  assert.deepEqual(await page.js("[document.querySelector('#b1').hidden, document.querySelector('#b2').hidden]"), [true, false]);
+});
+
+check('on a phone a submenu takes its parent\'s place, with a way back', '', async (page) => {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 700, deviceScaleFactor: 1, mobile: false });
+  await put(page, '<button type="button" id="m" class="wui-button" data-wui="dropdown">Export</button><ul><li><button type="button">PDF</button></li><li><span>Other</span><ul><li><button type="button">CSV</button></li></ul></li></ul>');
+  await page.click('#m');
+  await page.until("!!document.querySelector('#t .wui-dropdown:popover-open')");
+  await page.js("document.querySelector('#t .wui-dropdown [aria-haspopup]').click()");
+  await page.until("!!document.querySelector('#t .wui-menu-back')");
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#t .wui-dropdown:popover-open')].map((m) => getComputedStyle(m).visibility)"), ['hidden', 'visible']);
+  await page.js("document.querySelector('#t .wui-menu-back').click()");
+  assert.equal(await page.js("!document.querySelector('#t .wui-menu-back') && getComputedStyle(document.querySelector('#t .wui-dropdown')).visibility"), 'visible');
+});
+
+check('a popover menu marks what is switched on, and stays on a short screen', '', async (page) => {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 740, height: 340, deviceScaleFactor: 1, mobile: false });
+  await put(page, `<div data-css="height:150px"></div><button type="button" id="m" class="wui-button" data-wui="menu" popovertarget="mm">View</button><div id="mm" class="wui-menu wui-menu-scroll" popover><button type="button" aria-checked="true">Prices</button>${'<button type="button">More</button>'.repeat(8)}</div>`);
+  await page.js("document.querySelector('#m').scrollIntoView({ block: 'center' }); document.querySelector('#m').click()");
+  await page.until("!!document.querySelector('#mm:popover-open')");
+  await sleep(300);
+  assert.equal(await page.js("getComputedStyle(document.querySelector('#mm [aria-checked]'), '::after').visibility"), 'visible');
+  assert.notEqual(await page.js("getComputedStyle(document.querySelector('#mm [aria-checked]'), '::after').content"), 'none');
+  assert.ok(await page.js("(() => { const r = document.querySelector('#mm').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()"));
+});
+
+check('one drawer at a time', '', async (page) => {
+  await put(page, '<dialog class="wui-dialog wui-drawer" id="da"><button type="button" id="go" commandfor="db" command="show-modal">b</button></dialog><dialog class="wui-dialog wui-drawer" id="db">b</dialog>');
+  await page.js("wui.use('#da').show()");
+  await page.js("document.querySelector('#go').click()");
+  await page.until("document.querySelector('#db').open && !document.querySelector('#da').open");
+  await page.js("wui.use('#da').show()");
+  await page.until("document.querySelector('#da').open && !document.querySelector('#db').open");
+});
+
+check('carousel: a press stops it for good, goes on round, and takes controls of your own', '', async (page) => {
+  await put(page, '<div class="wui-carousel wui-carousel-progress" id="cr" data-wui="carousel" data-wui-autoplay="600" data-wui-ends="loop" data-css="width:300px"><div class="wui-slides"><p>a</p><p>b</p><p>c</p></div><button type="button" data-wui-slide="2" id="third">third</button></div>');
+  const where = "(() => { const s = document.querySelector('#cr .wui-slides'); return Math.round((s.children[wui.get('#cr').index].getBoundingClientRect().left - s.getBoundingClientRect().left)); })()";
+  await page.js("window.ways = []; document.querySelector('#cr').addEventListener('wui:slid', (e) => ways.push([e.detail.to, e.detail.direction, e.detail.relatedTarget.textContent]))");
+  await page.click('#third');
+  await page.until("wui.get('#cr').index === 2");
+  assert.equal(await page.js("wui.get('#cr').isPlaying"), false);
+  await sleep(900);
+  await page.js("wui.get('#cr').next()");
+  assert.equal(await page.js('wui.get("#cr").index'), 0);
+  assert.equal(await page.js(where), 0);
+  assert.equal(await page.js("[...document.querySelectorAll('#cr .wui-slides > *')].some((s) => s.style.order)"), false);
+  await page.js("wui.get('#cr').prev()");
+  assert.deepEqual(await page.js('[wui.get("#cr").index, ways.at(-1)]'), [2, [2, 'right', 'c']]);
+  assert.equal(await page.js(where), 0);
+});
+
+check('a stacked table keeps its caption wide; a badge on a figure card keeps its words; bars share one track', '', async (page) => {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await put(page, '<table class="wui-table wui-table-stack wui-table-stack-lg"><caption>No borders, no hover, stacked rows</caption><tbody><tr><td data-label="A">1</td></tr></tbody></table><dl data-css="width:7rem"><div class="wui-card wui-stat"><dt>Open</dt><strong>37</strong><span class="wui-badge wui-info wui-dot">5 new today</span></div></dl><div class="wui-progress-stack" data-css="width:200px"><i data-css="--wui-part:25"></i><i data-css="--wui-part:50"></i></div>');
+  assert.ok(await page.js("document.querySelector('#t caption').getBoundingClientRect().width > 200"));
+  assert.ok(await page.js("(() => { const b = document.querySelector('#t .wui-badge'); return b.scrollWidth <= b.clientWidth; })()"));
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#t .wui-progress-stack > i')].map((i) => i.offsetWidth)"), [50, 100]);
+});
+
 const last = ['500 controls start quickly', 'many', async (page) => {
   await page.until("document.querySelectorAll('[data-wui]').length > 370 && !document.querySelector('[data-wui]:not([data-wui-ready])')");
   const used = await processor(page);

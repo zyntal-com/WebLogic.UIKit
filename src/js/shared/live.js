@@ -18,6 +18,10 @@ const changed = new Set();
 const waiting = new Map();
 /** name -> what the outside said last; not what somebody here only asked for */
 const known = new Map();
+/** name -> how often the outside has spoken */
+const news = new Map();
+/** elements that keep what somebody typed, in the next frame */
+const spared = new Set();
 const guards = new Map();
 /** name -> who wants each value, also several within one frame: lines of a log, answers of a ping */
 const every = new Map();
@@ -29,7 +33,8 @@ const yes = (value) => value === true || value === 1 || ['true', 'on', '1', 'yes
 export const get = (name) => values.get(name);
 
 /** set('a.b', 1), or set({ 'a.b': 1, 'a.c': 2 }). */
-export function set(name, value, { local = false } = {}) {
+export function set(name, value, { local = false, spare = null } = {}) {
+  if (spare) spared.add(spare);
   const several = typeof name === 'object' && name !== null;
   const entries = several ? Object.entries(name) : [[name, value]];
   const here = (several ? value?.local : local) === true;
@@ -38,6 +43,7 @@ export function set(name, value, { local = false } = {}) {
     if (!here) {
       if (guards.get(key)?.(next) === false) continue;
       known.set(key, next);
+      news.set(key, (news.get(key) || 0) + 1);
       every.get(key)?.forEach((listener) => safely(() => listener(next)));
     }
     values.set(key, next);
@@ -68,7 +74,9 @@ function flush() {
   frame = 0;
   const names = new Set(changed);
   changed.clear();
-  for (const element of document.querySelectorAll('[data-wui-live]')) if (names.has(element.dataset.wuiLive)) safely(() => show(element, values.get(element.dataset.wuiLive)));
+  const skip = new Set(spared);
+  spared.clear();
+  for (const element of document.querySelectorAll('[data-wui-live]')) if (names.has(element.dataset.wuiLive) && !skip.has(element)) safely(() => show(element, values.get(element.dataset.wuiLive)));
   for (const name of names) for (const key of [name, '*']) listeners.get(key)?.forEach((listener) => safely(() => listener(values.get(name), name)));
 }
 /** One value that cannot be shown must not stop the others. */
@@ -149,6 +157,7 @@ export function tone(element, value) {
 
 export function read(element) {
   if (element.type === 'checkbox') return element.checked;
+  if (element.localName === 'button' && element.hasAttribute('aria-pressed')) return element.getAttribute('aria-pressed') === 'true';
   if (element.matches('select[multiple]')) return [...element.selectedOptions].map((option) => option.value).join(',');
   return ['range', 'number'].includes(element.type) && element.value !== '' ? Number(element.value) : element.value;
 }
@@ -162,6 +171,49 @@ function release() {
   });
 }
 
+/**
+ * WebLogic's own instant save (data-wl-save). It puts a refused control back to the last value *it* saved, which may be
+ * older than what has come from outside since, and it says nothing about the others of the same name. So: after a refusal
+ * everything of that name shows what the outside said last, or else what the server last accepted.
+ */
+function instantSaves() {
+  const sentAt = new WeakMap(); // control -> how often the outside had spoken when it was sent
+  const listen = (type, run) => document.addEventListener(type, (event) => {
+    const { target, detail } = event;
+    const name = target.dataset?.wuiLive;
+    // A plain button sends a value, it does not have one.
+    if (name && (target.localName !== 'button' || target.hasAttribute('aria-pressed'))) run(name, target, detail, event);
+  });
+  const back = (name, target, confirmed) => set(name, known.has(name) ? known.get(name) : confirmed, { spare: isText(target) ? target : null });
+  listen('wl:save', (name, target, { value, confirmed }, event) => {
+    sentAt.set(target, news.get(name));
+    setTimeout(() => {
+      if (event.defaultPrevented) back(name, target, confirmed); // the page said no: it is never sent
+      else if (target.hasAttribute('data-wl-confirm')) set(name, value, { local: true });
+    });
+  });
+  listen('wl:save-success', (name, target, { confirmed }) => {
+    if (news.get(name) === sentAt.get(target)) known.set(name, confirmed);
+  });
+  // Typed text is kept by WebLogic, marked as not saved; everything else goes back.
+  listen('wl:save-error', (name, target, { confirmed }) => setTimeout(() => back(name, target, confirmed)));
+  // "No" to data-wl-confirm ends without a word, with the control at what was last saved, not at what is so now.
+  // WebLogic takes its question away when it is answered: that is when to look.
+  const asking = ({ target }) => {
+    const control = target.closest?.('[data-wl-save][data-wl-confirm][data-wui-live]');
+    if (!control || isText(control)) return;
+    const gone = new MutationObserver((changes) => {
+      if (!changes.some((change) => [...change.removedNodes].some((node) => node.localName === 'dialog'))) return;
+      gone.disconnect();
+      const name = control.dataset.wuiLive;
+      setTimeout(() => known.has(name) && control.getAttribute('aria-busy') !== 'true' && set(name, known.get(name)));
+    });
+    gone.observe(document.body, { childList: true });
+  };
+  document.addEventListener('change', asking);
+  document.addEventListener('click', asking);
+}
+
 /** Starts once, from wui.js. */
 export function start() {
   // What somebody does here shows at once wherever the same name is used on the page.
@@ -169,6 +221,8 @@ export function start() {
     document.addEventListener(type, ({ target }) => {
       const name = target.dataset?.wuiLive;
       if (!name || (target.type === 'radio' && !target.checked)) return;
+      // WebLogic asks first, or will not send it at all: nothing has changed yet (wl:save below says when it has).
+      if (target.matches('[data-wl-save]') && (target.hasAttribute('data-wl-confirm') || target.validity?.valid === false)) return;
       waiting.delete(target); // theirs is newer
       seen.set(target, Date.now());
       set(name, read(target), { local: true });
@@ -182,11 +236,7 @@ export function start() {
     for (const type of ['pointerup', 'pointercancel', 'blur']) addEventListener(type, () => { end.abort(); hold(target, false); }, { signal: end.signal });
   });
   for (const type of ['wui:release', 'focusout']) document.addEventListener(type, release);
-  // WebLogic puts a refused control back to the last value it saved; a newer one may have come from outside since.
-  document.addEventListener('wl:save-error', ({ target }) => setTimeout(() => {
-    const name = target.dataset?.wuiLive;
-    if (name) set(name, read(target));
-  }));
+  instantSaves();
   setInterval(() => {
     for (const element of document.querySelectorAll('[data-wui-stale]')) {
       if (!seen.has(element)) seen.set(element, Date.now());

@@ -53,6 +53,13 @@
       }
     }
 
+    // Where there is room for two figures side by side they share the row: a tablet held upright is not a phone.
+    @container (30rem <= width < 40rem) {
+      > .dash-tile.dash-3 {
+        --d: 6;
+      }
+    }
+
     > .wui-widget:not([hidden]) {
       display: flex;
       flex-direction: column;

@@ -1,5 +1,101 @@
 # Changelog
 
+## 0.3.0 (preview)
+
+Needs CL.WebLogic 5.2.35-preview or newer; 5.2.36-preview is recommended, for its protection of uploads in parts.
+
+Fixed after a review of 0.2.0 in a real site:
+
+- **Instant save:** two controls of one name no longer leave the first waiting for ever; a refusal no longer leaves a
+  control showing what never happened; one change of a name is sent at a time; a redirect (a sign-in page) is not a yes.
+- **WebLogic's `data-wl-save` with `data-wui-live`:** after a refusal or a "no" to the question, controls and readings show
+  what is really so.
+- **Uploads in parts:** an empty file no longer breaks the list; a file the server lost is sent again.
+- **Getting started:** the version to install, where the settings are read from, and what to publish.
+
+What opens and closes, with more to set and one way to reach it from code. A new page, **Windows and panels**, in the
+gallery, the demo and the guide, with examples to copy.
+
+- **Collapse:** `data-wui="collapse"` and `wui-collapse`: downwards or sideways, several targets, groups that keep one open,
+  opening from the address.
+- **Toggler:** `data-wui="toggler"` switches classes and attributes; never ones that run code or load anything.
+- **Dialogs:** `closedby` for outside clicks and Escape, static, beside the page, swapping, sizes, full screen (also under a
+  breakpoint), scrolling body, and the page behind is locked.
+- **Drawers:** start, top, bottom, a sheet, full screen, pushed back by the heading, and a drawer that becomes part of the
+  page from a breakpoint (`data-wui="drawer"`).
+- **Menus:** placement (also by breakpoint), offset, auto-close, two-line, current, switched-off and coloured entries,
+  scrolling, see-through, and forms.
+- **Popovers and tooltips:** `data-wui="popover"` with heading and arrow; placement, triggers, delay, offset, content from
+  a template; `data-wui="tip"` takes the same settings.
+- **Toasts:** written in the page (`data-wui="toast"`), with heading, place, delay and events; `wui.notify` takes `title`
+  and `place`.
+- **For your own scripts:** `wui.use` and `wui.get`, `show`, `hide` and `toggle` that return promises, and `wui:show`,
+  `wui:shown`, `wui:hide`, `wui:hidden` (and `wui:hide-prevented`); the two "before" events can be refused.
+
+A second new page, **Cards, lists and navigation**, in the gallery, the demo and the guide.
+
+- **Accordion:** small, flush, separated and plus/minus variants, your own icon, open and close all, a movement, events.
+- **Alerts and chips:** dismissed with `data-wui="dismiss"`, with events; removed or only hidden.
+- **Avatars and badges:** five sizes, status dot, solid and outline badges, badges and dots on a corner.
+- **Breadcrumbs and pagination:** other dividers; switched-off steps and two more sizes.
+- **Buttons:** extra small, full width, checkbox and radio buttons as buttons, standing and split groups, toolbar.
+- **Cards and lists:** picture caps, text over a picture, picture beside, card groups, lists and tabs in cards; numbered,
+  coloured, switched-off, flush and side-by-side list groups.
+- **Navigation:** settings and an event for links that do not fit, a navbar with a drawer from any edge and breakpoint,
+  steps with lines, standing or scrolling, contents that follow with settings, nesting and an event, tabs that fade and
+  can be shown from code.
+- **Carousel:** moving by itself with a pause button, wrap, keys, fading, buttons on the picture, methods and events.
+- **Waiting:** placeholder tones, sizes and wave; growing spinner and sizes; progress heights, stripes and a number on the bar.
+
+Two more new pages, **Text, images and tables** and **Form controls**.
+
+- **Plain HTML:** `h5`, `h6`, nested and description lists, `abbr`, `address`, `blockquote`, `fieldset`, `legend`, `details`,
+  text fields, `textarea`, `table` and `iframe` look finished without a class.
+- **Text and pictures:** `wui-display`, `wui-mark`, `wui-initialism`, `wui-fine`, `wui-quote`, list classes, `wui-dl-side`,
+  `wui-thumbnail`, caption alignment, `wui-not-prose`.
+- **Tables:** tones on rows and cells, active marks, column stripes, plain, framed, footer and groups, alignment, scrolling
+  and stacking by breakpoint.
+- **Forms:** labels beside (`wui-form-side`), a valid state and messages without a script, messages as tips, own states,
+  plain and ghost fields.
+- **Range:** value over the thumb, ticks from a `<datalist>`, a format of your own.
+- **One-time code:** `data-wui="code"` with boxes, groups, masking, character types and `wui:complete`.
+- **Password:** one bar or four, least length, rules, own words and scorer, events.
+- **Select with search:** chips, new values, a most, icons and second lines, lines between.
+- **Calendar:** ranges, several days, several months, month and year lists, inline, first weekday, days that are off,
+  Today and Clear.
+
+The gallery and the demo use the layout grid where cards stood in uneven rows: the theme wall (two, three or four to a
+row), the smart home and common pages, order desk, dashboards list, team, journal, help and shop pages. Dashboard
+figures stand two to a row on a tablet held upright.
+
+Closing more of the distance to Bootstrap 6, after an audit of the above:
+
+- **From code:** range, calendar, select with search, password strength and one-time code have instances and events.
+- **Select with search:** accents ignored, separators, create on blur, no search field, chips by keyboard.
+- **Calendar:** one-field ranges, own language, chosen dates shown elsewhere, placement, look, up to twelve months, one on
+  a phone, never off the screen.
+- **Carousel:** loops, your own controls, centre and several at a time, progress dot; moving it stops it moving by itself.
+- **Menus and navigation:** a Back item on phones, one drawer at a time, tabs made of buttons, a scrollspy line in percent,
+  collapse by the row's own width.
+- **Variants:** stacked progress, list groups across from a breakpoint, large badge, small table, filled nav, soft card.
+- **Changed:** a one-time code takes digits unless `data-chars` says otherwise; a toggler switches only the attributes listed
+  in the guide; a popover template found by a selector is copied, not moved.
+- **Fixed:** a pasted code lost digits; a More button with only an icon had no name; checkable popover menu entries showed no
+  mark; calendar, overflow row, stacked caption and figure badges were cut off on phones.
+
+- **Fixed:** the ticks under a range no longer share the class `wui-ticks` with the ticked lists of the shop pages, which
+  it had squeezed into one line; they are `wui-range-ticks`.
+
+Changed behaviour to look out for:
+
+- A calendar's head now has a month list and a year list instead of the month written out.
+- Fields, tables and fieldsets without a class, inside `.wui`, now have the kit's look.
+- Menus and tooltips are now manual popovers that the kit closes itself, so that closing can be refused. A menu opened from
+  inside another popover that is not its parent in the page may close that popover.
+- The page behind a modal `wui-dialog` no longer scrolls.
+- A carousel's Previous and Next now say they are switched off at the ends (unless it wraps), and its slides get `role="group"`.
+- A `<button>` directly in a `wui-items` list now looks like the other entries.
+
 ## 0.2.0 (preview)
 
 Needs CL.WebLogic 5.2.35-preview or newer (uploads in parts).

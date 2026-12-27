@@ -46,6 +46,8 @@ The list must come right after the button. `<li><hr></li>` draws a line and `<li
 | `role="menuitemradio"` with `aria-checked` | an entry | One of several |
 | `data-value` | an entry | The value sent with the event |
 
+Two-line entries, placement, offset, auto-close and the `wui:show` and `wui:hide` events are in [Windows and panels](windows.md#menus).
+
 **Events.** `wui:choose` is sent from the chosen entry and bubbles. `detail` is `{ value, checked }`. `value` is the entry's `value` or `data-value`, else its text. Entries that open a submenu send nothing. Put your script in a file of your site, not inline, because WebLogic's Content-Security-Policy blocks inline scripts.
 
 ```js
@@ -55,6 +57,9 @@ document.addEventListener('wui:choose', ({ target, detail }) => console.log(deta
 **Keyboard.** Enter, Space or Down on the button opens (Up opens at the last entry). Up, Down, Home, End move. Right opens a submenu; Left or Escape goes back. Escape on the first level closes. Typing a letter jumps to an entry. Tab closes. In right-to-left pages Left and Right are swapped.
 
 **Without the script** you see the button and the nested list, all open.
+
+Under 36rem a level takes its parent's place, with Back on top. `data-wui-submenu="click"` opens levels by press only, and
+`data-wui-submenu-delay="160"` sets how long the pointer rests.
 
 ## Page menus (nav)
 
@@ -256,7 +261,9 @@ A simple popover of commands: one level, no submenus.
 | `data-wui="menu"` | the button | Adds roles, arrow keys and focus |
 | `popovertarget="id"` | the button | Which popover to open. Several buttons may share one |
 
-**Events.** None of its own; listen for `click` on the buttons. **Keyboard.** Enter, Space or Down opens. Up, Down, Home, End and letters move. Escape or Tab closes. **Without the script** the browser still opens and closes the popover, without arrow keys.
+Placement, auto-close and forms in a menu are in [Windows and panels](windows.md#menus).
+
+**Events.** `wui:show`, `wui:shown`, `wui:hide` and `wui:hidden` from the button; for choices listen for `click` on the buttons. **Keyboard.** Enter, Space or Down opens. Up, Down, Home, End and letters move. Escape or Tab closes. **Without the script** the browser still opens and closes the popover, without arrow keys.
 
 ## Right-click menu
 

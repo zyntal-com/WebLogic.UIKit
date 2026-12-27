@@ -9,8 +9,8 @@ import { send, state, way } from './send.js';
 import { notify } from './notify.js';
 import { chosen } from './look.js';
 import { setText } from './text.js';
-
-const find = (target) => (typeof target === 'string' ? document.getElementById(target) : target);
+import { dialogs } from './overlay.js';
+import { get, use } from './instances.js';
 
 export const api = Object.freeze({
   /** Adds a behaviour for data-wui="name". */
@@ -41,14 +41,11 @@ export const api = Object.freeze({
   /** Values from outside, for every data-wui-live="name". */
   live: Object.freeze({ set: live.set, get: live.get, on: live.on, from: live.from }),
   text: setText,
-  dialog: Object.freeze({
-    open(target) {
-      const dialog = find(target);
-      if (dialog && !dialog.open) dialog.showModal();
-      return dialog;
-    },
-    close: (target, value) => find(target)?.close(value)
-  }),
+  /** The instance an element already has, or null: wui.get('#more', 'collapse')?.hide(). */
+  get,
+  /** The element's instance, made now if need be: await wui.use('#ask').show(). */
+  use,
+  dialog: dialogs,
   theme: Object.freeze({
     get: () => document.documentElement.dataset.wuiTheme || '',
     set: (name) => chosen('data-wui-theme', name),

@@ -146,6 +146,13 @@ On a control or a button. The page shows what was asked for, with a spinner, and
 | `data-wui-done="Saved"` | A message when done; `{value}` is the new value. Without it a success is quiet |
 | `data-wui-failed="keep"` | On failure keep what was asked for, marked as failed |
 
+One change of a name is on its way at a time. A newer one is sent when the one before it has been answered, so answers
+cannot cross and a refusal goes back to what the server has; of those still waiting only the newest is sent. After a
+timeout or a lost connection nothing is known: the server may have done it, so report real states as live values too.
+
+WebLogic's own instant save (`data-wl-save`) works with `data-wui-live` as well: after a refusal everything of that name
+shows what was last said from outside or saved, and a question (`data-wl-confirm`) answered "no" changes nothing.
+
 Events on the element (they bubble): `wui:pending`, `wui:done` and `wui:failed`, with `detail = { name, value }` plus `message`
 (and `keep` when failed). While it runs the element has `aria-busy="true"`, and `data-wui-state` is `pending`, `done` or
 `failed` on it or on the box around it.
@@ -170,7 +177,7 @@ All parts of the answer are optional, and an empty `204` means "done as asked".
 | `value` | What the value is now |
 | `values` | Other names that changed too: `{ "lamp": true, "power": 12 }` |
 | `message` | Shown as a notification |
-| `ok: false` or an error status | Failed; `message`, or the problem's `detail` or `title`, is shown |
+| `ok: false`, an error status or a redirect | Failed; `message`, or the problem's `detail` or `title`, is shown |
 
 With `{weblogic_scripts}` on the page the post goes through WebLogic's client, which adds the CSRF token.
 

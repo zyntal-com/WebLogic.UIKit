@@ -4,6 +4,8 @@
  *   done     the answer's value is shown (the server may have made something else of it)
  *   failed   back to what is really so, with a message; or data-wui-failed="keep": it stays, marked, with "Try again"
  * While it is pending an old value that comes in late cannot turn it back: only an answer ends the wait.
+ * One change of a name is on its way at a time: a newer one is sent when the one before it has been answered, so answers
+ * cannot cross and a refusal goes back to what the server really has. Of those still waiting, only the newest is sent.
  *
  *   data-wui-wait="live"       the address only takes the order; it is done when the live value arrives (a real device)
  *   data-wui-timeout="10"      seconds before it counts as failed
@@ -19,7 +21,7 @@ import { notify } from './notify.js';
 import { t } from './text.js';
 
 const ways = new Map();
-const going = new Map(); // name -> { value, before, asked, stop }
+const going = new Map(); // name -> the newest question: { value, before, latest, asked, elements, replace, answered }
 const clearing = new Map(); // name -> what stops the mark from being taken away
 
 /** A way of your own: carry(changes, { signal, address }) gives { value?, values?, message? } or throws. */
@@ -33,12 +35,13 @@ way('link', (changes, { signal, address }) => {
 way('http', async (changes, { signal, address }) => {
   const http = globalThis.WebLogic?.http;
   if (http) {
-    const { data } = await http.request(address, { method: 'POST', json: changes, signal, headers: { Accept: 'application/json' } });
+    const { data, response } = await http.request(address, { method: 'POST', json: changes, signal, headers: { Accept: 'application/json' } });
+    if (response?.redirected) throw new Error(t('notDone')); // a sign-in page after a redirect is not a yes
     return data;
   }
   const answer = await fetch(address, { method: 'POST', body: JSON.stringify(changes), signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' } });
   const data = await answer.json().catch(() => null);
-  if (!answer.ok) throw Object.assign(new Error(data?.detail || data?.title || ''), { status: answer.status });
+  if (!answer.ok || answer.redirected) throw Object.assign(new Error(data?.detail || data?.title || ''), { status: answer.status });
   return data;
 });
 
@@ -46,11 +49,11 @@ const same = (a, b) => String(a) === String(b);
 /** What wears the state: the drawn control around the real one. */
 const wearer = (element) => element.closest('.wui-tile, .wui-dial, .wui-fader, .wui-slide-choice, .wui-pick, .wui-counter, .wui-check, .wui-date') || element;
 
-function mark(name, state, element) {
+function mark(name, state, elements) {
   clearing.get(name)?.();
   clearing.delete(name);
   const all = new Set([...document.querySelectorAll('[data-wui-live]')].filter((one) => one.dataset.wuiLive === name));
-  if (element) all.add(element);
+  for (const element of elements) all.add(element);
   for (const one of all) {
     const worn = wearer(one);
     if (state) worn.dataset.wuiState = state;
@@ -64,69 +67,94 @@ export const state = (name) => (going.has(name) ? 'pending' : 'idle');
 
 /**
  * Sends a change and resolves with the value that is true afterwards. Asking again for the same name replaces the
- * question before; only the last one counts.
+ * question before; only the last one counts. With each: true every question is sent at once (presses, not values).
  */
-export async function send(name, value, { to, wait = 'answer', timeout = 10, element = null, before = truth(name) } = {}) {
+export async function send(name, value, { to, wait = 'answer', timeout = 10, element = null, before = truth(name), each = false } = {}) {
   const earlier = going.get(name);
-  earlier?.stop.abort(new DOMException('Replaced', 'AbortError'));
-  const stop = new AbortController();
-  const own = { value, before: earlier ? earlier.before : before, asked: earlier ? [...earlier.asked, earlier.value] : [], stop };
+  // Every control that asked wears the state and shows the outcome, also the ones asked before this one.
+  const elements = new Set(earlier?.elements);
+  if (element) elements.add(element);
+  let replace;
+  const replaced = new Promise((_, reject) => { replace = () => reject(new DOMException('Replaced', 'AbortError')); });
+  replaced.catch(() => {});
+  const own = { value, before: earlier ? earlier.before : before, latest: earlier?.latest, asked: earlier ? [...earlier.asked, earlier.value] : [], elements, replace };
+  const mine = () => going.get(name) === own;
+  earlier?.replace(); // whoever asked is told; what was sent is still answered
   going.set(name, own);
-  mark(name, 'pending', element);
+  mark(name, 'pending', elements);
   const tell = (type, detail) => (element || document).dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { name, value, ...detail } }));
   tell('wui:pending');
 
-  let latest; // what came in meanwhile and was not believed
   let confirm;
   const confirmed = new Promise((resolve) => { confirm = resolve; });
   // Late news of the old value, or of one asked for before this one, is not an answer. Anything else is what is really so now.
   guard(name, (incoming) => {
     if (!same(incoming, value) && (same(incoming, own.before) || own.asked.some((one) => same(incoming, one)))) {
-      latest = incoming;
+      own.latest = incoming;
       return false;
     }
     own.before = incoming; // what to go back to, should this be refused
-    latest = undefined;
+    own.latest = undefined;
     if (wait === 'live') confirm(incoming);
     return true;
   });
-  const timer = setTimeout(() => stop.abort(new DOMException(t('noAnswer'), 'TimeoutError')), timeout * 1000);
+  const stop = new AbortController();
   const ended = new Promise((_, reject) => stop.signal.addEventListener('abort', () => reject(stop.signal.reason), { once: true }));
-  try {
+  ended.catch(() => {});
+  let timer = 0;
+  const request = (async () => {
+    if (!each && earlier) {
+      await earlier.answered;
+      if (!mine()) return null; // replaced before its turn came: never sent
+    }
+    timer = setTimeout(() => stop.abort(new DOMException(t('noAnswer'), 'TimeoutError')), timeout * 1000);
     const [, kind = 'http', address = to] = /^(?!https?:|wss?:)([a-z]+):(.*)$/.exec(to) || [];
     if (!ways.has(kind)) throw new Error(`wui: there is no way called '${kind}'.`);
     const answer = (await Promise.race([ways.get(kind)({ [name]: value }, { signal: stop.signal, address }), ended])) || {};
     if (answer.ok === false) throw Object.assign(new Error(answer.message || ''), { answer });
-    const now = answer.value !== undefined ? answer.value : answer.values?.[name] !== undefined ? answer.values[name] : wait === 'live' ? await Promise.race([confirmed, ended]) : value;
+    return answer;
+  })();
+  // The next one in line starts from what this one brought about.
+  own.answered = request.then((answer) => {
+    const newer = going.get(name);
+    // An order for a real device that was only taken (wait: 'live') changes nothing yet.
+    if (!answer || mine() || !newer || wait === 'live') return;
+    newer.before = answer.value !== undefined ? answer.value : answer.values?.[name] !== undefined ? answer.values[name] : value;
+    newer.latest = undefined;
+  }, () => {}).finally(() => !mine() && clearTimeout(timer));
+  try {
+    const answer = await Promise.race([request, replaced]);
+    const now = answer.value !== undefined ? answer.value : answer.values?.[name] !== undefined ? answer.values[name] : wait === 'live' ? await Promise.race([confirmed, ended, replaced]) : value;
+    if (!mine()) await replaced;
     guard(name, null);
     going.delete(name);
     set({ ...(answer.values || {}), [name]: now });
-    put(element, name, now);
+    for (const one of elements) put(one, name, now);
     finish('done');
     tell('wui:done', { value: now, message: answer.message });
     return { value: now, message: answer.message };
   } catch (error) {
-    if (going.get(name) !== own) throw error; // a newer question took over
+    if (!mine()) throw error; // a newer question took over
     guard(name, null);
     going.delete(name);
     const message = error?.problem?.detail || error?.problem?.title || error?.message || t('notDone');
     const keep = element?.dataset.wuiFailed === 'keep';
-    const back = latest !== undefined ? latest : own.before;
+    const back = own.latest !== undefined ? own.latest : own.before;
     if (!keep) {
       set(name, back);
-      put(element, name, back);
+      for (const one of elements) put(one, name, back);
     }
     finish('failed', keep);
     tell('wui:failed', { message, keep });
     throw Object.assign(error instanceof Error ? error : new Error(message), { reason: message });
   } finally {
-    clearTimeout(timer);
+    if (mine() || !going.has(name)) clearTimeout(timer);
   }
 
   function finish(how, stays = false) {
-    mark(name, how, element);
-    if (stays) return void clearing.set(name, on(name, (now) => !same(now, value) && mark(name, null, element))); // until something newer is shown
-    const timer = setTimeout(() => mark(name, null, element), how === 'done' ? 1200 : 4000);
+    mark(name, how, elements);
+    if (stays) return void clearing.set(name, on(name, (now) => !same(now, value) && mark(name, null, elements))); // until something newer is shown
+    const timer = setTimeout(() => mark(name, null, elements), how === 'done' ? 1200 : 4000);
     clearing.set(name, () => clearTimeout(timer));
   }
 }

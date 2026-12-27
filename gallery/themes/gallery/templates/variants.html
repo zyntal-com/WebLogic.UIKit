@@ -1,0 +1,135 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Cards, lists and navigation</h1></div>
+<p class="wui-muted">Variants of the everyday parts: alerts, badges, buttons, cards, lists, tabs, steps, the carousel and more. Point at an example to copy its code.</p>
+
+<h2>Accordion</h2>
+<div class="wui-stack" id="v-accordion" data-demo-code>
+  <div class="wui-row"><button class="wui-button wui-line" type="button" data-wui="expand" data-wui-target="#v-acc">Open or close all</button></div>
+  <div class="wui-accordion wui-accordion-apart" id="v-acc" data-wui="accordion">
+    <details><summary>Delivery</summary><div><p>Tuesdays and Fridays.</p></div></details>
+    <details><summary>Returns</summary><div><p>Free for 30 days.</p><div class="wui-accordion wui-accordion-small"><details><summary>How to send it back</summary><div>Use the label in the box.</div></details></div></div></details>
+  </div>
+  <div class="wui-grid">
+    <div class="wui-accordion wui-accordion-small wui-accordion-plus"><details name="v-one" open><summary>Small, one at a time</summary><div>Plus and minus instead of the arrow.</div></details><details name="v-one"><summary>The other one</summary><div>Opening this closes the first.</div></details></div>
+    <div class="wui-accordion wui-accordion-flush"><details><summary>Flush</summary><div>No box of its own.</div></details><details><summary>Also flush</summary><div>Lines between the parts stay.</div></details></div>
+  </div>
+</div>
+
+<h2>Alerts and chips you can dismiss</h2>
+<div class="wui-stack" id="v-dismiss" data-demo-code>
+  <div class="wui-alert wui-info" id="v-alert"><div>A new price list is ready.</div><button class="wui-close" type="button" data-wui="dismiss" aria-label="Close"></button></div>
+  <div class="wui-alert wui-warning" id="v-kept" data-wui-keep><div>This one is only hidden, and can come back.</div><button class="wui-close" type="button" data-wui="dismiss" aria-label="Close"></button></div>
+  <div class="wui-row"><button class="wui-button wui-line" type="button" data-wui="toggler" data-wui-target="#v-kept" data-wui-attribute="hidden">Show or hide the warning</button></div>
+  <ul class="wui-chips" aria-label="Chosen"><li class="wui-chip wui-primary">Rope<button class="wui-close" type="button" data-wui="dismiss" aria-label="Remove Rope"></button></li><li class="wui-chip wui-primary">Lamps<button class="wui-close" type="button" data-wui="dismiss" aria-label="Remove Lamps"></button></li><li class="wui-chip wui-primary">Stools<button class="wui-close" type="button" data-wui="dismiss" aria-label="Remove Stools"></button></li></ul>
+</div>
+
+<h2>Avatars and badges</h2>
+<div class="wui-stack" id="v-avatars" data-demo-code>
+  <div class="wui-row"><span class="wui-avatar wui-avatar-xs">XS</span><span class="wui-avatar wui-avatar-s">S</span><span class="wui-avatar">M</span><span class="wui-avatar wui-avatar-l">L</span><span class="wui-avatar wui-avatar-xl">XL</span></div>
+  <div class="wui-row"><span class="wui-avatar wui-avatar-l" data-status="online">AB<span class="wui-sr">Online</span></span><span class="wui-avatar wui-avatar-l" data-status="busy">CD<span class="wui-sr">Busy</span></span><span class="wui-avatar wui-avatar-l" data-status="away">EF<span class="wui-sr">Away</span></span><span class="wui-avatar wui-avatar-l" data-status="offline">GH<span class="wui-sr">Offline</span></span><span class="wui-avatars wui-avatars-s"><span class="wui-avatar">AB</span><span class="wui-avatar">CD</span><span class="wui-avatar">+3</span></span></div>
+  <div class="wui-row wui-gap-4"><span class="wui-badge wui-badge-solid">Solid</span><span class="wui-badge wui-badge-line">Outline</span><span class="wui-badge wui-badge-solid wui-success">Paid</span><span class="wui-badge wui-badge-line wui-danger">Late</span>
+    <span class="wui-badged"><button class="wui-button wui-line" type="button">Inbox</button><span class="wui-badge wui-badge-solid wui-badge-corner wui-danger">4<span class="wui-sr"> unread</span></span></span>
+    <span class="wui-badged"><span class="wui-avatar wui-avatar-l">IJ</span><span class="wui-badge wui-badge-dot wui-badge-corner wui-success"><span class="wui-sr">New</span></span></span></div>
+</div>
+
+<h2>Breadcrumbs and pagination</h2>
+<div class="wui-stack" id="v-crumbs" data-demo-code>
+  <nav aria-label="Breadcrumb, arrows"><ol class="wui-crumbs wui-crumbs-arrow"><li><a href="#v-crumbs">Shop</a></li><li><a href="#v-crumbs">Lamps</a></li><li aria-current="page">Harbour lamp</li></ol></nav>
+  <nav aria-label="Breadcrumb, dots"><ol class="wui-crumbs wui-crumbs-dot"><li><a href="#v-crumbs">Shop</a></li><li><a href="#v-crumbs">Rope</a></li><li aria-current="page">Tarred</li></ol></nav>
+  <nav aria-label="Pages, small"><ul class="wui-pager wui-pager-small"><li><a aria-disabled="true" aria-label="Previous">‹</a></li><li><a href="#v-crumbs" aria-current="page">1</a></li><li><a href="#v-crumbs">2</a></li><li><a href="#v-crumbs" aria-label="Next">›</a></li></ul></nav>
+  <nav aria-label="Pages, large"><ul class="wui-pager wui-pager-large"><li><a href="#v-crumbs" aria-label="Previous">‹</a></li><li><a href="#v-crumbs">1</a></li><li><a href="#v-crumbs" aria-current="page">2</a></li><li><a aria-disabled="true" aria-label="Next">›</a></li></ul></nav>
+</div>
+
+<h2>Buttons and groups</h2>
+<div class="wui-stack" id="v-buttons" data-demo-code>
+  <div class="wui-row"><button class="wui-button wui-xsmall" type="button">Extra small</button><button class="wui-button wui-small" type="button">Small</button><button class="wui-button" type="button">Normal</button><button class="wui-button wui-large" type="button">Large</button></div>
+  <button class="wui-button wui-block" type="button">The whole width</button>
+  <div class="wui-row"><button class="wui-button wui-line" type="button" data-wui="toggler" data-wui-attribute="aria-pressed" aria-pressed="false">Stays in</button>
+    <label class="wui-button wui-line"><input type="checkbox">Bold</label>
+    <div class="wui-join" role="group" aria-label="View"><label class="wui-button wui-line"><input type="radio" name="v-view" checked>List</label><label class="wui-button wui-line"><input type="radio" name="v-view">Grid</label></div></div>
+  <div class="wui-toolbar" role="group" aria-label="Text tools">
+    <div class="wui-join wui-join-split" data-wui-size="s" role="group" aria-label="History"><button class="wui-button" type="button">Undo</button><button class="wui-button" type="button">Redo</button></div>
+    <div class="wui-join" data-wui-size="s" role="group" aria-label="Files"><a class="wui-button wui-line" href="#v-buttons">Open</a><button class="wui-button wui-line" type="button">Save</button></div>
+  </div>
+  <div class="wui-join wui-join-down" role="group" aria-label="Order"><button class="wui-button wui-line" type="button">Print</button><button class="wui-button wui-line" type="button">Send</button><button class="wui-button wui-line" type="button">Archive</button></div>
+</div>
+
+<h2>Cards</h2>
+<div class="wui-stack" id="v-card-kinds" data-demo-code>
+  <div class="wui-grid">
+    <article class="wui-card"><svg class="wui-card-img" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Hills by the water"><path fill="#8fb3c9" d="M0 0h400v180H0z"/><path fill="#35607a" d="M0 180l130-130 90 70 70-50 110 80V180H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><div class="wui-card-body"><h3>Picture on top</h3><p class="wui-muted">Put the picture last to have it at the bottom.</p></div></article>
+    <article class="wui-card wui-card-over"><svg class="wui-card-img" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Evening hills"><path fill="#b98aa4" d="M0 0h400v260H0z"/><path fill="#4d3552" d="M0 260l130-210 90 70 70-50 110 80V260H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><div class="wui-card-overlay"><h3>Over the picture</h3><p>On a shade, so it can be read.</p></div></article>
+    <article class="wui-card"><div class="wui-card-head"><h3>With a list</h3></div><ul class="wui-items"><li>Rope <span class="wui-badge">12</span></li><li>Lamps <span class="wui-badge">3</span></li></ul></article>
+  </div>
+  <article class="wui-card wui-card-row"><svg class="wui-card-img" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Morning hills"><path fill="#c9d7a8" d="M0 0h400v260H0z"/><path fill="#5c7a3a" d="M0 260l130-210 90 70 70-50 110 80V260H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><div class="wui-card-body"><h3>Picture beside</h3><p>Where there is too little room, the picture goes above the text.</p></div></article>
+  <div class="wui-card-group"><div class="wui-card"><div class="wui-card-body"><h3>Small</h3><p>For one bench.</p></div></div><div class="wui-card"><div class="wui-card-body"><h3>Middle</h3><p>For a workshop with a few people in it.</p></div></div><div class="wui-card"><div class="wui-card-body"><h3>Large</h3><p>For the yard.</p></div></div></div>
+  <article class="wui-card wui-translucent"><div class="wui-card-head"><nav class="wui-tabs" data-wui="tabs" aria-label="Lamp"><a class="wui-tab" href="#v-card-about">About</a><a class="wui-tab" href="#v-card-care">Care</a></nav></div><div class="wui-card-body"><div id="v-card-about">A see-through card with tabs in its head.</div><div id="v-card-care">Wipe it with a dry cloth.</div></div></article>
+</div>
+
+<h2>List groups</h2>
+<div class="wui-stack" id="v-lists" data-demo-code>
+  <div class="wui-grid">
+    <ol class="wui-items wui-items-numbered"><li>Measure</li><li>Cut</li><li>Oil</li></ol>
+    <ul class="wui-items"><li class="wui-success">Paid</li><li class="wui-warning">Waiting for wood</li><li class="wui-danger">Late</li><li aria-disabled="true">Closed</li></ul>
+    <div class="wui-items wui-items-flush"><a href="#v-lists" aria-current="true">Flush, current</a><a href="#v-lists">Another</a><button type="button" disabled>Switched off</button></div>
+  </div>
+  <div class="wui-items wui-items-across"><a href="#v-lists" aria-current="true">Day</a><a href="#v-lists">Week</a><a href="#v-lists">Month</a><a href="#v-lists">Year</a></div>
+</div>
+
+<h2>Links that do not fit</h2>
+<div class="wui-stack" id="v-fit" data-demo-code>
+  <nav aria-label="Keeps two"><ul class="wui-nav" data-wui="fit" data-wui-keep="2" data-wui-label="Everything else" data-wui-icon="menu" id="v-fit-two"><li><a href="#v-fit">Orders</a></li><li><a href="#v-fit">Customers</a></li><li><a href="#v-fit">Stock</a></li><li><a href="#v-fit">Deliveries</a></li><li><a href="#v-fit">Invoices</a></li><li><a href="#v-fit">Reports</a></li><li><a href="#v-fit">Settings</a></li></ul></nav>
+  <nav aria-label="All in the menu on a small screen"><ul class="wui-nav" data-wui="fit" data-wui-keep="0" data-wui-collapse="lg" data-wui-label="Menu" data-wui-place="start" id="v-fit-all"><li><a href="#v-fit">Orders</a></li><li><a href="#v-fit">Customers</a></li><li><a href="#v-fit">Stock</a></li><li><a href="#v-fit">Deliveries</a></li><li><a href="#v-fit">Invoices</a></li><li><a href="#v-fit">Reports</a></li><li><a href="#v-fit">Settings</a></li></ul></nav>
+</div>
+
+<h2>Navbar with a drawer</h2>
+<div class="wui-stack" id="v-navbar" data-demo-code>
+  <nav class="wui-navbar wui-translucent" aria-label="Harbour"><a class="wui-brand" href="#v-navbar">Harbour</a>
+    <button class="wui-button wui-line wui-navbar-toggle wui-lg:d-none wui-icon-menu" type="button" commandfor="v-nav" command="show-modal">Menu</button>
+    <dialog class="wui-dialog wui-drawer wui-drawer-end wui-drawer-lg" data-wui="drawer" id="v-nav" closedby="any" aria-label="Menu"><div class="wui-dialog-head"><h2>Harbour</h2><button class="wui-close" type="button" commandfor="v-nav" command="close" aria-label="Close"></button></div><div class="wui-dialog-body"><ul class="wui-nav"><li><a href="#v-navbar" aria-current="page">Shop</a></li><li><a href="#v-navbar">Workshop</a></li><li><a href="#v-navbar">Contact</a></li></ul></div></dialog>
+  </nav>
+  <nav class="wui-navbar" data-wui-scheme="dark" aria-label="Harbour, dark"><a class="wui-brand" href="#v-navbar">Harbour</a><ul class="wui-nav" data-wui="fit" data-wui-keep="0"><li><a href="#v-navbar" aria-current="page">Always dark</a></li><li><a href="#v-navbar">Any scheme</a></li></ul></nav>
+</div>
+
+<h2>Placeholder, spinner and progress</h2>
+<div class="wui-stack" id="v-waiting" data-demo-code>
+  <div aria-hidden="true"><span class="wui-skeleton wui-skeleton-large wui-skeleton-wave wui-w-50"></span><span class="wui-skeleton wui-skeleton-wave"></span><span class="wui-skeleton wui-skeleton-small wui-primary wui-w-75"></span></div>
+  <div class="wui-row wui-gap-4"><span class="wui-spinner wui-spinner-s" role="status"><span class="wui-sr">Loading</span></span><span class="wui-spinner" role="status"><span class="wui-sr">Loading</span></span><span class="wui-spinner wui-spinner-l" role="status"><span class="wui-sr">Loading</span></span><span class="wui-spinner wui-spinner-grow" role="status"><span class="wui-sr">Loading</span></span><span class="wui-spinner wui-spinner-grow wui-spinner-xl wui-success" role="status"><span class="wui-sr">Loading</span></span></div>
+  <progress class="wui-progress wui-progress-thin" value="30" max="100" aria-label="Thin"></progress>
+  <div class="wui-progress-box"><progress class="wui-progress" value="65" max="100" aria-label="Packed"></progress><span aria-hidden="true">65 %</span></div>
+  <progress class="wui-progress wui-progress-thick wui-striped wui-success" value="45" max="100" aria-label="Striped"></progress>
+  <progress class="wui-progress wui-progress-thick wui-striped wui-animated wui-warning" value="80" max="100" aria-label="Moving stripes"></progress>
+</div>
+
+<h2>Steps</h2>
+<div class="wui-stack" id="v-steps" data-demo-code>
+  <ol class="wui-steps wui-steps-line" aria-label="Order, in a row" tabindex="0"><li class="wui-step wui-step-done"><a href="#v-steps">Ordered</a></li><li class="wui-step wui-step-done"><a href="#v-steps">Packed</a></li><li class="wui-step wui-step-current" aria-current="step">Sent</li><li class="wui-step">Delivered</li></ol>
+  <ol class="wui-steps wui-steps-across-lg" aria-label="Order, standing on a small screen" tabindex="0"><li class="wui-step wui-step-done">Measured</li><li class="wui-step wui-step-current" aria-current="step">Being built</li><li class="wui-step">Oiled</li></ol>
+  <ol class="wui-steps wui-steps-down" aria-label="Order, standing"><li class="wui-step wui-step-done">Ordered</li><li class="wui-step"><a href="#v-steps" aria-current="step">Choose a day</a></li><li class="wui-step">Delivered</li></ol>
+</div>
+
+<h2>Contents that follow</h2>
+<div class="wui-stack" id="v-spy" data-demo-code>
+  <div class="wui-grid">
+    <nav aria-label="Contents"><ul class="wui-nav" data-wui="spy" data-wui-root="#v-scroll" data-wui-offset="0" data-wui-smooth><li><a href="#v-s1">Wood</a></li><li><a href="#v-s2">Oiling</a><ul class="wui-nav"><li><a href="#v-s3">Second coat</a></li></ul></li><li><a href="#v-s4">Care</a></li><li><a href="#v-s5">Repairs</a></li></ul></nav>
+    <div class="wui-scroll-y wui-border wui-rounded wui-p-3" id="v-scroll" tabindex="0" role="region" aria-label="About the bench"><section id="v-s1"><h3>Wood</h3><p>Oak and ash from within a day’s drive, dried for two years before it is cut.</p></section><section id="v-s2"><h3>Oiling</h3><p>Three coats of plain oil, a night between each of them.</p></section><section id="v-s3"><h3>Second coat</h3><p>Thinner than the first, rubbed in with the grain.</p></section><section id="v-s4"><h3>Care</h3><p>Wipe with a damp cloth. Oil it again when it looks dry, about once a year.</p></section><section id="v-s5"><h3>Repairs</h3><p>Send it back and we will mend it.</p></section></div>
+  </div>
+</div>
+
+<h2>Tabs that fade, and from code</h2>
+<div class="wui-stack" id="v-tabs" data-demo-code>
+  <nav class="wui-tabs wui-tabs-fade" data-wui="tabs" aria-label="Bench"><a class="wui-tab" href="#v-t1">Size</a><a class="wui-tab" href="#v-t2" id="v-second">Wood</a><a class="wui-tab" href="#v-t3">Price</a></nav>
+  <div><div id="v-t1">120 cm long.</div><div id="v-t2">Oak or ash.</div><div id="v-t3">From 1,800 kroner.</div></div>
+  <div class="wui-row"><button class="wui-button wui-line wui-small" type="button" data-demo="tab">Show Wood from code</button></div>
+</div>
+
+<h2>Carousel</h2>
+<div class="wui-stack" id="v-carousel" data-demo-code>
+  <div class="wui-grid">
+    <div class="wui-carousel wui-carousel-over" data-wui="carousel" data-wui-autoplay="4000" data-wui-wrap role="region" aria-label="Views, moving"><div class="wui-slides" aria-label="Views"><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Harbour"><path fill="#8fb3c9" d="M0 0h400v170H0z"/><path fill="#35607a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Harbour</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Meadow"><path fill="#c9d7a8" d="M0 0h400v170H0z"/><path fill="#5c7a3a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Meadow</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dusk"><path fill="#b98aa4" d="M0 0h400v170H0z"/><path fill="#4d3552" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Dusk</figcaption></figure></div></div>
+    <div class="wui-carousel wui-carousel-fade" data-wui="carousel" data-wui-wrap role="region" aria-label="Views, fading"><div class="wui-slides" aria-label="Views"><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Harbour"><path fill="#8fb3c9" d="M0 0h400v170H0z"/><path fill="#35607a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Harbour</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Meadow"><path fill="#c9d7a8" d="M0 0h400v170H0z"/><path fill="#5c7a3a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Meadow</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dusk"><path fill="#b98aa4" d="M0 0h400v170H0z"/><path fill="#4d3552" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Dusk</figcaption></figure></div></div>
+  </div>
+  <div class="wui-carousel wui-carousel-peek" data-wui="carousel" role="region" aria-label="Views, the next one in sight"><div class="wui-slides" aria-label="Views"><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Harbour"><path fill="#8fb3c9" d="M0 0h400v170H0z"/><path fill="#35607a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Harbour</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Meadow"><path fill="#c9d7a8" d="M0 0h400v170H0z"/><path fill="#5c7a3a" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Meadow</figcaption></figure><figure class="wui-figure"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dusk"><path fill="#b98aa4" d="M0 0h400v170H0z"/><path fill="#4d3552" d="M0 170l130-120 90 70 70-50 110 80V170H0z"/><circle cx="320" cy="45" r="24" fill="#f4d58d"/></svg><figcaption>Dusk</figcaption></figure></div></div>
+</div>
+</div>

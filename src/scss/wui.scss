@@ -31,6 +31,10 @@
 @use "parts/tables";
 @use "parts/data";
 @use "parts/overlays";
+@use "parts/components";
+@use "parts/variants";
+@use "parts/content";
+@use "parts/fields";
 @use "parts/calendar";
 @use "parts/editor";
 @use "parts/viewing";
@@ -71,6 +75,7 @@
 
 @layer wui.base {
   @include base.rules;
+  @include content.reboot;
 }
 
 @layer wui.parts {
@@ -118,6 +123,10 @@
   @include pages-people.rules;
   @include pages-shop.rules;
   @include screens.rules;
+  @include components.rules;
+  @include variants.rules;
+  @include content.rules;
+  @include fields.rules;
 }
 
 @layer wui.layout {

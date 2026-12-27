@@ -4,7 +4,7 @@
 <p class="wui-muted">Everything for a house: what opens and closes, what it should be, and what is measured. Each is one line of HTML with <code>data-wui</code> on it.</p>
 
 <h2>Open, stop, close</h2>
-<div class="wui-grid" id="i-movers">
+<div class="wui-cols wui-g-4 wui-row-cols-2 wui-lg:row-cols-4 wui-xl:row-cols-5" id="i-movers">
 <div class="wui-card"><div class="wui-card-body"><input type="range" data-wui="mover" data-shape="shutter" name="shutter" aria-label="Shutter" value="60" id="i-shutter"></div></div>
 <div class="wui-card"><div class="wui-card-body wui-stack"><input type="range" data-wui="mover" data-shape="blind" data-slats="slats" name="blind" aria-label="Blind" value="0"><label class="wui-stack">Slats<input class="wui-range" type="range" name="slats" value="80"></label></div></div>
 <div class="wui-card"><div class="wui-card-body"><input type="range" data-wui="mover" data-shape="curtain" name="curtain" aria-label="Curtain" value="45"></div></div>
@@ -28,7 +28,7 @@
 
 <h2>States</h2>
 <p class="wui-muted">Always a word and an icon, never the colour alone. What is urgent is read out at once.</p>
-<div class="wui-grid" id="i-states">
+<div class="wui-cols wui-g-4 wui-row-cols-1 wui-sm:row-cols-2 wui-xl:row-cols-4" id="i-states">
 <div class="wui-card"><div class="wui-card-body"><output data-wui="state" data-kind="motion" data-value="false" data-wui-live="play.motion">Hall</output></div></div>
 <div class="wui-card"><div class="wui-card-body"><output data-wui="state" data-kind="contact" data-value="false" data-wui-live="play.door">Back door</output></div></div>
 <div class="wui-card"><div class="wui-card-body"><output data-wui="state" data-kind="leak" data-value="false" data-wui-live="play.leak" id="i-leak">Kitchen sink</output></div></div>
@@ -41,7 +41,7 @@
 
 
 <h2>Readings</h2>
-<div class="wui-grid" id="i-readings">
+<div class="wui-cols wui-g-5 wui-row-cols-1 wui-sm:row-cols-2 wui-lg:row-cols-3 wui-2xl:row-cols-6" id="i-readings">
 <div class="wui-card"><div class="wui-card-body"><output data-wui="reading" data-value="21.2" data-unit="°C" data-other="°F:1.8:32" data-icon="thermometer" data-spark data-min="10" data-max="30" data-wui-colors="heat" data-wui-live="play.inside" id="i-reading">Living room</output></div></div>
 <div class="wui-card"><div class="wui-card-body"><output data-wui="reading" data-value="46" data-unit="%" data-decimals="0" data-icon="drop">Humidity</output></div></div>
 <div class="wui-card"><div class="wui-card-body"><output data-wui="reading" data-value="1180" data-unit="ppm" data-decimals="0" data-icon="cloud" data-wui-tones="0:success 1000:warning 1600:danger">CO₂</output></div></div>

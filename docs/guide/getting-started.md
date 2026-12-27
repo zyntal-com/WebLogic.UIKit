@@ -3,6 +3,13 @@
 You need a CL.WebLogic site on version 5.2.35-preview or newer, and Node to run the copy script. If you have no site yet,
 start with [CL.WebLogic's getting started](https://github.com/zyntal-com/CL.WebLogic2/blob/main/docs/getting-started.md).
 
+5.2 is a preview, so name the version. Without it NuGet installs the latest stable CL.WebLogic, 5.1, which lacks what the
+kit needs. In your site's folder:
+
+```bash
+dotnet add package CodeLogic.WebLogic --version 5.2.36-preview
+```
+
 ## 1. Copy the kit into your site
 
 From the WebLogic.UIKit folder:
@@ -32,7 +39,9 @@ builder.AddCodeLogicWebLogic(web =>
 });
 ```
 
-Then choose it, and your own theme, in `codelogic/Libraries/CL.WebLogic/config.weblogic.json`:
+Then choose it, and your own theme, in WebLogic's settings. The site reads them from the `codelogic` folder next to the
+*built* application (`bin/Debug/net11.0/codelogic` under `dotnet run`), not from your project folder. So keep a file of your
+own in the project folder, `codelogic/Libraries/CL.WebLogic/config.weblogic.json`; the lines below copy it there:
 
 ```json
 {
@@ -41,15 +50,21 @@ Then choose it, and your own theme, in `codelogic/Libraries/CL.WebLogic/config.w
 }
 ```
 
-You need both: `AddUiKit` makes the kit known, `uiKit` chooses it.
+You need both: `AddUiKit` makes the kit known, `uiKit` chooses it. If you already have that file, add the two settings to it.
 
-Copy the kit file to the output in your `.csproj`, and make sure `ui-kits/` and `themes/` go along when you publish:
+A build does not publish a theme's pages, styles and scripts by itself. Add this to your `.csproj`, or the published site has
+no pages and no styling:
 
 ```xml
 <ItemGroup>
-  <None Update="ui-kits\*.json" CopyToOutputDirectory="PreserveNewest" />
+  <Content Update="ui-kits\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  <None Update="themes\**\*" CopyToPublishDirectory="PreserveNewest" />
+  <Content Update="themes\**\*" CopyToPublishDirectory="PreserveNewest" />
+  <Content Update="codelogic\Libraries\**\config.*.json" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
 </ItemGroup>
 ```
+
+The last line also sends your settings with every publish, over any that were changed on the server.
 
 ## 3. Your theme
 
@@ -163,8 +178,9 @@ The kit puts one object on the page, `window.wui`. It is ready when the `wui:rea
 
 | Call | Does |
 |---|---|
-| `wui.notify(text, options)` | Shows a message. `tone`: `success`, `info` (default), `warning`, `danger`, `primary`, `neutral`. `duration` in ms (6000; 0 stays). `action`: `{ text, run }`. Returns the element. |
+| `wui.notify(text, options)` | Shows a message. `tone`: `success`, `info` (default), `warning`, `danger`, `primary`, `neutral`. `duration` in ms (6000; 0 stays). `action`: `{ text, run }`. `title`, and `place` such as `top-end`. Returns the element. |
 | `wui.celebrate(element)` | A short burst from the element. Nothing if the visitor asked for less motion. |
+| `wui.use(target, kind, options)`, `wui.get(target, kind)` | The instance of anything that opens and closes, with `show`, `hide` and `toggle`. See [Windows and panels](windows.md#methods-and-events). |
 | `wui.dialog.open(id)` | Opens a `<dialog>` (id or element) as a modal window. |
 | `wui.dialog.close(id, value)` | Closes it; `value` becomes its `returnValue`. |
 

@@ -36,6 +36,12 @@ public sealed class Pages : IWebContributor
         Page("/setup", "setup", r => r.Forms.Prefill(new SetupForm()));
         Page("/parts", "parts");
         Page("/menus", "menus");
+        Page("/windows", "windows");
+        Page("/variants", "variants");
+        Page("/content", "content");
+        Page("/fields", "fields");
+        // What the form controls' examples post: the server says back what it got, without the token. Nothing is kept.
+        builder.MapApi("/echo", async (r, ct) => WebResult.Json((await r.ReadFormAsync(ct)).Where(f => !f.Key.StartsWith("__", StringComparison.Ordinal)).ToDictionary(f => f.Key, f => f.Value.ToArray())), "POST").AllowAnonymous().WithBodyLimit(16_384);
         Page("/charts", "charts");
         Page("/house", "house");
         Page("/common", "common");

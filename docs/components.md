@@ -9,41 +9,45 @@ Bootstrap 6 is the yardstick, and the kit is **not yet as complete**: the first 
 |---|---|---|
 | Breakpoints, containers, grid, columns, gutters, CSS grid | `wui-container`, `wui-cols`, `wui-col-*`, `wui-g-*`, `wui-cssgrid` ([Layout](guide/layout.md)); also `wui-app`, `wui-stack`, `wui-row`, `wui-grid`, `wui-split` | Draft |
 | Utilities, helpers, z-index | Classes in every group, spacing and colour from the theme ([Utilities](guide/utilities.md)); one z-index scale | Draft |
-| Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure` | Draft |
-| Tables | `wui-table`, stacked on phones | Draft |
+| Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure`, `wui-thumbnail`, text and list classes ([guide](guide/content.md)) | Draft |
+| Tables | `wui-table`: tones, column stripes, plain, framed, groups, footer, stacked or scrolling by breakpoint ([guide](guide/content.md#tables)) | Draft |
 | Data tables | `data-wui="grid"`: sorting, search, pages, choosing, cell types, rows from JSON or a server ([guide](guide/data.md)) | Draft |
-| Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, errors from WebLogic | Draft |
-| Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `wui-range` | Draft |
+| Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, `wui-form-side`, valid and invalid, tips; errors from WebLogic ([guide](guide/forms.md#layout-valid-and-invalid)) | Draft |
+| Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `data-wui="range"` with value over the thumb and ticks | Draft |
 | Input group, floating labels, form adorn | `wui-group`, `wui-float`, `wui-adorn` | Draft |
-| Combobox, datepicker | `wui-pick`, `wui-date` | Draft; adding own values, date ranges: next |
-| OTP input, password strength | `wui-code`, `data-wui="password"` | Draft |
-| Accordion, collapse | `wui-accordion` | Draft; collapse on its own: next |
-| Alert, badge, avatar, chips | `wui-alert`, `wui-badge`, `wui-avatar`, `wui-chip` | Draft; badge on an icon, status dot on an avatar: next |
-| Breadcrumb, pagination, stepper, tab | `wui-crumbs`, `wui-pager`, `wui-steps`, `wui-tabs` | Draft |
-| Button, button group, close button, toggler | `wui-button`, `wui-join`, `wui-close`, `aria-pressed` | Draft; toggler that switches by itself: next |
+| Combobox, datepicker | `data-wui="pick"` with chips and new values; `data-wui="calendar"` with ranges, several days and months, month and year, inline ([guide](guide/forms.md)) | Draft |
+| OTP input, password strength | `data-wui="code"` with groups and masking, `data-wui="password"` | Draft |
+| Accordion, collapse | `wui-accordion` ([variants](guide/variants.md#accordion)), `data-wui="collapse"` with `wui-collapse` ([guide](guide/windows.md#collapse)) | Draft |
+| Alert, badge, avatar, chips | `wui-alert`, `wui-badge`, `wui-avatar`, `wui-chip`, `data-wui="dismiss"` ([guide](guide/variants.md)) | Draft |
+| Breadcrumb, pagination, stepper, tab | `wui-crumbs`, `wui-pager`, `wui-steps`, `wui-tabs` ([guide](guide/variants.md)) | Draft |
+| Button, button group, close button, toggler | `wui-button`, `wui-join`, `wui-close`, `aria-pressed`, `data-wui="toggler"` | Draft |
 | Card, list group, carousel | `wui-card`, `wui-items`, `wui-carousel` | Draft |
-| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `wui-menu`, `wui-popover`, `data-wui="tip"`, `wui.notify()` | Draft, with less to set than theirs |
-| Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar`, `data-wui="spy"` | Draft |
-| Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` | Draft |
+| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `data-wui="menu"` and `"dropdown"`, `data-wui="popover"` and `"tip"`, `wui.notify()`, `wui-toast` ([guide](guide/windows.md)) | Draft |
+| JavaScript: instances, methods, events before and after | `wui.use`, `wui.get`, `wui:show`, `wui:shown`, `wui:hide`, `wui:hidden` for all of the above ([guide](guide/windows.md#methods-and-events)) | Draft |
+| Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar` with `wui-drawer`, `data-wui="spy"` ([guide](guide/variants.md)) | Draft |
+| Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` ([guide](guide/variants.md#placeholder-spinner-and-progress)) | Draft |
 
 ## Less than Bootstrap 6
 
 Compared with Bootstrap 6.0.0-alpha in December 2026. Layout and utilities are built; these are not, or only in part:
 
-| Area | Missing |
+| Area | Missing, or in part |
 |---|---|
-| Plain HTML | A plain `fieldset`, `legend`, `table`, `textarea`, `address` or `abbr` without a class keeps much of the browser's look; no `h5` and `h6` sizes, list classes or description-list layout; little for tables and code inside `wui-prose` |
-| Images | No thumbnail or rounded-picture class |
-| Tables | No tone on a row or cell, column stripes, borderless look or choice of breakpoint for stacking |
-| Forms | No side-label layout, valid (success) state or tooltip messages; no value bubble or ticks on a range; OTP input without groups or masking |
-| Combobox and date | No chips in the field, new values, rich items, date ranges, several months or month and year chooser |
-| Dialog and drawer | No dialog sizes or full screen, no closing by a click outside, no scroll lock behind; no top, start or responsive drawer |
-| Collapse and toggler | No general collapse of any element; no class toggled from a data attribute |
-| Alert, badge, avatar, chips | No dismissing without your own code; no solid or outline badge, badge on a corner or status dot; no avatar sizes beyond the page's |
-| Buttons and lists | No extra-small or full-width button, standing button group, or numbered, flush or horizontal list group |
-| Menu, popover, tooltip, toasts | Few choices of placement, trigger and delay; toasts in one place, made from code |
-| Navigation and progress | No disabled pagination items or pagination sizes, other breadcrumb dividers, standing stepper, striped progress or label in the bar, growing spinner |
-| For developers | No common JavaScript API with methods and before and after events for each component; no utility generator or breakpoint mixins for a site's own CSS |
+| Forms | Only `h1` and `wui-display` grow with the screen; a select with search is typed in its list, not in the field; the strength meter has no weights (use a scorer or `wui:score`); a single date field gets the system's picker on touch screens and in Firefox unless `data-own`; no datalist caret; validation messages float (`wui-tips`) but have no arrow |
+| Cards, lists and navigation | No ready-made dividers beyond arrow, dot, pipe and dash; the accordion only moves in browsers that can animate to `auto`; no arrow keys over a toolbar; a looping carousel shows an empty edge for a moment when a neighbour peeks |
+| Menus, popovers, tooltips | No HTML-string option, sanitiser, fallback order, function for placement or offset, boundary, container, reference, static display or strategy; no delegation selector (elements added later start by themselves); page menus (`nav`) have no Back item of their own kind |
+| For developers | No utility generator or breakpoint mixins for a site's own CSS |
+
+Done differently on purpose:
+
+| Theirs | Ours |
+|---|---|
+| A click outside closes a dialog or drawer | It does with `closedby="any"`, as the browser's own dialog |
+| A dialog opened from a dialog takes its place | It stacks; `data-wui-swap` swaps (drawers always swap) |
+| A popover opens to the right, a tooltip at once | Below, and after a short rest (`data-wui-placement`, `data-wui-delay`) |
+| A toast stays 5 seconds | 6 seconds (`data-wui-delay`) |
+| The carousel loops by default | It stops at the ends; `data-wui-ends="loop"` |
+| Scrollspy uses a line 12% down | A band, unless `data-wui-top-margin` gives the line |
 
 ## What we add
 
@@ -106,7 +110,7 @@ The CSP itself needs no change for files from the same site.
 
 **Next:**
 - **Charts:** zoom and pan, shared crosshair, notes at a point, saving as picture or CSV, canvas for very many points, boxes, Sankey, Gantt, a C# helper.
-- **Forms:** tags, date ranges, colour picker, rich text, phone and card formats, editing in place.
+- **Forms:** colour picker, rich text, phone and card formats, editing in place.
 - **Getting around:** guided tour over a page, notification centre, shortcut overview.
 - **Data:** column choice and resizing, fixed columns, opening rows, editing in the table, chat, resizable panes.
 - **Badges:** soft, solid, outline, ribbon, counter on an icon, live, removable, a set for statuses.

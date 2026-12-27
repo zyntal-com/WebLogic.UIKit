@@ -35,7 +35,7 @@ A handle that has to be pushed to the other end. With the keyboard or a screen r
 <button class="wui-button wui-square wui-icon-star" type="button" aria-label="Favourite" title="Keep it on top" data-wui="tip"></button>
 ```
 
-Our own tooltip in place of the browser's, also for the keyboard; Escape closes it. **Without the script** the browser shows `title`.
+Our own tooltip in place of the browser's, also for the keyboard; Escape closes it. **Without the script** the browser shows `title`. Placement, triggers, delay and methods: [Windows and panels](windows.md#tooltips).
 
 ## Rolling number
 
@@ -56,7 +56,7 @@ Rolls to the new value whenever the text changes.
 </div>
 ```
 
-Adds buttons and dots. It never moves by itself. **Without the script** the strip is scrolled by hand.
+Adds buttons and dots. It moves by itself only when asked to ([all its settings](variants.md#carousel)). **Without the script** the strip is scrolled by hand.
 
 ## Before and after
 

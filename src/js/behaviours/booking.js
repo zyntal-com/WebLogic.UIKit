@@ -18,7 +18,8 @@ const parse = (text) => new Date(+text.slice(0, 4), +text.slice(5, 7) - 1, +text
 
 export function start(box) {
   const date = box.querySelector('input[type="date"]');
-  const time = box.querySelector('input[type="time"], select');
+  // Not the month and year lists of a calendar that has started on the date field.
+  const time = [...box.querySelectorAll('input[type="time"], select')].find((one) => !one.closest('.wui-calendar'));
   const { src, hold } = box.dataset;
   if (!date || !time || !src) return;
   const undo = classes(box, 'wui-booking');

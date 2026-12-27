@@ -3,7 +3,7 @@
 Our own UI kit for [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2): one stylesheet and one script, 16 themes that
 really look different, each in light and dark, in five sizes, and 758 icons of its own.
 
-**Status: 0.2.0, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
+**Status: 0.3.0, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
 
 - **Whole pages** to copy from: ten dashboards, and 25 pages for reading, people and a shop.
 - **Full-screen pages:** signing in in several layouts, error pages with their own drawings, offline, maintenance and more.
@@ -17,8 +17,7 @@ really look different, each in light and dark, in five sizes, and 758 icons of i
 - **Smart home** controls and readings, each device with its own settings; widgets that fold, move and close; drag and drop; pages people arrange themselves.
 - **Live values** over realtime or WebSocket, and state for every change: asked, waiting, done or failed.
 
-The kit is not yet as complete as Bootstrap 6: there is less to set on dialogs, menus, popovers, tables and forms, and no
-JavaScript API per component. [What is missing](docs/components.md#less-than-bootstrap-6).
+The kit is not yet as complete as Bootstrap 6: some options of forms, menus, popovers, cards and navigation are missing. [What is missing](docs/components.md#less-than-bootstrap-6).
 
 The whole list is in [docs/components.md](docs/components.md), and [the guide](docs/guide/README.md) shows how to use each part.
 
@@ -38,7 +37,9 @@ Download `demo/index.html` and open it in a browser: everything is in that one f
 
 ## Use it in a site
 
-Needs CL.WebLogic 5.2.35-preview or newer. Copy the kit into the site, then turn it on:
+Needs CL.WebLogic 5.2.35-preview or newer. It is a preview, so name the version
+(`dotnet add package CodeLogic.WebLogic --version 5.2.36-preview`); without it NuGet installs 5.1. Copy the kit into the site,
+then turn it on:
 
 ```
 node tools/put.mjs path/to/your/site
@@ -53,6 +54,9 @@ web.AddUiKit("ui-kits/weblogic-ui.uikit.json");
 ```json
 { "uiKit": "weblogic-ui" }
 ```
+
+The settings and the themes must also reach the built and the published site: see the
+[getting started](docs/guide/getting-started.md#2-turn-the-kit-on).
 
 A theme of your site has `weblogic-ui` as its parent. Its layout, at the least:
 

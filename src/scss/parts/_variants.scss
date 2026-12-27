@@ -1,0 +1,1021 @@
+@use "../core/mixins" as *;
+@use "../system/breakpoints" as bp;
+
+// The variants of cards, lists, navigation and waiting (0.3).
+
+$tones: ".wui-primary, .wui-second, .wui-success, .wui-warning, .wui-danger, .wui-info, .wui-neutral";
+
+@mixin steps-line {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: space(2) space(3);
+  padding-block: 3px; // room for a link's focus ring inside the box that scrolls
+  overflow-x: auto;
+
+  > .wui-step {
+    flex: 1 0 auto;
+
+    &:last-child {
+      flex: none;
+    }
+
+    &:not(:last-child)::after {
+      content: "";
+      flex: 1;
+      min-width: 1.5rem;
+      border-block-start: max(2px, var(--wui-box-line)) solid var(--wui-line);
+    }
+  }
+
+  > .wui-step-done:not(:last-child)::after {
+    border-color: var(--wui-tone);
+  }
+}
+
+@mixin steps-down {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+
+  > .wui-step {
+    position: relative;
+    align-items: start;
+    min-width: 0;
+
+    &:not(:last-child) {
+      padding-block-end: space(6);
+    }
+
+    // The line runs under the middle of the number (which is 1.9em of a smaller letter).
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      inset-block: 1.8em 0.15em;
+      inset-inline-start: calc(0.83em - 1px);
+      border-inline-start: 2px solid var(--wui-line);
+    }
+  }
+
+  > .wui-step-done:not(:last-child)::after {
+    border-color: var(--wui-tone);
+  }
+}
+
+@mixin rules {
+  // ── Alerts and chips that can be dismissed ──
+  .wui-alert > .wui-close {
+    margin-block: calc(var(--wui-space) * -1.5);
+    margin-inline-start: auto;
+    margin-inline-end: calc(var(--wui-space) * -2);
+  }
+
+  .wui-alert[hidden],
+  .wui-chip[hidden] {
+    display: none;
+  }
+
+  .wui-alert.wui-leaving,
+  .wui-chip.wui-leaving {
+    opacity: 0;
+    @include motion(opacity);
+  }
+
+  // ── Accordion ──
+  .wui-accordion {
+    summary {
+      gap: space(3);
+
+      &::after {
+        mask-image: var(--wui-accordion-icon, url("icons/chevron.svg"));
+      }
+    }
+
+    details > div > .wui-accordion {
+      box-shadow: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      interpolate-size: allow-keywords;
+
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition: block-size var(--wui-speed) var(--wui-ease), content-visibility var(--wui-speed) allow-discrete;
+      }
+
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  .wui-accordion-plus {
+    summary::after,
+    details[open] > summary::after {
+      rotate: none;
+    }
+
+    summary::after {
+      mask-image: url("icons/plus.svg");
+    }
+
+    details[open] > summary::after {
+      mask-image: url("icons/minus.svg");
+    }
+  }
+
+  .wui-accordion-small {
+    font-size: 0.875em;
+
+    summary {
+      min-height: max(1.5rem, calc(var(--wui-control) * 0.85));
+      padding: space(1) space(3);
+    }
+
+    details > div {
+      padding: 0 space(3) space(3);
+    }
+  }
+
+  // Without a box of its own, to stand in a card or in the page.
+  .wui-accordion.wui-accordion-flush {
+    border-width: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    summary,
+    details > div {
+      padding-inline: space(1);
+    }
+  }
+
+  // Every part a box of its own.
+  .wui-accordion.wui-accordion-apart {
+    display: grid;
+    gap: space(3);
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+
+    > details {
+      overflow: hidden;
+      @include box;
+    }
+  }
+
+  // ── Avatars ──
+  @each $name, $size in ("xs": 0.625em, "s": 0.75em, "l": 1.25em, "xl": 1.75em) {
+    .wui-avatar.wui-avatar-#{$name},
+    .wui-avatars.wui-avatars-#{$name} > .wui-avatar {
+      font-size: $size;
+    }
+  }
+
+  // Who is here: a dot in the corner. Say it in words as well (.wui-sr). Away is a half moon and offline a ring,
+  // so colour is not the only sign.
+  .wui-avatar[data-status] {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      width: max(0.5rem, 28%);
+      height: max(0.5rem, 28%);
+      border: 2px solid var(--wui-surface);
+      border-radius: 50%;
+      background: var(--wui-success);
+    }
+
+    &[data-status="busy"]::after {
+      border-radius: 2px;
+      background: var(--wui-danger);
+    }
+
+    &[data-status="away"]::after {
+      background: linear-gradient(135deg, var(--wui-warning) 55%, var(--wui-surface) 0);
+      box-shadow: inset 0 0 0 1px var(--wui-warning);
+    }
+
+    &[data-status="offline"]::after {
+      background: var(--wui-surface);
+      box-shadow: inset 0 0 0 2px var(--wui-muted);
+    }
+  }
+
+  // ── Badges ──
+  .wui-badge.wui-badge-solid {
+    border-color: var(--wui-tone);
+    background: var(--wui-tone);
+    color: var(--wui-on-tone);
+  }
+
+  .wui-badge.wui-badge-line {
+    border-color: var(--wui-tone);
+    background: var(--wui-surface);
+  }
+
+  .wui-badged {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .wui-badged > .wui-badge-corner {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 2;
+    max-width: none;
+    translate: 50% -50%;
+    pointer-events: none;
+
+    &:dir(rtl) {
+      translate: -50% -50%;
+    }
+  }
+
+  .wui-badge.wui-badge-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    padding: 0;
+    border-radius: 50%;
+    border-color: var(--wui-surface);
+    background: var(--wui-tone);
+  }
+
+  // ── Breadcrumbs ──
+  // Another divider: a class, or --wui-crumb (text) in the site's own CSS.
+  .wui-crumbs li + li::before {
+    content: var(--wui-crumb, "/") / "";
+  }
+
+  .wui-crumbs-dot {
+    --wui-crumb: "•";
+  }
+
+  .wui-crumbs-pipe {
+    --wui-crumb: "|";
+  }
+
+  .wui-crumbs-dash {
+    --wui-crumb: "–";
+  }
+
+  .wui-crumbs.wui-crumbs-arrow li + li::before {
+    @include icon(right, 0.9em);
+
+    margin-inline-end: space(1.5);
+    vertical-align: -0.1em;
+    mask-image: var(--wui-crumb-icon, url("icons/right.svg"));
+  }
+
+  .wui-crumbs.wui-crumbs-arrow li + li:dir(rtl)::before {
+    scale: -1 1;
+  }
+
+  // ── Buttons ──
+  .wui-button.wui-xsmall {
+    min-height: max(1.5rem, calc(var(--wui-control) * 0.65));
+    padding-block: 0.1em;
+    padding-inline: space(2);
+    font-size: 0.8125em;
+  }
+
+  .wui-square.wui-xsmall {
+    width: max(1.5rem, calc(var(--wui-control) * 0.65));
+    padding-inline: 0;
+  }
+
+  .wui-button.wui-block {
+    display: flex;
+    width: 100%;
+  }
+
+  // A label around a checkbox or radio button that looks like a button and stays in when chosen.
+  .wui-button:has(> input:is([type="checkbox"], [type="radio"])) {
+    position: relative;
+
+    > input {
+      @include hidden-text;
+    }
+  }
+
+  .wui-button:has(> input:checked),
+  .wui-button:has(> input:checked):hover {
+    border-color: var(--wui-tone);
+    background-color: var(--wui-tone);
+    color: var(--wui-on-tone);
+  }
+
+  .wui-button:has(> input:focus-visible) {
+    @include focus-ring;
+  }
+
+  .wui-button:has(> input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .wui-join.wui-join-down {
+    flex-direction: column;
+    align-items: stretch;
+    width: fit-content;
+
+    > * {
+      border-radius: var(--wui-round-button);
+    }
+
+    > * + * {
+      margin-block-start: calc(var(--wui-button-line) * -1);
+      margin-inline-start: 0;
+    }
+
+    > :not(:first-child) {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+    }
+
+    > :not(:last-child) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
+  // A line between solid buttons of one colour.
+  .wui-join.wui-join-split > * + * {
+    border-inline-start-color: color-mix(in oklab, var(--wui-on-tone) 55%, var(--wui-tone));
+  }
+
+  .wui-join.wui-join-down.wui-join-split > * + * {
+    border-inline-start-color: var(--wui-button-edge, var(--wui-tone));
+    border-block-start-color: color-mix(in oklab, var(--wui-on-tone) 55%, var(--wui-tone));
+  }
+
+  // Several groups in one row.
+  .wui-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(3);
+    align-items: center;
+  }
+
+  // ── Cards ──
+  .wui-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+
+    &:first-child {
+      border-radius: max(0px, calc(var(--wui-round-box) - var(--wui-box-line))) max(0px, calc(var(--wui-round-box) - var(--wui-box-line))) 0 0;
+    }
+
+    &:last-child {
+      border-radius: 0 0 max(0px, calc(var(--wui-round-box) - var(--wui-box-line))) max(0px, calc(var(--wui-round-box) - var(--wui-box-line)));
+    }
+  }
+
+  // Text over the picture, on a shade so that it can be read on any picture.
+  .wui-card-over {
+    display: grid;
+    overflow: hidden;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > .wui-card-img {
+      height: 100%;
+      border-radius: 0;
+    }
+
+    > .wui-card-overlay {
+      z-index: 1;
+      align-self: end;
+      padding: space(8) space(5) space(4);
+      background: linear-gradient(transparent, rgb(0 0 0 / 0.75) 2.5rem);
+      color: #fff;
+
+      > * {
+        color: inherit;
+      }
+
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+  }
+
+  // Picture beside the text where there is room, above it where there is not.
+  .wui-card-row {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+
+    > .wui-card-img {
+      flex: 1 1 11rem;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      border-radius: 0;
+    }
+
+    > .wui-card-body {
+      flex: 3 1 14rem;
+      min-width: 0;
+    }
+  }
+
+  // Cards that stand together as one, all of a height.
+  .wui-card-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--wui-min, 13rem)), 1fr));
+    gap: var(--wui-box-line);
+    overflow: hidden;
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-line);
+
+    > .wui-card {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  .wui-card > .wui-items {
+    border-width: var(--wui-box-line) 0 0;
+    border-radius: 0;
+    box-shadow: none;
+
+    &:first-child {
+      border-block-start-width: 0;
+    }
+  }
+
+  .wui-card-head > .wui-tabs {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  // ── List groups ──
+  .wui-card-head + .wui-items {
+    margin-block-start: space(3);
+  }
+
+  // A button as an entry looks like the others.
+  .wui-items > :where(button) {
+    width: 100%;
+    border-inline: 0;
+    border-block-end: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .wui-items > :where(button:first-child) {
+    border-block-start: 0;
+  }
+
+  .wui-items {
+    > :is(#{$tones}) {
+      background: var(--wui-tone-soft);
+      color: var(--wui-tone-text);
+    }
+
+    > :is([aria-disabled="true"], :disabled),
+    > :is([aria-disabled="true"], :disabled):hover {
+      background: none;
+      color: var(--wui-muted);
+      cursor: default;
+    }
+  }
+
+  .wui-items-numbered {
+    counter-reset: item;
+
+    > * {
+      counter-increment: item;
+
+      &::before {
+        content: counter(item) ".";
+        min-width: 1.5em;
+        color: var(--wui-muted);
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  .wui-items.wui-items-flush {
+    border-width: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    > * {
+      padding-inline: space(1);
+    }
+  }
+
+  // Side by side, on to the next line when they are full.
+  .wui-items.wui-items-across {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-box-line);
+    background: var(--wui-line);
+
+    > * {
+      flex: 1 1 auto;
+      justify-content: center;
+      border: 0;
+      background-color: var(--wui-surface);
+    }
+
+    > :is(#{$tones}),
+    > [aria-current] {
+      background-color: var(--wui-tone-soft);
+    }
+
+    > :is(a, button):not([aria-current], [aria-disabled="true"]):hover {
+      background-image: linear-gradient(var(--wui-hover), var(--wui-hover));
+    }
+
+    > * > :last-child:not(:first-child) {
+      margin-inline-start: 0;
+    }
+  }
+
+  // Across only from a width on: <ul class="wui-items wui-md:items-across">.
+  @each $at, $min in bp.$breakpoints {
+    @if $min != 0 {
+      @media (width >= #{$min}) {
+        .wui-items.wui-#{$at}\:items-across {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--wui-box-line);
+          background: var(--wui-line);
+
+          > * {
+            flex: 1 1 0;
+            justify-content: center;
+            border: 0;
+            background-color: var(--wui-surface);
+          }
+
+          > :is(#{$tones}),
+          > [aria-current] {
+            background-color: var(--wui-tone-soft);
+          }
+        }
+      }
+    }
+  }
+
+  // Several bars in one: <div class="wui-progress-stack"><i class="wui-success" style="--wui-part: 40"></i>…</div>, parts of 100.
+  .wui-progress-stack {
+    display: flex;
+    width: 100%;
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: var(--wui-round-button);
+    background: color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+
+    > * {
+      flex: 0 0 calc(var(--wui-part, 0) * 1%);
+      min-width: 0;
+      background: var(--wui-tone);
+    }
+
+    > * + * {
+      box-shadow: inset 2px 0 0 var(--wui-surface);
+    }
+  }
+
+  .wui-badge.wui-badge-large {
+    font-size: 1em;
+  }
+
+  .wui-alert a:not(.wui-button),
+  .wui-alert-link {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  // Links that share the whole row.
+  .wui-nav.wui-nav-fill {
+    display: flex;
+
+    > li {
+      flex: 1 1 auto;
+      text-align: center;
+
+      > a {
+        justify-content: center;
+      }
+    }
+  }
+
+  .wui-card.wui-card-soft {
+    border-color: transparent;
+    background: var(--wui-tone-soft);
+    box-shadow: none;
+  }
+
+  // A button with a soft run of light over its colour.
+  .wui-button.wui-glossy {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.1));
+  }
+
+  // ── Pagination ──
+  .wui-pager {
+    :is(a, span, button)[aria-disabled="true"],
+    :is(a, button)[aria-disabled="true"]:hover {
+      background: none;
+      color: var(--wui-muted);
+      cursor: default;
+    }
+  }
+
+  .wui-pager-small {
+    font-size: 0.875em;
+
+    :is(a, span) {
+      min-width: max(1.5rem, calc(var(--wui-control) * 0.7));
+      min-height: max(1.5rem, calc(var(--wui-control) * 0.7));
+      padding-inline: space(1);
+    }
+  }
+
+  .wui-pager-large {
+    font-size: 1.125em;
+
+    :is(a, span) {
+      min-width: calc(var(--wui-control) * 1.05);
+      min-height: calc(var(--wui-control) * 1.05);
+    }
+  }
+
+  // A box of its own height that scrolls, such as the text a scrollspy follows; give it tabindex="0".
+  .wui-scroll-y {
+    position: relative;
+    max-height: var(--wui-scroll-height, 14rem);
+    overflow-y: auto;
+  }
+
+  // ── Nested contents (scrollspy) ──
+  .wui-nav .wui-nav {
+    margin-inline-start: space(4);
+  }
+
+  .wui-nav a[data-wui-within] {
+    font-weight: 650;
+  }
+
+  // ── Tabs ──
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-tab-fade:not([hidden]) {
+      animation: wui-fade-in 0.25s ease;
+    }
+  }
+
+  @keyframes wui-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // ── Carousel ──
+  .wui-carousel .wui-slide-bar {
+    flex-wrap: wrap;
+
+    [aria-disabled="true"] {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .wui-carousel-peek {
+    --wui-slide: 80%;
+  }
+
+  // Several at a time: --wui-per-view, the room between --wui-gap, a piece of the next one --wui-peek.
+  .wui-carousel-many .wui-slides {
+    gap: var(--wui-gap, #{space(3)});
+    grid-auto-columns: calc((100% - var(--wui-peek, 0px) - (var(--wui-per-view, 3) - 1) * var(--wui-gap, #{space(3)})) / var(--wui-per-view, 3));
+  }
+
+  // The one in the middle is the one shown, with its neighbours at the sides.
+  .wui-carousel-center .wui-slides {
+    grid-auto-columns: var(--wui-slide, 80%);
+    padding-inline: calc((100% - var(--wui-slide, 80%)) / 2);
+    scroll-padding-inline: 0;
+
+    > * {
+      scroll-snap-align: center;
+    }
+  }
+
+  .wui-slide-bar:first-child {
+    margin-block: 0 space(3);
+  }
+
+  // The dot of the slide that is shown fills while its time runs.
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-carousel-progress[data-playing] .wui-slide-dot[aria-current] {
+      width: 3rem;
+      border-radius: var(--wui-round-button);
+      background: linear-gradient(var(--wui-tone), var(--wui-tone)) content-box left / 0 100% no-repeat,
+        color-mix(in oklab, var(--wui-ink) 20%, var(--wui-surface)) content-box;
+      animation: wui-slide-time var(--wui-wait, 5s) linear forwards;
+    }
+  }
+
+  @keyframes wui-slide-time {
+    to {
+      background-size: 100% 100%, auto;
+    }
+  }
+
+  .wui-carousel-auto .wui-slides {
+    grid-auto-columns: auto;
+
+    > * {
+      max-width: min(20rem, 85vw);
+    }
+  }
+
+  .wui-carousel-over .wui-slide-bar {
+    position: absolute;
+    inset-block-end: space(2);
+    inset-inline: 0;
+    z-index: 1;
+    width: fit-content;
+    max-width: calc(100% - #{space(4)});
+    margin: 0 auto;
+    padding: space(0.5) space(1);
+    border-radius: var(--wui-round-button);
+    background: color-mix(in oklab, var(--wui-surface) 88%, transparent);
+  }
+
+  // Fading instead of sliding, once the script is there to turn them.
+  .wui-carousel-fade[data-wui-ready] .wui-slides {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+
+    > * {
+      grid-area: 1 / 1;
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 0.4s ease;
+      }
+    }
+
+    > [data-on] {
+      opacity: 1;
+    }
+  }
+
+  // ── Navbar with a drawer ──
+  // <dialog class="wui-dialog wui-drawer wui-drawer-end wui-drawer-lg" data-wui="drawer">: from lg part of the bar.
+  @each $at, $min in bp.$breakpoints {
+    @if $min != 0 {
+      @media (width >= #{$min}) {
+        .wui-navbar > dialog.wui-dialog.wui-drawer-#{$at}:not([open]) {
+          flex: 1;
+          min-width: 0;
+          border: 0;
+          border-radius: 0;
+          background: none;
+          color: inherit;
+
+          .wui-dialog-head {
+            display: none;
+          }
+
+          .wui-dialog-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: space(2) space(4);
+            align-items: center;
+            padding: 0;
+          }
+        }
+      }
+    }
+  }
+
+  .wui-navbar > .wui-navbar-toggle {
+    margin-inline-start: auto;
+  }
+
+  // ── Placeholder ──
+  .wui-skeleton {
+    &.wui-skeleton-small {
+      min-height: 0.6em;
+    }
+
+    &.wui-skeleton-large {
+      min-height: 1.75em;
+    }
+
+    &:is(#{$tones}) {
+      background-color: var(--wui-tone-soft-hover);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-skeleton.wui-skeleton-wave {
+      background-image: linear-gradient(90deg, transparent 20%, color-mix(in oklab, var(--wui-surface) 75%, transparent) 50%, transparent 80%);
+      background-size: 200% 100%;
+      animation: wui-wave 1.6s linear infinite;
+    }
+  }
+
+  @keyframes wui-wave {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  // ── Progress ──
+  .wui-progress.wui-progress-thin {
+    height: 0.25rem;
+  }
+
+  .wui-progress.wui-progress-thick {
+    height: max(1rem, calc(var(--wui-control) * 0.45));
+  }
+
+  $stripes: linear-gradient(45deg, color-mix(in oklab, var(--wui-surface) 32%, transparent) 25%, transparent 0 50%, color-mix(in oklab, var(--wui-surface) 32%, transparent) 0 75%, transparent 0);
+
+  .wui-progress.wui-striped::-webkit-progress-value {
+    background-image: $stripes;
+    background-size: 1rem 1rem;
+  }
+
+  .wui-progress.wui-striped::-moz-progress-bar {
+    background-image: $stripes;
+    background-size: 1rem 1rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-progress.wui-animated::-webkit-progress-value {
+      animation: wui-stripes 1s linear infinite;
+    }
+
+    .wui-progress.wui-animated::-moz-progress-bar {
+      animation: wui-stripes 1s linear infinite;
+    }
+  }
+
+  @keyframes wui-stripes {
+    from {
+      background-position: 1rem 0;
+    }
+
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  // The number on the bar stands on its own patch, so it can be read over the filled and the empty part.
+  .wui-progress-box {
+    display: grid;
+    align-items: center;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > .wui-progress {
+      height: max(1.25rem, 1.5em);
+    }
+
+    > :not(.wui-progress) {
+      justify-self: center;
+      padding-inline: 0.4em;
+      border-radius: var(--wui-round-small);
+      background: var(--wui-surface);
+      font-size: 0.8125em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+  }
+
+  // ── Spinner ──
+  .wui-spinner-s {
+    width: 1em;
+    height: 1em;
+    border-width: 2px;
+  }
+
+  .wui-spinner-l {
+    width: 2.5em;
+    height: 2.5em;
+    border-width: 4px;
+  }
+
+  .wui-spinner-xl {
+    width: 4em;
+    height: 4em;
+    border-width: 6px;
+  }
+
+  .wui-spinner.wui-spinner-grow {
+    border: 0;
+    background: var(--wui-tone);
+    animation: wui-grow 900ms ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wui-spinner.wui-spinner-grow {
+      animation: wui-breathe 1.4s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes wui-grow {
+    from {
+      transform: scale(0);
+    }
+
+    50% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+    }
+  }
+
+  // ── Stepper ──
+  .wui-step {
+    &::before {
+      flex: none;
+    }
+
+    > a {
+      color: inherit;
+    }
+
+    &:has(> [aria-current="step"]) {
+      color: var(--wui-ink);
+      font-weight: 650;
+
+      &::before {
+        border-color: var(--wui-tone);
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+    }
+  }
+
+  .wui-steps.wui-steps-scroll {
+    flex-wrap: nowrap;
+    padding-block: 3px;
+    overflow-x: auto;
+
+    > .wui-step {
+      flex: none;
+    }
+  }
+
+  .wui-steps.wui-steps-line {
+    @include steps-line;
+  }
+
+  .wui-steps.wui-steps-down {
+    @include steps-down;
+  }
+
+  // Standing on a narrow screen, lying from the breakpoint on.
+  @each $at, $min in bp.$breakpoints {
+    @if $min != 0 {
+      @media (width >= #{$min}) {
+        .wui-steps.wui-steps-across-#{$at} {
+          @include steps-line;
+        }
+      }
+
+      @media (width < #{$min}) {
+        .wui-steps.wui-steps-across-#{$at} {
+          @include steps-down;
+        }
+      }
+    }
+  }
+}

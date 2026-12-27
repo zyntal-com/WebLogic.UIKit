@@ -302,6 +302,12 @@ $-opacities: 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100;
   // Colours. Each sets its own property, so the -opacity classes can thin it.
   @include -set(xs, "fg", --wui-fg color, map.merge(-tones(78, var(--wui-ink)), (body: var(--wui-ink), muted: var(--wui-muted), surface: var(--wui-surface), white: white, black: black)));
   @include -set(xs, "fg", --wui-fg color, -grades(var(--wui-ink), var(--wui-surface), (88%, 80%, 72%, 64%)));
+  // The page turned round: ink behind, the surface's colour for the words.
+  .wui-inverse {
+    background-color: var(--wui-ink);
+    color: var(--wui-surface);
+  }
+
   .wui-fg-reset {
     color: inherit;
   }

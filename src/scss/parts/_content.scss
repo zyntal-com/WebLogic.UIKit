@@ -1,0 +1,434 @@
+@use "../core/mixins" as *;
+@use "../system/breakpoints" as *;
+
+// The rest of plain HTML, with no class. Zero specificity: every part of the kit, and the site, wins.
+@mixin reboot {
+  .wui :where(h5, h6, .wui-h5, .wui-h6) {
+    margin: 0 0 space(2);
+    font-family: var(--wui-font-head);
+    font-weight: var(--wui-head-weight);
+    line-height: 1.3;
+  }
+
+  .wui :where(h5, .wui-h5) {
+    font-size: 1em;
+  }
+
+  .wui :where(h6, .wui-h6) {
+    color: var(--wui-muted);
+    font-size: 0.875em;
+  }
+
+  .wui :where(li > ul, li > ol) {
+    margin-block: space(1) 0;
+  }
+
+  .wui :where(dt) {
+    font-weight: 650;
+  }
+
+  .wui :where(dd) {
+    margin: 0 0 space(2);
+  }
+
+  .wui :where(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+
+  .wui :where(a:not([href], [class])) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .wui :where(abbr[title]) {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+
+  .wui :where(address) {
+    margin: 0 0 space(4);
+    font-style: normal;
+  }
+
+  .wui :where(blockquote:not([class])) {
+    margin-inline: 0;
+    padding-inline-start: space(4);
+    border-inline-start: max(3px, var(--wui-box-line)) solid var(--wui-line);
+  }
+
+  .wui :where(pre:not([class])) {
+    overflow-x: auto;
+  }
+
+  .wui :where(fieldset:not([class])) {
+    min-width: 0;
+    margin: 0 0 space(4);
+    padding: space(3) space(4) space(4);
+    border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    border-radius: var(--wui-round-box);
+  }
+
+  .wui :where(legend:not([class])) {
+    padding-inline: space(1.5);
+    font-weight: var(--wui-label-weight);
+  }
+
+  .wui :where(summary:not([class])) {
+    padding-block: space(1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .wui :where(button, input, select, textarea, optgroup) {
+    font: inherit;
+  }
+
+  .wui :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"])) {
+    cursor: pointer;
+  }
+
+  .wui :where(textarea:not([class]), select:not([class]), input:not([class], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"])) {
+    max-width: 100%;
+    min-height: var(--wui-control);
+    padding: 0.35em var(--wui-pad);
+    border: 0 solid var(--wui-field-line);
+    border-width: var(--wui-field-width);
+    border-radius: var(--wui-round-field);
+    background-color: var(--wui-field);
+    color: var(--wui-ink);
+  }
+
+  // A button of a plain form or text. Elsewhere a button without a class belongs to a part of the kit, or to the site.
+  .wui :where(:is(fieldset:not([class]), form:not([class]), p:not([class])) > button:not([class])) {
+    min-height: var(--wui-control);
+    padding: 0.35em var(--wui-pad);
+    border: max(1px, var(--wui-button-line)) solid var(--wui-field-line);
+    border-radius: var(--wui-round-button);
+    background: var(--wui-surface);
+    color: var(--wui-ink);
+  }
+
+  .wui :where(textarea:not([class])) {
+    line-height: var(--wui-leading);
+    resize: vertical;
+  }
+
+  .wui :where(iframe) {
+    max-width: 100%;
+    border: 0;
+    color-scheme: normal;
+  }
+
+  .wui :where(table:not([class])) {
+    max-width: 100%;
+    margin: 0 0 space(4);
+    border-collapse: collapse;
+  }
+
+  .wui :where(table:not([class]) > * > tr > *) {
+    padding: space(1.5) space(3);
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .wui :where(table:not([class]) > caption) {
+    padding-block-end: space(2);
+    color: var(--wui-muted);
+    text-align: start;
+  }
+}
+
+@mixin rules {
+  // ── Text ──
+  :where(p, span, div).wui-fine {
+    font-size: 0.875em;
+  }
+
+  .wui-mark {
+    padding: 0 0.2em;
+    background: color-mix(in oklab, var(--wui-warning) 35%, transparent);
+    color: inherit;
+  }
+
+  .wui-initialism {
+    font-size: 0.875em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .wui .wui-display {
+    margin: 0 0 space(3);
+    font-family: var(--wui-font-head);
+    font-size: clamp(1.75rem, 1rem + 5vw, 4rem);
+    font-weight: var(--wui-head-weight);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .wui-quote {
+    margin: 0 0 space(4);
+
+    > blockquote {
+      margin: 0 0 space(2);
+      padding: 0;
+      border: 0;
+      font-size: 1.25em;
+    }
+
+    > figcaption {
+      display: block;
+      color: var(--wui-muted);
+
+      &::before {
+        content: "— " / "";
+      }
+    }
+
+    &.wui-center {
+      text-align: center;
+    }
+
+    &.wui-end {
+      text-align: end;
+    }
+  }
+
+  .wui .wui-list-plain,
+  .wui .wui-list-inline {
+    padding: 0;
+    list-style: none;
+  }
+
+  .wui-list-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1) space(4);
+  }
+
+  // Terms beside what they mean, where there is room.
+  .wui-dl-side {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: space(1.5) space(4);
+
+    > dt {
+      grid-column: 1;
+    }
+
+    > dd {
+      grid-column: 2;
+      margin: 0;
+    }
+  }
+
+  // ── Prose: what Markdown or an editor writes ──
+  .wui-prose {
+    h4 {
+      margin-block-start: 1.4em;
+    }
+
+    :not(pre) > code {
+      padding: 0.1em 0.3em;
+      border-radius: var(--wui-round-small);
+      background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface));
+    }
+
+    table:not([class]) {
+      display: block;
+      overflow-x: auto;
+    }
+
+    details {
+      margin-block-end: space(4);
+    }
+
+    // An island inside prose that keeps the plain look.
+    .wui-not-prose {
+      blockquote {
+        padding: 0;
+        border: 0;
+        font-size: inherit;
+      }
+
+      :not(pre) > code {
+        padding: 0;
+        background: none;
+      }
+
+      li::marker {
+        color: currentcolor;
+      }
+    }
+  }
+
+  // ── Pictures and figures ──
+  .wui-thumbnail {
+    display: block;
+    max-width: 100%;
+    padding: space(1);
+    border: var(--wui-box-line) solid var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-surface);
+  }
+
+  .wui-figure-center figcaption {
+    text-align: center;
+  }
+
+  .wui-figure-end figcaption {
+    text-align: end;
+  }
+
+  // ── Tables ──
+  .wui-table {
+    tbody tr:is(.wui-primary, .wui-second, .wui-success, .wui-warning, .wui-danger, .wui-info, .wui-neutral) > *,
+    :is(td, th):is(.wui-primary, .wui-second, .wui-success, .wui-warning, .wui-danger, .wui-info, .wui-neutral) {
+      background-color: var(--wui-tone-soft);
+    }
+
+    tbody tr > :is(.wui-active, [aria-current]),
+    tbody tr:is(.wui-active, [aria-current]) > * {
+      background-color: var(--wui-tone-soft);
+      box-shadow: inset 0 -2px var(--wui-tone);
+    }
+
+    tbody + tbody > tr:first-child > *,
+    tfoot > tr:first-child > * {
+      border-block-start: max(2px, var(--wui-box-line)) solid var(--wui-ink);
+    }
+
+    tfoot :is(th, td) {
+      border-block-end: 0;
+      font-weight: 650;
+    }
+  }
+
+  .wui-table.wui-table-columns > * > tr > :nth-child(even) {
+    background-image: linear-gradient(color-mix(in oklab, var(--wui-ink) 5%, transparent), color-mix(in oklab, var(--wui-ink) 5%, transparent));
+  }
+
+  .wui .wui-table.wui-table-plain {
+    border: 0;
+
+    > * > tr > * {
+      border: 0;
+    }
+  }
+
+  .wui-table.wui-table-still > tbody > tr:hover > * {
+    background-color: transparent;
+  }
+
+  .wui-table.wui-table-top > * > tr > * {
+    vertical-align: top;
+  }
+
+  .wui-table.wui-table-bottom > * > tr > * {
+    vertical-align: bottom;
+  }
+
+  .wui-table.wui-caption-end {
+    caption-side: bottom;
+
+    > caption {
+      padding: space(3) 0 0;
+    }
+  }
+
+  // A plain fieldset's own fields do not touch each other.
+  .wui fieldset:not([class]) > :is(input:not([type="checkbox"], [type="radio"]), textarea, select, button) {
+    margin-block: 0.25em;
+  }
+
+  // Less room in the rows, whatever the size of the page.
+  .wui-table.wui-table-small :is(td, th) {
+    height: auto;
+    padding-block: 0.25em;
+    padding-inline: 0.5em;
+  }
+
+  // A rounded outline round an ordinary table: <div class="wui-table-wrap wui-table-framed">.
+  .wui-table-framed {
+    border: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+    border-radius: var(--wui-round-box);
+    background: var(--wui-surface);
+
+    > .wui-table > caption {
+      padding-inline: space(3);
+      padding-block-end: space(2);
+    }
+  }
+
+  // Under a width the table keeps its own and scrolls sideways: <div class="wui-table-wrap wui-scroll-md">.
+  @each $at, $min in $breakpoints {
+    @if $min != 0 {
+      @media (width < #{$min}) {
+        .wui-table-wrap.wui-scroll-#{$at} > .wui-table {
+          width: max-content;
+          min-width: 100%;
+        }
+      }
+    }
+  }
+
+  // Stacked rows under other widths than the usual one.
+  @media screen and (width < 36rem) {
+    @include stacked(".wui-table-stack-sm");
+  }
+
+  @media screen and (width < 64rem) {
+    @include stacked(".wui-table-stack-lg");
+  }
+}
+
+/// The same look as .wui-table-stack in _tables.scss, for another breakpoint.
+@mixin stacked($class) {
+  #{$class} {
+    thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1) space(4);
+      border: 0;
+    }
+
+    thead th {
+      padding: 0;
+      border: 0;
+
+      &:not(:has(a, input, button)) {
+        display: none;
+      }
+    }
+
+    &,
+    caption,
+    thead,
+    tbody,
+    tbody tr,
+    :is(td, th) {
+      display: block;
+      height: auto;
+    }
+
+    tbody tr {
+      padding-block: space(2);
+      border-block-end: var(--wui-box-line) solid var(--wui-line);
+    }
+
+    tbody tr:nth-child(n) > :is(td, th) {
+      display: flex;
+      gap: space(3);
+      justify-content: space-between;
+      border: 0;
+      text-align: end;
+    }
+
+    td[data-label]::before {
+      content: attr(data-label);
+      color: var(--wui-muted);
+      font-weight: 600;
+    }
+  }
+}

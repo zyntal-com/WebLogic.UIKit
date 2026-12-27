@@ -140,7 +140,7 @@ export function start(element) {
     draw() {
       const { state } = this;
       const bytes = [...this.sent.values()].reduce((sum, one) => sum + one, 0);
-      this.bar.value = (bytes / this.file.size) * 100;
+      this.bar.value = this.file.size ? (bytes / this.file.size) * 100 : 0; // an empty file is listed too, as refused
       this.bar.hidden = state === 'refused';
       this.row.dataset.state = state;
       this.row.classList.toggle('wui-danger', state === 'refused');
@@ -307,6 +307,10 @@ export function start(element) {
     const total = Number(input.dataset.wlMaxTotal) || Infinity;
     if (most === 1) [...uploads].forEach((one) => one.cancel({ quiet: true }));
     for (const file of files) {
+      // Chosen again: it takes the old one's place, so a file the server lost or refused is not held against the form twice.
+      const old = [...uploads].find((one) => one.file.name === file.name && one.file.size === file.size && one.file.lastModified === file.lastModified);
+      if (old && ['checking', 'queued', 'sending', 'paused'].includes(old.state)) continue; // it is on its way already
+      old?.cancel({ quiet: true });
       const upload = new Upload(file);
       const good = [...uploads].filter((one) => one.state !== 'refused');
       uploads.add(upload);
@@ -362,6 +366,15 @@ export function start(element) {
         [...uploads].filter((one) => one.state === 'paused').forEach((one) => one.go());
         sendWhenReady = () => form.requestSubmit(pressed?.isConnected && pressed.form === form ? pressed : null);
         status.textContent = t('formWaits');
+      });
+      // The form was refused: the server may no longer have a file the list calls ready. Each is asked about, and what is
+      // lost is sent again from here.
+      on(form, 'wui:form-refused', () => {
+        for (const one of uploads) {
+          if (one.state !== 'done') continue;
+          one.hidden.remove();
+          one.set('queued');
+        }
       });
       // What went with the form leaves the list; what had to wait has its turn now.
       on(form, 'wl:form-success', () => {

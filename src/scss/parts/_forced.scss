@@ -157,5 +157,17 @@
     .wui-input::-webkit-calendar-picker-indicator {
       background: CanvasText;
     }
+
+    .wui-button:has(> input:checked),
+    .wui-button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -4px;
+    }
+
+    .wui-badge-dot,
+    .wui-spinner-grow,
+    .wui-avatar[data-status]::after {
+      border: 1px solid CanvasText;
+    }
   }
 }

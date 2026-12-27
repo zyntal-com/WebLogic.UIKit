@@ -90,7 +90,7 @@ Links with no room move into a "More" menu, and come back when there is room.
 </nav>
 ```
 
-`data-wui="fit"` goes on the `<ul>`. It has no other attributes and no events. The "More" button works with Enter and Space, and its links are reached with Tab. The first link always stays in the row. **Without the script** the links wrap (inside a navbar).
+`data-wui="fit"` goes on the `<ul>`. [Its attributes and the `wui:fit` event](variants.md#links-that-do-not-fit). The "More" button works with Enter and Space, and its links are reached with Tab. Unless told otherwise the first link stays in the row. **Without the script** the links wrap (inside a navbar).
 
 ## Scroll spy
 
@@ -107,7 +107,7 @@ Marks the link of the section being read.
 <section id="prices"><h2>Prices</h2></section>
 ```
 
-`data-wui="spy"` goes on the list. The current link gets `aria-current="location"`. No events, no special keys. **Without the script** the links still jump to their sections; nothing is marked.
+`data-wui="spy"` goes on the list. The current link gets `aria-current="location"`. [Its settings and the `wui:activate` event](variants.md#contents-that-follow). **Without the script** the links still jump to their sections; nothing is marked.
 
 ## Layout classes
 
@@ -211,7 +211,7 @@ For a drawer, add `wui-drawer`: `<dialog class="wui-dialog wui-drawer" ...>`. `w
 |---|---|
 | `commandfor="id"` and `command="show-modal"` or `"close"` | Opens and closes without code. The kit fills in for browsers that do not know it |
 
-**Events.** The browser's own, such as `close`. From your own script: `wui.dialog.open('send')` and `wui.dialog.close('send')`.
+**Events.** `wui:show`, `wui:shown`, `wui:hide` and `wui:hidden`, besides the browser's own such as `close`. From your own script: `wui.dialog.open('send')`, `wui.dialog.close('send')` and `wui.use('send')`. Sizes, full screen, outside clicks, drawer edges and the rest are in [Windows and panels](windows.md#dialogs).
 
 **Keyboard.** Escape closes. In a modal dialog the focus stays inside.
 
@@ -245,7 +245,7 @@ wui.notify('Saved', { tone: 'success', action: { text: 'Undo', run() { /* your c
 | `duration` | Milliseconds, default 6000. `0` stays until closed |
 | `action` | `{ text, run }` adds a button |
 
-A toast waits while it is pointed at or focused. It is read by screen readers. Keyboard: Tab to its buttons. Inside an open modal dialog the message is shown in the dialog. Without the script there are no toasts.
+`title` adds a heading and `place` (such as `top-end`) moves it; toasts can also be [written in the page](windows.md#toasts). A toast waits while it is pointed at or focused. It is read by screen readers. Keyboard: Tab to its buttons. Inside an open modal dialog the message is shown in the dialog. Without the script there are no toasts.
 
 When WebLogic's client is on the page, its toasts use these too. A server answer can send one, for example to a `data-wl-action` button:
 

@@ -1,0 +1,428 @@
+@use "../core/mixins" as *;
+
+// Forms beyond the single field: labels beside, a valid state, messages as tips, and what the newer behaviours draw.
+@mixin rules {
+  // Labels beside their fields, where there is room: <form class="wui-form wui-form-side">. --wui-label-col sets the column.
+  .wui-form-side {
+    container-type: inline-size;
+  }
+
+  @container (width >= 32rem) {
+    .wui-form-side .wui-field:has(> .wui-label:not(legend)) {
+      display: grid;
+      grid-template-columns: minmax(0, var(--wui-label-col, 11rem)) minmax(0, 1fr);
+      column-gap: space(4);
+      align-items: start;
+
+      > * {
+        grid-column: 2;
+      }
+
+      > .wui-label {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        padding-block-start: calc((var(--wui-control) - 1.5em) / 2);
+      }
+    }
+
+    // A field with no label of its own lines up with the others.
+    .wui-form-side .wui-field:not(:has(> .wui-label)),
+    .wui-form-side > .wui-actions {
+      padding-inline-start: calc(var(--wui-label-col, 11rem) + #{space(4)});
+    }
+  }
+
+  // ── Valid, and messages without a script ──
+  .wui-ok,
+  .wui-bad {
+    display: none;
+    gap: space(1.5);
+    align-items: start;
+    margin: space(1.5) 0 0;
+    font-size: 0.875em;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .wui-ok {
+    color: color-mix(in oklab, var(--wui-success) 70%, var(--wui-ink));
+
+    &::before {
+      @include icon(check, 1.25em);
+    }
+  }
+
+  .wui-bad {
+    color: color-mix(in oklab, var(--wui-danger) 78%, var(--wui-ink));
+
+    &::before {
+      @include icon(warning, 1.25em);
+    }
+  }
+
+  .wui-field:has(:user-invalid) > .wui-bad {
+    display: flex;
+  }
+
+  .wui .wui-input:user-invalid,
+  .wui .wui-box:user-invalid {
+    border-color: var(--wui-danger);
+    box-shadow: inset 0 0 0 1px var(--wui-danger);
+  }
+
+  // Valid is shown only where it is asked for: on a form or a part of it, or on one field.
+  .wui-show-valid .wui-input:user-valid:not([aria-invalid="true"], .wui-invalid),
+  .wui .wui-input.wui-valid,
+  .wui-show-valid .wui-pick:has(> select:user-valid:not([aria-invalid="true"])) > button {
+    border-color: var(--wui-success);
+    box-shadow: inset 0 0 0 1px var(--wui-success);
+  }
+
+  .wui-show-valid .wui-box:user-valid:not([aria-invalid="true"]),
+  .wui .wui-box.wui-valid {
+    border-color: var(--wui-success);
+    box-shadow: 0 0 0 1px var(--wui-success);
+  }
+
+  .wui-show-valid .wui-field:has(:user-valid):not(:has([aria-invalid="true"], .wui-invalid, :user-invalid)) > .wui-ok,
+  .wui-field:has(.wui-valid) > .wui-ok {
+    display: flex;
+  }
+
+  // A state of the site's own: <input class="wui-input wui-warning"> with <p class="wui-note wui-warning">.
+  .wui .wui-input:is(.wui-warning, .wui-info, .wui-success, .wui-danger) {
+    border-color: var(--wui-tone);
+    box-shadow: inset 0 0 0 1px var(--wui-tone);
+  }
+
+  .wui-note {
+    display: flex;
+    gap: space(1.5);
+    align-items: start;
+    margin: space(1.5) 0 0;
+    color: var(--wui-tone-text);
+    font-size: 0.875em;
+    font-weight: 600;
+
+    &::before {
+      @include icon(info, 1.25em);
+    }
+  }
+
+  .wui-range[aria-invalid="true"] {
+    --wui-tone: var(--wui-danger);
+  }
+
+  .wui-segment:has([aria-invalid="true"], :user-invalid),
+  .wui-rating:has([aria-invalid="true"], :user-invalid) {
+    border-radius: var(--wui-round-button);
+    outline: 2px solid var(--wui-danger);
+    outline-offset: 2px;
+  }
+
+  // Messages float under their field and take no room: <form class="wui-form wui-tips">.
+  .wui-tips .wui-field {
+    position: relative;
+
+    > :is(.wui-error, .wui-ok, .wui-bad) {
+      position: absolute;
+      z-index: 2;
+      inset-block-start: 100%;
+      inset-inline-start: 0;
+      max-width: 100%;
+      margin: 2px 0 0;
+      padding: space(1) space(2);
+      border: 1px solid currentcolor;
+      border-radius: var(--wui-round-small);
+      background: var(--wui-raised);
+      box-shadow: var(--wui-pop);
+    }
+  }
+
+  // ── More kinds of field ──
+  .wui .wui-input-plain {
+    padding-inline: 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  .wui .wui-input-ghost {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+
+    &:focus-visible {
+      border-color: var(--wui-tone);
+    }
+  }
+
+  .wui-check:has(.wui-box:disabled) {
+    color: var(--wui-muted);
+    cursor: not-allowed;
+  }
+
+  // A floating label that stays up, for a field with a placeholder of its own or a fixed text.
+  .wui-float.wui-float-up > label {
+    translate: 0 calc(var(--wui-control) * -0.34);
+    scale: 0.8;
+  }
+
+  // ── Slider: ticks and the value over the thumb ──
+  .wui-range-box {
+    --thumb: calc(var(--wui-control) * 0.5);
+
+    position: relative;
+
+    &.wui-has-bubble {
+      padding-block-start: 2em;
+    }
+  }
+
+  // Near an end both lean inwards, so they never leave the track.
+  .wui-range-value,
+  .wui-range-ticks > span {
+    position: absolute;
+    inset-inline-start: calc(var(--thumb) / 2 + var(--wui-at, 0) * (100% - var(--thumb)));
+    translate: calc(var(--wui-at, 0) * -100%) 0;
+    white-space: nowrap;
+
+    &:dir(rtl) {
+      translate: calc(var(--wui-at, 0) * 100%) 0;
+    }
+  }
+
+  .wui-range-value {
+    inset-block-start: 0;
+    padding: 0 space(1.5);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-tone);
+    color: var(--wui-on-tone);
+    font-size: 0.8125em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wui-range-ticks {
+    position: relative;
+    height: 2.2em;
+    color: var(--wui-muted);
+    font-size: 0.75em;
+
+    > span {
+      inset-block-start: 0.6em;
+      min-width: 1px;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: -0.6em;
+        inset-inline-start: calc(var(--wui-at, 0) * (100% - 1px));
+        width: 1px;
+        height: 0.4em;
+        background: currentcolor;
+      }
+    }
+  }
+
+  // ── One-time code with its boxes drawn ──
+  .wui-field:has(> .wui-otp) {
+    container-type: inline-size;
+  }
+
+  .wui-otp {
+    --cell: clamp(1.25rem, 100cqi / 10, var(--wui-control) * 1.05);
+
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    direction: ltr;
+
+    // The field lies over its boxes, unseen but there: it takes the keys, the paste and the focus.
+    > .wui-code {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      opacity: 0;
+      letter-spacing: normal;
+    }
+
+    > .wui-otp-cells {
+      display: flex;
+      gap: clamp(2px, 1cqi, 0.5rem);
+      align-items: center;
+      pointer-events: none;
+    }
+
+    &:has(> .wui-code:focus-visible) .wui-otp-box.wui-active {
+      @include focus-ring;
+    }
+  }
+
+  .wui-otp-box {
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    min-width: 0;
+    height: calc(var(--cell) * 1.2);
+    border: max(1px, var(--wui-button-line)) solid var(--wui-field-line);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-field);
+    font: 700 calc(var(--cell) * 0.55) / 1 ui-monospace, Consolas, monospace;
+  }
+
+  .wui-otp-sign {
+    color: var(--wui-muted);
+    font-weight: 700;
+  }
+
+  // Boxes joined into one: <input class="wui-code" data-wui="code" data-joined>.
+  .wui-otp > .wui-otp-joined {
+    gap: 0;
+
+    .wui-otp-box {
+      border-radius: 0;
+
+      & + .wui-otp-box {
+        border-inline-start-width: 0;
+      }
+
+      &:first-child,
+      :not(.wui-otp-box) + & {
+        border-inline-start-width: max(1px, var(--wui-button-line));
+        border-start-start-radius: var(--wui-round-small);
+        border-end-start-radius: var(--wui-round-small);
+      }
+
+      &:last-child,
+      &:has(+ :not(.wui-otp-box)) {
+        border-start-end-radius: var(--wui-round-small);
+        border-end-end-radius: var(--wui-round-small);
+      }
+    }
+
+    :not(.wui-otp-box) {
+      margin-inline: space(1.5);
+    }
+  }
+
+  .wui-pick-chips .wui-selected {
+    outline: 2px solid var(--wui-tone);
+    outline-offset: 1px;
+  }
+
+  .wui-otp-dash {
+    width: 0.6em;
+    height: 2px;
+    background: var(--wui-muted);
+  }
+
+  .wui-otp-cells[data-invalid] .wui-otp-box {
+    border-color: var(--wui-danger);
+  }
+
+  .wui-otp-cells[data-disabled] {
+    opacity: 0.6;
+  }
+
+  // ── Password: one bar, and what is asked for ──
+  .wui-strength.wui-strength-bar {
+    grid-template-columns: 1fr;
+
+    i:nth-child(1) {
+      background: linear-gradient(var(--wui-tone), var(--wui-tone)) left / 0 100% no-repeat color-mix(in oklab, var(--wui-ink) 14%, var(--wui-surface));
+      @include motion(background-size);
+
+      &:dir(rtl) {
+        background-position: right;
+      }
+    }
+
+    @for $n from 1 through 4 {
+      &[data-score="#{$n}"] i:nth-child(1) {
+        background-size: #{$n * 25%} 100%;
+      }
+    }
+  }
+
+  .wui-rules {
+    margin: space(2) 0 0;
+    padding: 0;
+    color: var(--wui-muted);
+    font-size: 0.875em;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: space(1.5);
+      align-items: center;
+
+      &::before {
+        @include icon(circle, 0.9em);
+      }
+    }
+
+    .wui-met {
+      color: var(--wui-ink);
+
+      &::before {
+        mask-image: url("icons/check.svg");
+      }
+    }
+  }
+
+  // ── Chips in the field, and rich choices ──
+  .wui-pick.wui-pick-boxed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1);
+    align-items: center;
+    padding: 3px space(1);
+    border: 0 solid var(--wui-field-line);
+    border-width: var(--wui-field-width);
+    border-radius: var(--wui-round-field);
+    background: var(--wui-field);
+    box-shadow: var(--wui-field-depth);
+
+    &[data-invalid] {
+      border-color: var(--wui-danger);
+      box-shadow: inset 0 0 0 1px var(--wui-danger);
+    }
+
+    > button.wui-input {
+      flex: 1 1 7rem;
+      width: auto;
+      min-height: calc(var(--wui-control) - 8px);
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: var(--wui-muted);
+    }
+  }
+
+  .wui-pick-chips {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .wui-chip {
+      max-width: 100%;
+    }
+  }
+
+  .wui-option-text {
+    display: grid;
+    min-width: 0;
+
+    small {
+      color: var(--wui-muted);
+    }
+  }
+
+  .wui-option-rule {
+    margin: space(1) 0;
+    border-block-start: 1px solid var(--wui-line);
+  }
+}

@@ -1,0 +1,63 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Text, images and tables</h1></div>
+<p class="wui-muted">Plain HTML looks finished without a class. Point at an example to copy its code.</p>
+
+<h2>Plain HTML</h2>
+<div class="wui-stack" id="c-plain" data-demo-code>
+  <h5>A fifth heading</h5>
+  <h6>A sixth heading</h6>
+  <p>An <abbr title="one-time password">OTP</abbr> and a <a>link with nowhere to go</a>.</p>
+  <ul><li>Rope<ul><li>Tarred</li><li>Hemp</li></ul></li><li>Lamps</li></ul>
+  <dl><dt>Delivery</dt><dd>Tuesdays and Fridays.</dd></dl>
+  <address>Harbour Street 1<br>Aarhus</address>
+  <blockquote><p>A quotation with no class.</p></blockquote>
+  <fieldset><legend>A plain fieldset</legend><label for="c-name">Name</label> <input id="c-name"><br><textarea aria-label="Note" rows="2">A plain textarea</textarea><br><button type="button">A plain button</button></fieldset>
+  <details><summary>A plain details</summary><p>Hidden until opened.</p></details>
+  <table><caption>A plain table</caption><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody><tr><td>Rope</td><td>149</td></tr><tr><td>Lamp</td><td>420</td></tr></tbody></table>
+</div>
+
+<h2>Text classes</h2>
+<div class="wui-stack" id="c-text" data-demo-code>
+  <p class="wui-display">A large heading</p>
+  <p><span class="wui-mark">Marked words</span>, an <abbr class="wui-initialism" title="value added tax">vat</abbr> abbreviation.</p>
+  <p class="wui-fine">Smaller text.</p>
+  <figure class="wui-quote"><blockquote><p>Measure twice, cut once.</p></blockquote><figcaption>An old saying, <cite>The workshop book</cite></figcaption></figure>
+  <ul class="wui-list-plain"><li>No bullet</li><li>And none here</li></ul>
+  <ul class="wui-list-inline"><li>One</li><li>Two</li><li>Three</li></ul>
+  <dl class="wui-dl-side"><dt>Order</dt><dd>1048</dd><dt>Customer</dt><dd>Lund Møbler</dd><dt>Delivered</dt><dd>Friday</dd></dl>
+</div>
+
+<h2>Prose, with an island outside it</h2>
+<div class="wui-stack" id="c-prose" data-demo-code>
+  <article class="wui-prose">
+    <h4>What Markdown writes</h4>
+    <p>Run <code>npm run build</code> and read the table.</p>
+    <table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody><tr><td>wui.css</td><td>The looks</td></tr></tbody></table>
+    <div class="wui-not-prose"><p><code>Plain code</code> in an island.</p></div>
+  </article>
+</div>
+
+<h2>Images and figures</h2>
+<div class="wui-grid" id="c-images" data-demo-code>
+  <img class="wui-thumbnail" src="{asset:pic-harbour.svg}" alt="The harbour">
+  <figure class="wui-figure wui-figure-center"><img class="wui-rounded-circle" src="{asset:pic-harbour.svg}" alt="The harbour, round"><figcaption>Centred caption</figcaption></figure>
+  <figure class="wui-figure wui-figure-end"><img src="{asset:pic-harbour.svg}" alt="The harbour, with a caption at the end"><figcaption>Caption at the end</figcaption></figure>
+</div>
+
+<h2>Tables</h2>
+<div class="wui-stack" id="c-tables" data-demo-code>
+  <div class="wui-table-wrap wui-table-framed wui-scroll-md" tabindex="0" role="group" aria-label="Orders by row tone">
+    <table class="wui-table wui-table-columns wui-caption-end"><caption>Tones on a row and a cell; striped columns</caption>
+      <thead><tr><th>Order</th><th>Customer</th><th>Status</th></tr></thead>
+      <tbody><tr class="wui-success"><td>1048</td><td>Lund Møbler</td><td>Paid</td></tr><tr><td>1049</td><td>Café Nord</td><td class="wui-danger">Late</td></tr><tr aria-current="true"><td>1050</td><td>Delta Print</td><td>Open</td></tr></tbody>
+      <tbody><tr><td>1051</td><td>Skovgaard</td><td class="wui-active">Draft</td></tr></tbody>
+      <tfoot><tr><th scope="row" colspan="2">Orders</th><td>4</td></tr></tfoot>
+    </table>
+  </div>
+  <table class="wui-table wui-table-plain wui-table-still wui-table-top wui-table-stack wui-table-stack-lg"><caption>No borders, no hover, top aligned, stacks below a wide screen</caption>
+    <thead><tr><th>Item</th><th>Stock</th></tr></thead>
+    <tbody><tr><td data-label="Item">Rope</td><td data-label="Stock">12</td></tr><tr><td data-label="Item">Lamp</td><td data-label="Stock">3</td></tr></tbody>
+  </table>
+</div>
+</div>

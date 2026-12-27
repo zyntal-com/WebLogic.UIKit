@@ -58,8 +58,8 @@
     const seen = new Set();
     for (let i = 0; i < all.length; i++) {
       for (const one of [all[i], ...all[i].querySelectorAll('*')]) {
-        for (const name of ['commandfor', 'popovertarget', 'data-settings', 'data-menu', 'data-of']) {
-          const id = one.getAttribute?.(name);
+        for (const name of ['commandfor', 'popovertarget', 'data-settings', 'data-menu', 'data-of', 'data-wui-target', 'data-wui-template']) {
+          const id = one.getAttribute?.(name)?.replace(/^#/, '');
           if (!id || seen.has(id) || own.querySelector(`#${CSS.escape(id)}`)) continue;
           seen.add(id);
           if (byId.has(id)) all.push(byId.get(id));

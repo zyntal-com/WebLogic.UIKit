@@ -4,10 +4,16 @@
   href: getting-started.md
 - name: Forms
   href: forms.md
+- name: Text, images and tables
+  href: content.md
 - name: Menus
   href: menus.md
 - name: Navigation and layout
   href: navigation-and-layout.md
+- name: Windows and panels
+  href: windows.md
+- name: Cards, lists and navigation
+  href: variants.md
 - name: Layout
   href: layout.md
 - name: Utilities

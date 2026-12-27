@@ -452,10 +452,24 @@
     }
   }
 
+  .wui-nav-more-icon {
+    display: inline-flex;
+
+    > svg {
+      width: 1.2em;
+      height: 1.2em;
+    }
+  }
+
   // The links that do not fit move into the last item's menu.
   .wui-nav-fit {
     display: flex;
     overflow: hidden;
+
+    &.wui-nav-wraps {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
 
     > li {
       flex: none;

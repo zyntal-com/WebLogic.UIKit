@@ -64,6 +64,50 @@
     }
   }
 
+  // Entries of a popover menu that are switched on and off show it as well.
+  .wui-menu:not(.wui-dropdown) :is(button, a)[aria-checked]::after {
+    @include icon(check, 1em);
+
+    margin-inline-start: auto;
+    visibility: hidden;
+  }
+
+  .wui-menu:not(.wui-dropdown) :is(button, a)[aria-checked="true"]::after {
+    visibility: visible;
+  }
+
+  // A small screen has no room beside a menu: the level takes its parent's place, with a way back on top.
+  .wui .wui-dropdown.wui-menu-under {
+    visibility: hidden;
+  }
+
+  .wui .wui-dropdown.wui-menu-over[popover][popover]:popover-open {
+    visibility: visible;
+
+    &.wui-menu-under {
+      visibility: hidden;
+    }
+
+    @supports (position-area: block-end) {
+      inset: auto;
+      margin: space(1) 0 0;
+      position-area: block-end span-all;
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  .wui-dropdown > .wui-menu-back-item > button {
+    font-weight: 650;
+
+    &::before {
+      @include icon(left, 0.9em);
+    }
+
+    &:dir(rtl)::before {
+      scale: -1 1;
+    }
+  }
+
   // Where neither side has room, such as a small window.
   @position-try --wui-below {
     position-area: block-end span-all;

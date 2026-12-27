@@ -1,5 +1,13 @@
 /** Which behaviours exist, and the life of each: load, start once, clean up when the element leaves the page. */
 const LOAD = {
+  accordion: () => import('../behaviours/accordion.js'),
+  dismiss: () => import('../behaviours/dismiss.js'),
+  expand: () => import('../behaviours/expand.js'),
+  collapse: () => import('../behaviours/collapse.js'),
+  drawer: () => import('../behaviours/drawer.js'),
+  popover: () => import('../behaviours/popover.js'),
+  toast: () => import('../behaviours/toast.js'),
+  toggler: () => import('../behaviours/toggler.js'),
   between: () => import('../behaviours/between.js'),
   booking: () => import('../behaviours/booking.js'),
   guide: () => import('../behaviours/guide.js'),
@@ -7,6 +15,7 @@ const LOAD = {
   bell: () => import('../behaviours/bell.js'),
   board: () => import('../behaviours/board.js'),
   calendar: () => import('../behaviours/calendar.js'),
+  code: () => import('../behaviours/code.js'),
   carousel: () => import('../behaviours/carousel.js'),
   command: () => import('../behaviours/command.js'),
   compare: () => import('../behaviours/compare.js'),

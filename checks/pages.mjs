@@ -331,7 +331,7 @@ check('the one-file demo: links between pages, steps, choosing and sending work'
   await page.js("location.hash = 'contact'; ");
   await page.until("!document.querySelector('[data-view=contact]').hidden");
   await page.js("(() => { for (const [id, v] of [['con-name', 'A. Customer'], ['con-mail', 'customer@example.com'], ['con-text', 'Hello']]) document.getElementById(id).value = v; document.querySelector('[data-view=contact] form[action=\\'/contact\\']').requestSubmit(); })()");
-  await page.until("/no server/.test(document.querySelector('.wui-toasts')?.textContent)");
+  await page.until("/no server/.test(document.querySelector('body > .wui-toasts')?.textContent)");
   await page.js("location.hash = 'dash-support'");
   await page.until("!!document.querySelector('[data-list=desk-new][data-wui-ready]') && !document.querySelector('[data-view=dash-support]').hidden");
   assert.equal(await page.js("document.querySelector('.demo-pages a[aria-current]').hash"), '#dashboards');

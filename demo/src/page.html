@@ -85,6 +85,10 @@
         </ul></li>
         <li><strong>Parts</strong><ul>
           <li><a class="wui-icon-plus" href="#components">Components</a></li>
+          <li><a class="wui-icon-window" href="#windows">Windows and panels</a></li>
+          <li><a class="wui-icon-layers" href="#variants">Cards, lists and navigation</a></li>
+          <li><a class="wui-icon-text" href="#content">Text, images and tables</a></li>
+          <li><a class="wui-icon-checkbox" href="#fields">Form controls</a></li>
           <li><a class="wui-icon-columns" href="#layout">Layout</a></li>
           <li><a class="wui-icon-wrench" href="#utilities">Utilities</a></li>
           <li><a class="wui-icon-edit" href="#order">Order form</a></li>
@@ -121,8 +125,8 @@
   <main class="wui-main" id="main">
 
 <section data-view="themes">
-  <div class="demo-hero">
-    <div>
+  <div class="demo-hero wui-cols wui-g-8 wui-align-items-end">
+    <div class="wui-col-12 wui-lg:col-7">
       <h1 data-theme-name>Linocut</h1>
       <p data-about aria-live="polite"></p>
       <div class="wui-row">
@@ -130,10 +134,10 @@
         <button class="wui-button" type="button" data-play aria-pressed="false">Play all 16</button>
       </div>
     </div>
-    <dl data-facts></dl>
+    <dl class="wui-col-12 wui-lg:col-5" data-facts></dl>
   </div>
   <h2 class="demo-pick">Pick a theme</h2>
-  <div class="demo-wall">
+  <div class="demo-wall wui-cols wui-g-3 wui-xl:g-5 wui-row-cols-1 wui-sm:row-cols-2 wui-lg:row-cols-3 wui-xl:row-cols-4">
 {{wall}}
   </div>
 </section>
@@ -200,6 +204,18 @@
 
 {{pages}}
 
+<section data-view="variants" hidden>
+{{variants}}
+</section>
+<section data-view="content" hidden>
+{{content}}
+</section>
+<section data-view="fields" hidden>
+{{fields}}
+</section>
+<section data-view="windows" hidden>
+{{windows}}
+</section>
 <section data-view="layout" hidden>
 {{layout}}
 </section>

@@ -3,7 +3,7 @@
 For web developers who build server-rendered sites with [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2). The kit is one
 stylesheet and one script. You write ordinary HTML, and an element says what it is with a class or with `data-wui="…"`.
 
-The kit is an early preview (0.2.0). Names may still change before 1.0.
+The kit is an early preview (0.3.0). Names may still change before 1.0.
 
 ## Start here
 
@@ -12,8 +12,11 @@ The kit is an early preview (0.2.0). Names may still change before 1.0.
 ## Build pages
 
 - [Forms](forms.md)
+- [Text, images and tables](content.md): plain HTML, text classes, pictures, figures and table looks
 - [Menus](menus.md)
 - [Navigation and layout](navigation-and-layout.md)
+- [Windows and panels](windows.md): collapse, toggler, dialogs, drawers, menus, popovers, tooltips, toasts, and their methods and events
+- [Cards, lists and navigation](variants.md): accordion, alerts, badges, buttons, cards, lists, navbar, steps, tabs, carousel, their variants and methods
 - [Layout](layout.md): breakpoints, containers, a 12-column grid, CSS grid, z-index
 - [Utilities](utilities.md): spacing, flex, colours, borders, text and more, as classes
 - [Widgets and boards](widgets-and-boards.md)
@@ -64,4 +67,4 @@ The gallery page **Examples** (`gallery/themes/gallery/templates/examples.html`)
 
 In the gallery and the demo, point at an example and press **Copy code**: you get the HTML you would write, with the windows and menus it opens.
 
-Also: [Small things](small-things.md): press twice, push to unlock, copy, tooltip, rolling number, carousel, before and after, paint, search in a list.
+Also: [Small things](small-things.md): press twice, push to unlock, copy, tooltip, rolling number, carousel ([settings](variants.md#carousel)), before and after, paint, search in a list.

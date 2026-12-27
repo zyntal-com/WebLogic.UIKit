@@ -159,6 +159,33 @@ A row of choices, stars and colours. All are radio buttons, so arrow keys work a
 </fieldset>
 ```
 
+## Layout, valid and invalid
+
+<!-- ex:validation -->
+```html
+<form class="wui-form wui-form-side wui-show-valid">
+  <div class="wui-field">
+    <label class="wui-label" for="m">E-mail</label>
+    <input class="wui-input" id="m" name="m" type="email" required>
+    <p class="wui-ok">Looks right.</p>
+    <p class="wui-bad">Write an address such as anna@example.com.</p>
+  </div>
+</form>
+```
+
+| Class | Does |
+|---|---|
+| `wui-form-side` | Labels beside the fields where the form is at least 32rem wide; `--wui-label-col` sets their column |
+| `wui-show-valid` (form or part), `wui-valid` (one field) | A valid field gets a green edge and its `wui-ok` message |
+| `wui-bad` | A message the browser shows by itself after somebody left a wrong field. Not for WebLogic forms, which have their own `wui-error` |
+| `wui-tips` | Messages float under their field and take no room |
+| `wui-warning`, `wui-info` on a field, with `<p class="wui-note wui-warning">` | A state of your own |
+| `wui-input-plain`, `wui-input-ghost`, `wui-float-up` | Read-only as plain text, no frame, a floating label that stays up |
+
+Valid in the browser is not valid on the server: the server's `wui-error` and `aria-invalid` always win. The `wui-ok` and
+`wui-bad` texts are not tied to the field with `aria-describedby`; the browser's own invalid state is what a screen reader
+hears at the field. For several columns use the [grid](layout.md).
+
 ## Slider with its value: `range`
 
 Draws the filled part of a slider and writes the value into `<output>`.
@@ -171,7 +198,13 @@ Draws the filled part of a slider and writes the value into `<output>`.
 </div>
 ```
 
-No `data-*` of its own. Keyboard: the browser's slider keys. Without the script the slider works, and `<output>` keeps the text
+| Attribute | Does |
+|---|---|
+| `data-format="{} %"` | The value in your words; screen readers hear the same |
+| `data-bubble` | The value over the thumb |
+| `list="…"` with a `<datalist>` | Ticks under the track, with the options' labels |
+
+Keyboard: the browser's slider keys. Without the script the slider works, and `<output>` keeps the text
 the server wrote.
 
 ## From and to: `between`
@@ -229,11 +262,41 @@ A list with a search field; with `multiple` it has ticks.
 </div>
 ```
 
-No `data-*`. Add `multiple` for several choices; `<optgroup>` and `disabled` work. An empty first option is the placeholder, and
+Add `multiple` for several choices; `<optgroup>` and `disabled` work. An empty first option is the placeholder, and
 can be chosen again unless the field is `required` or `multiple`.
 
 Keyboard: Enter, Space or arrow up/down open the list, type to search, arrows move, Enter chooses, Escape closes. With
 `multiple` the list stays open. The search looks in the options that are in the page. Without the script: the browser's list.
+
+### Chips, new values and rich choices
+
+<!-- ex:chips -->
+```html
+<select class="wui-input" name="labels" multiple aria-label="Labels" data-wui="pick" data-chips data-create data-max="5">
+  <option value="gift" data-icon="star" data-note="Wrapped" selected>Gift</option>
+  <hr>
+  <option value="export">Export</option>
+</select>
+```
+
+| Attribute | Does |
+|---|---|
+| `data-chips` | What is chosen stands in the field, each with a remove button; Backspace takes the last one |
+| `data-create` | Typed text that no option has can be added. It is posted like any value |
+| `data-max="5"` | No more than this many |
+| `data-icon`, `data-note` on `<option>` | An icon and a second line |
+| `<hr>` in the select | A line |
+
+A new value is **only accepted if the server accepts it**: a WebLogic field with `WebOptions` refuses it, so use `data-create`
+where any text is allowed, and check it there. `data-max` is a help in the browser, not a rule.
+
+Search ignores accents (`data-exact` stops that). More settings: `data-separator=","` lets typed or pasted text bring several
+values, `data-create-on-blur` keeps what was typed when the list closes, `data-search="false"` leaves the search field out.
+In the chips the arrow keys move, Shift and Ctrl + A mark several, and Delete takes them away.
+
+From code (`wui.use('#labels-field')`, the element with `data-wui`): `show`, `hide`, `toggle`, `update`, `focus`,
+`getValues`, `add(value, label)`, `remove(value)`, `clear`. Events: `wui:show`, `wui:shown`, `wui:hide`, `wui:hidden`,
+`wui:add` and `wui:remove` (`detail.value`, can be refused), `wui:select`, `wui:change` (`detail.value` is a list).
 
 ## Date: `calendar`
 
@@ -247,13 +310,48 @@ The kit's own month next to a real date field.
 </div>
 ```
 
-No `data-*`; `min`, `max`, `disabled` and `readonly` of the field are used. The value is `yyyy-mm-dd`.
+`min`, `max`, `disabled` and `readonly` of the field are used. The value is `yyyy-mm-dd`.
 
 Keyboard: F4, Space or Alt + arrow down in the field opens. Then arrows move by day and week, Home and End to the ends of the
 week, Page Up and Page Down by month (with Shift by year), Enter chooses, Escape closes.
 
-On touch screens, and in browsers where the built-in calendar cannot be hidden (Firefox), the browser's own picker is used.
+### Ranges, several days, several months, on the page
+
+<!-- ex:dates -->
+```html
+<div class="wui-date-range" data-wui="calendar" data-months="2" data-actions>
+  <div class="wui-field"><label class="wui-label" for="from">From</label><input class="wui-input" id="from" name="from" type="date"></div>
+  <div class="wui-field"><label class="wui-label" for="to">To</label><input class="wui-input" id="to" name="to" type="date"></div>
+</div>
+<input class="wui-input" name="days" aria-label="Several days" data-wui="calendar" data-multiple data-off-days="0,6">
+<input class="wui-input" name="visit" type="date" aria-label="Visit" data-wui="calendar" data-inline data-off="2027-01-13">
+```
+
+| Attribute | Does |
+|---|---|
+| Two date fields inside | A range: the first press is the first day, the second the last. Each field posts its own name |
+| `data-multiple` (on a text field) | Several days, written and posted as `2027-01-05, 2027-01-07`; split it on the server |
+| `data-inline` | The calendar is on the page, under the field |
+| `data-months="2"` | Up to twelve months side by side; under 36rem always one |
+| `data-range` (on one text field) | A range in one field, written and posted as `2027-01-02 – 2027-01-09` (an en dash); split it on the server |
+| `data-locale="da-DK"` | Language and first weekday of this field |
+| `data-display="#id"`, `data-format` | Shows what is chosen there as words (`full`, `long`, `medium`, `short`) |
+| `data-wui-placement="top-start"` | Where it opens |
+| `data-theme`, `data-scheme` | A look of its own for the panel |
+| `data-own` | The kit's calendar also where the system's picker would come |
+| `data-first="1"` | First weekday, 0 (Sunday) to 6; otherwise from the language |
+| `data-off="2027-01-13,…"`, `data-off-days="0,6"` | Days that cannot be chosen (typed ones make the field invalid) |
+| `data-actions` | Buttons Today and Clear |
+
+The month and the year are chosen in two lists in the calendar's head. An end before the start and a day that is off make the
+field invalid in the browser; **check both on the server too.**
+
+On touch screens, and in browsers where the built-in calendar cannot be hidden (Firefox), the browser's own picker is used
+for one date or a plain range; inline, several days and several months always use the kit's calendar.
 Without the script: the browser's date field.
+
+From code (`wui.use(element)`): `show`, `hide`, `toggle`, `update`, `getSelectedDates`, `setSelectedDates`. Events: `wui:show`
+(can be refused), `wui:shown`, `wui:hide`, `wui:hidden` (a press elsewhere always closes) and `wui:change` (`detail.dates`).
 
 ## Number with − and +: `counter`
 
@@ -284,6 +382,17 @@ A button that shows the password, and optionally a strength bar.
 |---|---|
 | `data-strength` | Four bars and a word (easy to guess, could be stronger, good, strong) |
 
+| `data-strength="bar"` | One bar instead of four |
+| `data-min="12"` | A shorter password counts as easy to guess and says so |
+| `data-rules` | A list of what is met: length, letters, number, sign |
+| `data-words="a\|b\|c\|d"` | Your own words for the four levels |
+| `data-target="#place"` | Puts the meter elsewhere |
+| `data-thresholds="7,10.5,14.5"` | Moves the four levels |
+| `data-input="#field"` | Only a meter, for a field that stays as it is |
+
+Events: `wui:score` (set `detail.score`, 0 to 4, to judge it yourself) and `wui:strength` when the level changes
+(`detail = { score, level, length }`). From code: `getStrength()`, `evaluate(password)`, and `scorer = (password) => 0…4`.
+
 The bar is only a hint. Your server decides what it accepts. Keyboard: the eye button is the next tab stop. The password is
 hidden again when the form is sent. Without the script: a password field.
 
@@ -300,6 +409,28 @@ A single real field drawn as boxes. It is only CSS, so pasting and the phone's c
 ```
 
 Six boxes; add `wui-code-4` or `wui-code-8` for four or eight, and set `maxlength` to match.
+
+### Boxes with groups and masking: `code`
+
+Digits unless `data-chars` says `alphanumeric`, `letters` or `any`. A pasted `123-456` is cleaned before it is cut to length
+(`wui:paste` comes first; change `detail.text` or refuse it). `data-joined` joins the boxes, `data-separator="/"` writes a
+sign between groups, `inputmode` and `autocomplete="one-time-code"` are set if you leave them out, and there are at most 32
+boxes. From code: `getValue`, `setValue`, `clear`, `focus`.
+
+<!-- ex:codeboxes -->
+```html
+<input class="wui-code" name="otp" aria-label="One-time code" data-wui="code" data-groups="3" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+```
+
+| Attribute | Does |
+|---|---|
+| `maxlength` | How many boxes |
+| `data-groups="3"` or `"2,4"` | A dash between groups |
+| `data-mask` | Shows dots |
+| `data-chars="digits"`, `"letters"`, `"any"` | What may be typed (digits with `inputmode="numeric"`) |
+
+It is still one field, so screen readers, pasting and the phone's suggestion work. A press on a box writes over it. When every
+box is filled it fires `wui:complete` (`detail = { value }`).
 
 ## Code on a keypad: `keypad`
 
@@ -345,6 +476,8 @@ The files are sent with the form, and the server checks them. Outside a WebLogic
 
 `[WebFile(InParts = true)]` sends each file before the form, in parts, with progress, pause, and it goes on by itself after a
 lost connection. **This needs CL.WebLogic 5.2.35-preview or newer**; with an older version files are sent with the form.
+An empty file is listed as refused. When the form is refused, each file that was ready is asked about, and one the server no
+longer has is sent again. A file chosen a second time takes the place of the first.
 
 Three files are sent at a time. WebLogic keeps at most 50 waiting uploads for one visitor (`PartUploadMaxWaitingPerVisitor`),
 and limits their bytes together, so the field holds the rest back until earlier ones are sent with their form or taken out.

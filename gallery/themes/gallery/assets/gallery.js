@@ -58,7 +58,7 @@
   {
     let wind = 7;
     setInterval(() => {
-      if (document.hidden || !document.querySelector('#t-live')?.checkVisibility()) return;
+      if (!window.wui || document.hidden || !document.querySelector('#t-live')?.checkVisibility()) return;
       wind = Math.max(1, wind + (Math.random() - 0.5) * 1.6);
       wui.live.set({ 'demo.wind': Number(wind.toFixed(1)), 'demo.gust': Number((wind + 1 + Math.random() * 3).toFixed(1)) });
     }, 700);

@@ -1,0 +1,112 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Windows and panels</h1></div>
+<p class="wui-muted">What opens and closes: collapse, toggler, dialogs, drawers, menus, popovers, tooltips and toasts, all with the same methods and events. Point at an example to copy its code.</p>
+
+<h2>Collapse</h2>
+<div class="wui-stack" id="w-collapse" data-demo-code>
+  <div class="wui-row"><button class="wui-button" type="button" data-wui="collapse" data-wui-target="#c-one">Details</button><button class="wui-button wui-line" type="button" data-wui="collapse" data-wui-target="#c-one, #c-two">Both</button><a class="wui-button wui-plain" href="#c-side" data-wui="collapse">Sideways</a></div>
+  <div class="wui-collapse" id="c-one" data-wui-hash><div class="wui-card"><div class="wui-card-body">Delivery is on Tuesdays and Fridays. An address ending in #c-one opens this.</div></div></div>
+  <div class="wui-collapse" id="c-two"><div class="wui-card"><div class="wui-card-body">Returns are free for 30 days.</div></div></div>
+  <div class="wui-collapse wui-across" id="c-side"><div class="wui-card"><div class="wui-card-body">This one grows from the side, and is 18rem wide.</div></div></div>
+  <div id="c-pair" class="wui-stack">
+    <button class="wui-button wui-line" type="button" data-wui="collapse" data-wui-target="#g-one">One at a time: first</button>
+    <div class="wui-collapse wui-open" id="g-one" data-wui-group="#c-pair"><p>Opening one of these closes the other.</p></div>
+    <button class="wui-button wui-line" type="button" data-wui="collapse" data-wui-target="#g-two">One at a time: second</button>
+    <div class="wui-collapse" id="g-two" data-wui-group="#c-pair"><p>The second answer.</p></div>
+  </div>
+</div>
+
+<h2>Toggler</h2>
+<div class="wui-stack" id="w-toggler" data-demo-code>
+  <div class="wui-row"><button class="wui-button wui-line" type="button" data-wui="toggler" data-wui-target="#t-box" data-wui-class="wui-theme-subtle" aria-pressed="false">Mark it</button><button class="wui-button wui-line" type="button" data-wui="toggler" data-wui-target="#t-box" data-wui-attribute="hidden">Hide it</button><button class="wui-button wui-line" type="button" data-wui="toggler" data-wui-target="#t-fields" data-wui-attribute="disabled">Lock the fields</button></div>
+  <div class="wui-p-3 wui-border wui-rounded" id="t-box">A button switches a class or an attribute here.</div>
+  <fieldset class="wui-field" id="t-fields"><label class="wui-label" for="t-field-name">Name</label><input class="wui-input" id="t-field-name"></fieldset>
+</div>
+
+<h2>Dialogs</h2>
+<div class="wui-row" id="w-dialog" data-demo-code>
+  <button class="wui-button" type="button" commandfor="d-any" command="show-modal">Closes outside</button>
+  <button class="wui-button wui-line" type="button" commandfor="d-static" command="show-modal">Stays put</button>
+  <button class="wui-button wui-line" type="button" commandfor="d-long" command="show-modal">Long text</button>
+  <button class="wui-button wui-line" type="button" commandfor="d-full" command="show-modal">Full screen on phones</button>
+  <button class="wui-button wui-line" type="button" commandfor="d-beside" command="--toggle">Beside the page</button>
+  <dialog class="wui-dialog wui-dialog-s" id="d-any" closedby="any" aria-labelledby="d-any-t"><div class="wui-dialog-head"><h2 id="d-any-t">Small</h2><button class="wui-close" type="button" commandfor="d-any" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">A click outside closes this one, and so does Escape.</div><div class="wui-dialog-foot"><button class="wui-button" type="button" commandfor="d-next" command="show-modal" data-wui-swap>Go on</button></div></dialog>
+  <dialog class="wui-dialog" id="d-next" closedby="any" aria-labelledby="d-next-t"><div class="wui-dialog-head"><h2 id="d-next-t">The next one</h2><button class="wui-close" type="button" commandfor="d-next" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">It took the place of the small one.</div></dialog>
+  <dialog class="wui-dialog" id="d-static" closedby="none" aria-labelledby="d-static-t"><div class="wui-dialog-head"><h2 id="d-static-t">Choose one</h2></div><div class="wui-dialog-body">Neither Escape nor a click outside closes it.</div><div class="wui-dialog-foot"><button class="wui-button wui-line" type="button" commandfor="d-static" command="close">Cancel</button><button class="wui-button" type="button" commandfor="d-static" command="close">Accept</button></div></dialog>
+  <dialog class="wui-dialog wui-dialog-l wui-dialog-scroll" id="d-long" aria-labelledby="d-long-t"><div class="wui-dialog-head"><h2 id="d-long-t">Terms</h2><button class="wui-close" type="button" commandfor="d-long" command="close" aria-label="Close"></button></div><div class="wui-dialog-body" tabindex="0"><p>Goods stay ours until they are paid for.</p><p>Delivery is on the day we agreed.</p><p>Complaints are made within two weeks.</p><p>Prices are in kroner and include VAT.</p><p>An order can be cancelled until it is packed.</p><p>Returns are free for 30 days.</p><p>We keep what you tell us only as long as the law asks.</p><p>Disputes are settled where we have our shop.</p><p>These terms can change; your order keeps the ones it was made under.</p><p>Ask us if anything is unclear.</p><p>Thank you for reading to the end.</p></div><div class="wui-dialog-foot"><button class="wui-button" type="button" commandfor="d-long" command="close">Accept</button></div></dialog>
+  <dialog class="wui-dialog wui-dialog-xl wui-dialog-full-under-md" id="d-full" aria-labelledby="d-full-t"><div class="wui-dialog-head"><h2 id="d-full-t">Wide, and full on a phone</h2><button class="wui-close" type="button" commandfor="d-full" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">Below 48rem it takes the whole screen.</div></dialog>
+  <dialog class="wui-dialog wui-dialog-s" id="d-beside" data-wui-modal="false" aria-labelledby="d-beside-t"><div class="wui-dialog-head"><h2 id="d-beside-t">A note</h2><button class="wui-close" type="button" commandfor="d-beside" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">The page behind stays usable.</div></dialog>
+</div>
+
+<h2>Drawers</h2>
+<div class="wui-row" id="w-drawer" data-demo-code>
+  <button class="wui-button" type="button" commandfor="r-start" command="show-modal">From the start</button>
+  <button class="wui-button wui-line" type="button" commandfor="r-top" command="show-modal">From the top</button>
+  <button class="wui-button wui-line" type="button" commandfor="r-bottom" command="show-modal">From the bottom</button>
+  <button class="wui-button wui-line" type="button" commandfor="r-full" command="show-modal">Full</button>
+  <button class="wui-button wui-line" type="button" commandfor="r-scroll" command="--toggle">Page stays usable</button>
+  <dialog class="wui-dialog wui-drawer wui-drawer-start" id="r-start" closedby="any" aria-labelledby="r-start-t"><div class="wui-dialog-head"><h2 id="r-start-t">Start</h2><button class="wui-close" type="button" commandfor="r-start" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">Pull the heading towards the edge, click outside, or press Escape.</div></dialog>
+  <dialog class="wui-dialog wui-drawer wui-drawer-top wui-translucent" id="r-top" closedby="any" aria-labelledby="r-top-t"><div class="wui-dialog-head"><h2 id="r-top-t">Top, see-through</h2><button class="wui-close" type="button" commandfor="r-top" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">The page shines through a little.</div></dialog>
+  <dialog class="wui-dialog wui-drawer wui-drawer-bottom wui-drawer-middle" id="r-bottom" data-wui-static aria-labelledby="r-bottom-t"><div class="wui-dialog-head"><h2 id="r-bottom-t">Bottom</h2><button class="wui-close" type="button" commandfor="r-bottom" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">A click outside is refused here.</div></dialog>
+  <dialog class="wui-dialog wui-drawer wui-drawer-full" id="r-full" aria-labelledby="r-full-t"><div class="wui-dialog-head"><h2 id="r-full-t">Everything</h2><button class="wui-close" type="button" commandfor="r-full" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">The whole window.</div></dialog>
+  <dialog class="wui-dialog wui-drawer" id="r-scroll" data-wui-modal="false" aria-labelledby="r-scroll-t"><div class="wui-dialog-head"><h2 id="r-scroll-t">Beside the page</h2><button class="wui-close" type="button" commandfor="r-scroll" command="close" aria-label="Close"></button></div><div class="wui-dialog-body">Scroll and click the page as before.</div></dialog>
+</div>
+
+<h3>A drawer on a phone, part of the page from lg</h3>
+<div class="wui-stack" id="w-responsive" data-demo-code>
+  <button class="wui-button wui-line wui-lg:d-none wui-icon-filter" type="button" commandfor="r-filters" command="show-modal">Filters</button>
+  <dialog class="wui-dialog wui-drawer wui-drawer-start wui-drawer-lg" data-wui="drawer" id="r-filters" closedby="any" aria-labelledby="r-filters-t"><div class="wui-dialog-head"><h2 id="r-filters-t">Filters</h2><button class="wui-close" type="button" commandfor="r-filters" command="close" aria-label="Close"></button></div><div class="wui-dialog-body wui-stack"><label class="wui-check"><input class="wui-box" type="checkbox"> In stock</label><label class="wui-check"><input class="wui-box" type="checkbox"> On offer</label></div></dialog>
+</div>
+
+<h2>Menus</h2>
+<div class="wui-row" id="w-menu" data-demo-code>
+  <div><button class="wui-button" type="button" data-wui="dropdown" data-wui-placement="bottom-start md:right-start" data-wui-offset="6">Account</button><ul class="wui-menu-scroll">
+    <li><strong>Signed in</strong></li>
+    <li><a href="#w-menu" aria-current="page"><span>Profile<small>Name and picture</small></span></a></li>
+    <li><button type="button" data-icon="settings"><span>Settings<small>Language and looks</small></span></button></li>
+    <li><button type="button" aria-disabled="true">Billing</button></li>
+    <li><hr></li>
+    <li><button type="button" class="wui-success">Publish</button></li>
+    <li><button type="button" class="wui-danger">Sign out</button></li>
+  </ul></div>
+  <button class="wui-button wui-line" type="button" popovertarget="m-view" data-wui="menu" data-wui-autoclose="outside" data-wui-placement="bottom-end">Stays open</button>
+  <div class="wui-menu wui-translucent" id="m-view" popover><p class="wui-menu-text">Choose as many as you like.</p><button type="button" aria-checked="false" data-wui="toggler" data-wui-attribute="aria-checked">Prices</button><button type="button" aria-checked="true" data-wui="toggler" data-wui-attribute="aria-checked">Stock</button></div>
+  <button class="wui-button wui-line" type="button" popovertarget="m-mailing" data-wui="menu" data-wui-placement="top">With a form</button>
+  <div class="wui-menu" id="m-mailing" popover><form><label class="wui-label" for="m-mail">Email</label><input class="wui-input" id="m-mail" type="email" autocomplete="email"><button class="wui-button" type="button">Send the link</button></form></div>
+</div>
+
+<h2>Popovers</h2>
+<div class="wui-row" id="w-popover" data-demo-code>
+  <button class="wui-button" type="button" data-wui="popover" data-wui-title="Delivery" data-wui-content="Tuesdays and Fridays, by our own van.">Click</button>
+  <button class="wui-button wui-line" type="button" data-wui="popover" data-wui-placement="top md:end" data-wui-title="Side" data-wui-content="Above on a phone, at the end on a wide screen.">Placed</button>
+  <button class="wui-button wui-line" type="button" data-wui="popover" data-wui-trigger="hover" data-wui-delay="200,200" data-wui-content="It also opens for who tabs to the button.">Point at it</button>
+  <button class="wui-button wui-line" type="button" data-wui="popover" data-wui-title="From a template" data-wui-template="#p-rich">With a link</button>
+  <template id="p-rich"><p>Markup comes from an element, never from a string.</p><p><a href="#w-popover">Read more</a></p></template>
+</div>
+
+<h2>Tooltips</h2>
+<div class="wui-row" id="w-tooltip" data-demo-code>
+  <button class="wui-button wui-line" type="button" data-wui="tip" title="Above, as usual">Top</button>
+  <button class="wui-button wui-line" type="button" data-wui="tip" data-wui-placement="bottom" title="Under the button">Bottom</button>
+  <button class="wui-button wui-line" type="button" data-wui="tip" data-wui-placement="start" data-wui-delay="0" title="At once, at the start">Start</button>
+  <button class="wui-button wui-line" type="button" data-wui="tip" data-wui-placement="end" data-wui-trigger="click" title="Shown by a click">Click</button>
+</div>
+
+<h2>Toasts</h2>
+<div class="wui-stack" id="w-toast" data-demo-code>
+  <div class="wui-row"><button class="wui-button" type="button" data-wui="toast" data-wui-target="#n-saved">Show the toast</button><button class="wui-button wui-line" type="button" data-wui="toast" data-wui-target="#n-stays">One that stays</button></div>
+  <div class="wui-toasts" data-wui-place="top-center">
+    <div class="wui-toast wui-success" id="n-saved" data-wui-delay="4000" aria-atomic="true" hidden><div>The order is saved.</div><button class="wui-close" type="button" aria-label="Close"></button></div>
+    <div class="wui-toast wui-info wui-translucent" id="n-stays" data-wui-autohide="false" aria-atomic="true" hidden><div class="wui-toast-head"><strong>Update</strong><button class="wui-close" type="button" aria-label="Close"></button></div><div>A new price list is ready.</div></div>
+  </div>
+</div>
+
+<h2>From code</h2>
+<p class="wui-muted">The same methods and events for all of them. Tick the box and the event before closing says no.</p>
+<div class="wui-stack" id="w-api" data-demo-code>
+  <div class="wui-row"><button class="wui-button" type="button" data-demo="api">Toggle with wui.use</button><label class="wui-check"><input class="wui-box" type="checkbox" id="a-keep"> Refuse to close</label></div>
+  <div class="wui-collapse" id="a-panel"><p>Opened from code.</p></div>
+  <pre id="a-log" role="status" aria-label="Events">No events yet.</pre>
+</div>
+</div>

@@ -1,0 +1,50 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>Form controls</h1></div>
+<p class="wui-muted">Every control holds a real field, so it posts and validates as usual. Send a form to see what the server got. Point at an example to copy its code.</p>
+
+<h2>Choosing several, and new values</h2>
+<form class="wui-stack" id="f-pick" method="post" action="/echo" data-demo-code>{csrf}
+  <div class="wui-field"><label class="wui-label" for="f-labels">Labels (your own too)</label>
+    <div class="wui-pick" data-wui="pick" data-chips data-create><select class="wui-input" id="f-labels" name="labels" multiple><option value="gift" selected>Gift</option><option value="fragile">Fragile</option><option value="express">Express</option><hr><option value="export">Export</option></select></div></div>
+  <div class="wui-field"><label class="wui-label" for="f-crew">Crew, at most two</label>
+    <div class="wui-pick" data-wui="pick" data-chips data-max="2"><select class="wui-input" id="f-crew" name="crew" multiple><option value="anna" data-icon="user" data-note="Carpenter">Anna Berg</option><option value="bo" data-icon="user" data-note="Driver">Bo Kjær</option><option value="ida" data-icon="user" data-note="Accounts">Ida Lund</option></select></div></div>
+  <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+</form>
+
+<h2>Dates</h2>
+<form class="wui-stack" id="f-dates" method="post" action="/echo" data-demo-code>{csrf}
+  <div class="wui-date-range" data-wui="calendar" data-months="2" data-actions>
+    <div class="wui-field"><label class="wui-label" for="f-from">From</label><input class="wui-input" id="f-from" name="from" type="date" min="2027-01-01" max="2027-12-31"></div>
+    <div class="wui-field"><label class="wui-label" for="f-to">To</label><input class="wui-input" id="f-to" name="to" type="date" min="2027-01-01" max="2027-12-31"></div>
+  </div>
+  <div class="wui-field"><label class="wui-label" for="f-days">Several days</label><input class="wui-input" id="f-days" name="days" value="2027-01-05" data-wui="calendar" data-multiple data-off-days="0,6" data-first="1"></div>
+  <div class="wui-field"><label class="wui-label" for="f-visit">Visit, shown on the page</label><input class="wui-input" id="f-visit" name="visit" type="date" value="2027-01-12" data-wui="calendar" data-inline data-off="2027-01-13,2027-01-14"></div>
+  <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+</form>
+
+<h2>Sliders, codes and passwords</h2>
+<form class="wui-stack" id="f-more" method="post" action="/echo" data-demo-code>{csrf}
+  <div class="wui-field" data-wui="range" data-bubble data-format="{} %"><label class="wui-label" for="f-level">Level</label><input class="wui-range" id="f-level" name="level" type="range" min="0" max="100" step="5" value="35" list="f-marks"><datalist id="f-marks"><option value="0" label="Off"></option><option value="50" label="Half"></option><option value="100" label="Full"></option></datalist></div>
+  <div class="wui-field"><label class="wui-label" for="f-code">Code, in two groups</label><input class="wui-code" id="f-code" name="code" data-wui="code" data-groups="3" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+  <div class="wui-field"><label class="wui-label" for="f-pin">PIN, hidden</label><input class="wui-code" id="f-pin" name="pin" data-wui="code" data-mask inputmode="numeric" maxlength="4" autocomplete="off"></div>
+  <div class="wui-field"><label class="wui-label" for="f-pass">New password</label><input class="wui-input" id="f-pass" name="pass" type="password" autocomplete="new-password" data-wui="password" data-strength="bar" data-min="12" data-rules></div>
+  <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+</form>
+
+<h2>Labels beside, valid and invalid</h2>
+<form class="wui-form wui-form-side wui-show-valid" id="f-side" method="post" action="/echo" data-demo-code>{csrf}
+  <div class="wui-field"><label class="wui-label" for="f-mail">E-mail</label><input class="wui-input" id="f-mail" name="email" type="email" required><p class="wui-ok">Looks right.</p><p class="wui-bad">Write an address such as anna@example.com.</p></div>
+  <div class="wui-field"><label class="wui-label" for="f-short">Short name</label><input class="wui-input wui-warning" id="f-short" name="short" value="Harbour" aria-describedby="f-short-note"><p class="wui-note wui-warning" id="f-short-note">Another shop has this name.</p></div>
+  <div class="wui-field"><label class="wui-label" for="f-ref">Reference</label><input class="wui-input wui-input-plain" id="f-ref" name="ref" value="2027-1048" readonly></div>
+  <div class="wui-field"><div class="wui-check"><input class="wui-box" type="checkbox" id="f-old" disabled checked><label for="f-old">Switched off, with its words</label></div></div>
+  <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+</form>
+
+<h2>Messages as tips</h2>
+<form class="wui-form wui-tips" id="f-tips" method="post" action="/echo" data-demo-code>{csrf}
+  <div class="wui-field"><label class="wui-label" for="f-zip">Post code</label><input class="wui-input" id="f-zip" name="zip" required pattern="[0-9]{4}" inputmode="numeric"><p class="wui-bad">Four digits.</p></div>
+  <div class="wui-float wui-float-up"><input class="wui-input" id="f-city" name="city" placeholder="Aarhus"><label for="f-city">City</label></div>
+  <div class="wui-actions"><button class="wui-button" type="submit">Send</button></div>
+</form>
+</div>

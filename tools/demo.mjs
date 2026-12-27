@@ -75,6 +75,10 @@ const parts = {
   arrange: template('arrange'),
   charts: template('charts'),
   layout: template('layout'),
+  windows: template('windows'),
+  variants: template('variants'),
+  content: template('content').replaceAll('{asset:pic-harbour.svg}', 'data:image/svg+xml,' + encodeURIComponent(read('gallery/themes/gallery/assets/pic-harbour.svg').trim())),
+  fields: template('fields').replaceAll('{csrf}', ''),
   utilities: template('utilities').replaceAll('{asset:pic-harbour.svg}', 'data:image/svg+xml,' + encodeURIComponent(read('gallery/themes/gallery/assets/pic-harbour.svg').trim()))
 };
 // ── The pictures, files and media pages ──

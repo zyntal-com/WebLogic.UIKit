@@ -11,6 +11,7 @@ else (globalThis.WebLogicPending ??= []).push(connect);
 function connect(wl) {
   wl.ui.use({ toast: (message, variant, options) => notify(message, { tone: variant, duration: options?.duration ?? 6000 }) }, 'weblogic-ui');
   wl.realtime?.subscribe('wui.live', ({ data }) => data && typeof data === 'object' && set(data));
+  wl.on('form:error', ({ form }) => form?.dispatchEvent(new CustomEvent('wui:form-refused')));
   wl.on('navigate:end', ({ document: next }) => {
     follow(next);
     markCurrent();
@@ -23,6 +24,7 @@ for (const type of ['wl:save-error', 'wl:save-success']) document.addEventListen
 // Buttons for dialogs work without a script where the browser knows commandfor; this is for the others.
 if (!('commandForElement' in HTMLButtonElement.prototype)) {
   document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return; // the kit's own windows are already answered (overlay.js)
     const button = event.target.closest?.('button[commandfor]');
     const target = button && document.getElementById(button.getAttribute('commandfor'));
     if (!(target instanceof HTMLDialogElement)) return;
