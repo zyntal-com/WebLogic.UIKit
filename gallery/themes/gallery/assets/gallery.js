@@ -15,7 +15,10 @@
   };
   document.addEventListener('DOMContentLoaded', mark);
   document.addEventListener('wl:ready', ({ detail: wl }) => wl.on('navigate:end', () => {
-    for (const [name, key] of Object.entries(looks)) root.dataset[key] = localStorage.getItem('gallery-' + name) || root.dataset[key];
+    for (const [name, key] of Object.entries(looks)) {
+      const kept = localStorage.getItem('gallery-' + name);
+      if (kept) root.dataset[key] = kept;
+    }
     mark();
   }));
   document.addEventListener('change', ({ target }) => {

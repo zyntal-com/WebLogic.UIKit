@@ -3,7 +3,7 @@
 For web developers who build server-rendered sites with [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2). The kit is one
 stylesheet and one script. You write ordinary HTML, and an element says what it is with a class or with `data-wui="…"`.
 
-The kit is an early preview (0.3.0). Names may still change before 1.0.
+The kit is an early preview (0.3.1). Names may still change before 1.0.
 
 ## Start here
 

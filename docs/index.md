@@ -36,5 +36,5 @@ _disableAffix: true
 - [Whole pages](guide/README.md#whole-pages): ten dashboards and 25 pages for reading, people and a shop.
 - [Live demo](https://zyntal-com.github.io/WebLogic.UIKit/demo/index.html): point at an example and press **Copy code**.
 
-It is an early preview (0.3.0): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
+It is an early preview (0.3.1): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
 Needs [CL.WebLogic](https://zyntal-com.github.io/CL.WebLogic2/) 5.2.35-preview or newer.

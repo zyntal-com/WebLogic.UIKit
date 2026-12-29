@@ -97,7 +97,15 @@ function later(element) {
     frame = 0;
     const now = [...waiting];
     waiting.clear();
-    now.forEach((one) => one.isConnected && paint(one));
+    for (const one of now) {
+      if (!one.isConnected) continue;
+      // One wrong data-items selector is that element's trouble, not the others'.
+      try {
+        paint(one);
+      } catch (error) {
+        console.warn('data-wui-colors:', error.message, one);
+      }
+    }
   });
 }
 const around = (node) => (node?.nodeType === 1 ? node : node?.parentElement)?.closest('[data-wui-colors]');

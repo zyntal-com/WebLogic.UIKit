@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 (preview)
+
+Needs CL.WebLogic 5.2.35-preview or newer. With 5.2.37-preview the stylesheet and script also go out compressed and the
+stylesheet gets a preload header; with an older version turn on `compression.enabled`.
+
+Fixed:
+
+- After a page change, a theme, scheme or size the server had sent no longer stays on a page that sends none.
+- A wrong `data-items` selector on `data-wui-colors` no longer stops other elements from being coloured.
+- The check for stale live values rests while the page is hidden.
+
 ## 0.3.0 (preview)
 
 Needs CL.WebLogic 5.2.35-preview or newer; 5.2.36-preview is recommended, for its protection of uploads in parts.
@@ -68,7 +79,7 @@ The gallery and the demo use the layout grid where cards stood in uneven rows: t
 row), the smart home and common pages, order desk, dashboards list, team, journal, help and shop pages. Dashboard
 figures stand two to a row on a tablet held upright.
 
-Closing more of the distance to Bootstrap 6, after an audit of the above:
+More options and methods, after an audit of the above:
 
 - **From code:** range, calendar, select with search, password strength and one-time code have instances and events.
 - **Select with search:** accents ignored, separators, create on blur, no search field, chips by keyboard.
@@ -151,7 +162,7 @@ after a lost connection. Three files at a time, and no more waiting than the ser
 
 **Limits:** Markdown tables stop at 50 columns and 5,000 cells and show the rest as text.
 
-The kit is not yet as complete as Bootstrap 6: see [what is missing](docs/components.md#less-than-bootstrap-6).
+See [what is not there yet](docs/components.md#not-there-yet).
 
 In a page opened straight from disk, the players and the file browser may show files given as `data:` addresses. On a site
 nothing changes.

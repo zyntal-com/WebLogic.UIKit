@@ -6,10 +6,19 @@ export function chosen(attribute, value) {
   document.documentElement.setAttribute(attribute, value);
 }
 
+const LOOK = ['data-wui-theme', 'data-wui-scheme', 'data-wui-size'];
+/** What the server last sent, so only that is taken away when the next page has none. */
+const sent = new Map(LOOK.map((attribute) => [attribute, document.documentElement.getAttribute(attribute)]));
+
 /** Takes over the look of a page the server sent. */
 export function follow(next) {
-  for (const attribute of ['data-wui-theme', 'data-wui-scheme', 'data-wui-size']) {
-    const value = next?.documentElement.getAttribute(attribute);
-    if (value && !own.has(attribute)) document.documentElement.setAttribute(attribute, value);
+  if (!next) return;
+  const root = document.documentElement;
+  for (const attribute of LOOK) {
+    const value = next.documentElement.getAttribute(attribute);
+    if (own.has(attribute)) continue;
+    if (value) root.setAttribute(attribute, value);
+    else if (sent.get(attribute) && root.getAttribute(attribute) === sent.get(attribute)) root.removeAttribute(attribute);
+    sent.set(attribute, value);
   }
 }

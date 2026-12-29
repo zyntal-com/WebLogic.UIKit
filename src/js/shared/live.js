@@ -238,6 +238,7 @@ export function start() {
   for (const type of ['wui:release', 'focusout']) document.addEventListener(type, release);
   instantSaves();
   setInterval(() => {
+    if (document.hidden) return; // nobody is looking; the next tick on return marks what is old
     for (const element of document.querySelectorAll('[data-wui-stale]')) {
       if (!seen.has(element)) seen.set(element, Date.now());
       element.classList.toggle('wui-stale', Date.now() - seen.get(element) > Number(element.dataset.wuiStale) * 1000);

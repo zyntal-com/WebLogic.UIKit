@@ -7541,6 +7541,7 @@ A **small** lamp for the quay, made to *last*.
     for (const type of ["wui:release", "focusout"]) document.addEventListener(type, release);
     instantSaves();
     setInterval(() => {
+      if (document.hidden) return;
       for (const element of document.querySelectorAll("[data-wui-stale]")) {
         if (!seen2.has(element)) seen2.set(element, Date.now());
         element.classList.toggle("wui-stale", Date.now() - seen2.get(element) > Number(element.dataset.wuiStale) * 1e3);
@@ -8215,10 +8216,10 @@ A **small** lamp for the quay, made to *last*.
       }
     });
     refused3.observe(form2, { subtree: true, attributes: true, attributeFilter: ["aria-invalid"] });
-    let sent = false;
+    let sent2 = false;
     on2(form2, "submit", (event) => !event.defaultPrevented && !globalThis.WebLogic && forgetKept());
     on2(form2, "wl:form-success", () => {
-      sent = true;
+      sent2 = true;
       forgetKept();
       celebrate(next4);
       if (isWindow) setTimeout(() => box.close("sent"), 1200);
@@ -8242,7 +8243,7 @@ A **small** lamp for the quay, made to *last*.
       }
       on2(box, "close", (event) => {
         if (event.target !== box || box.open) return;
-        if (must && !sent) return void box.showModal();
+        if (must && !sent2) return void box.showModal();
         try {
           if (once) localStorage.setItem(once, "1");
         } catch {
@@ -10504,7 +10505,14 @@ A **small** lamp for the quay, made to *last*.
       frame3 = 0;
       const now2 = [...waiting2];
       waiting2.clear();
-      now2.forEach((one3) => one3.isConnected && paint(one3));
+      for (const one3 of now2) {
+        if (!one3.isConnected) continue;
+        try {
+          paint(one3);
+        } catch (error) {
+          console.warn("data-wui-colors:", error.message, one3);
+        }
+      }
     });
   }
   function start25() {
@@ -14252,15 +14260,22 @@ A **small** lamp for the quay, made to *last*.
     document.documentElement.setAttribute(attribute, value);
   }
   function follow2(next4) {
-    for (const attribute of ["data-wui-theme", "data-wui-scheme", "data-wui-size"]) {
-      const value = next4?.documentElement.getAttribute(attribute);
-      if (value && !own3.has(attribute)) document.documentElement.setAttribute(attribute, value);
+    if (!next4) return;
+    const root2 = document.documentElement;
+    for (const attribute of LOOK) {
+      const value = next4.documentElement.getAttribute(attribute);
+      if (own3.has(attribute)) continue;
+      if (value) root2.setAttribute(attribute, value);
+      else if (sent.get(attribute) && root2.getAttribute(attribute) === sent.get(attribute)) root2.removeAttribute(attribute);
+      sent.set(attribute, value);
     }
   }
-  var own3;
+  var own3, LOOK, sent;
   var init_look = __esm({
     "src/js/shared/look.js"() {
       own3 = /* @__PURE__ */ new Set();
+      LOOK = ["data-wui-theme", "data-wui-scheme", "data-wui-size"];
+      sent = new Map(LOOK.map((attribute) => [attribute, document.documentElement.getAttribute(attribute)]));
     }
   });
 
@@ -14284,8 +14299,8 @@ A **small** lamp for the quay, made to *last*.
     }
     return values2;
   }
-  function keep2(sent) {
-    for (const { one: one3, checked, value, selected } of sent) {
+  function keep2(sent2) {
+    for (const { one: one3, checked, value, selected } of sent2) {
       if (secret(one3)) {
         if (one3.value === value) one3.value = "";
         one3.defaultValue = "";
@@ -14378,13 +14393,13 @@ A **small** lamp for the quay, made to *last*.
       save2.setAttribute("aria-busy", "true");
       try {
         for (const form2 of waiting4) {
-          const sent = picture3(fields2(form2));
+          const sent2 = picture3(fields2(form2));
           const values2 = valuesOf(fields2(form2));
           const address2 = form2.dataset.save;
           const http = globalThis.WebLogic?.http;
           if (http) await http.request(address2, { method: "POST", json: values2, key: `settings:${address2}` });
           else if (!(await fetch(address2, { method: "POST", body: JSON.stringify(values2), headers: { "Content-Type": "application/json" } })).ok) throw new Error("");
-          keep2(sent);
+          keep2(sent2);
           hide2();
           form2.dispatchEvent(new CustomEvent("wui:settings", { bubbles: true, detail: { name: form2.closest("section").id, values: values2 } }));
         }
@@ -15859,7 +15874,7 @@ A **small** lamp for the quay, made to *last*.
     box.append(dots, keys2);
     input.inputMode ||= "numeric";
     input.autocomplete ||= "off";
-    let sent = "";
+    let sent2 = "";
     const tell = (type) => input.dispatchEvent(new Event(type, { bubbles: true }));
     const put4 = (value) => {
       input.value = value;
@@ -15872,8 +15887,8 @@ A **small** lamp for the quay, made to *last*.
       else if (!whole2 || input.value.length < whole2) put4(input.value + what);
     }
     function finish() {
-      if (input.value === "" || input.value === sent) return;
-      sent = input.value;
+      if (input.value === "" || input.value === sent2) return;
+      sent2 = input.value;
       tell("change");
       box.dispatchEvent(new CustomEvent("wui:code", { bubbles: true, detail: { name: input.name, value: input.value } }));
     }
@@ -15894,12 +15909,12 @@ A **small** lamp for the quay, made to *last*.
     function draw4() {
       const count4 = input.value.length;
       dots.replaceChildren(...Array.from({ length: Math.max(whole2 || 4, count4) }, (_, i) => h("i", { "data-on": i < count4 })));
-      if (count4 === 0) sent = "";
+      if (count4 === 0) sent2 = "";
       if (whole2 && count4 === whole2) finish();
     }
     const empty2 = () => {
       input.value = "";
-      sent = "";
+      sent2 = "";
       if ("mix" in input.dataset) build4();
       draw4();
     };
@@ -29365,15 +29380,15 @@ ${a.value.slice(a.selectionStart, a.selectionEnd)}
       for (const place3 of document.querySelectorAll(`[data-wui-count="${CSS.escape(name)}"]`)) place3.textContent = count4.toLocaleString(language());
       box.querySelectorAll(':scope > input[type="hidden"][data-kept]').forEach((input) => input.remove());
       const first2 = choosable()[0]?.box;
-      if (first2?.name) sent = { field: first2.name, form: first2.getAttribute("form") };
-      if (sent) {
-        const { field: field2, form: form2 } = sent;
+      if (first2?.name) sent2 = { field: first2.name, form: first2.getAttribute("form") };
+      if (sent2) {
+        const { field: field2, form: form2 } = sent2;
         const visible = new Set(choosable().map((item) => item.key));
         for (const key of chosen3) if (!visible.has(key)) box.append(h("input", { type: "hidden", name: field2, value: values2.get(key) ?? key, form: form2, "data-kept": true }));
       }
     }
     const values2 = /* @__PURE__ */ new Map();
-    let sent = null;
+    let sent2 = null;
     const told = () => element.dispatchEvent(new CustomEvent("wui:selection", { bubbles: true, detail: { count: chosen3.size, keys: [...chosen3] } }));
     function choose(item, yes2) {
       if (yes2) chosen3.add(item.key);
@@ -29783,7 +29798,7 @@ ${a.value.slice(a.selectionStart, a.selectionEnd)}
       told();
     });
     on2(document, "reset", ({ target: target2 }) => {
-      if (!picks || !(target2.contains(box) || sent?.form && target2.id === sent.form)) return;
+      if (!picks || !(target2.contains(box) || sent2?.form && target2.id === sent2.form)) return;
       setTimeout(() => {
         chosen3.clear();
         for (const item of store2.all) if ((item.box || item.tr?.querySelector('input[type="checkbox"]'))?.defaultChecked) chosen3.add(item.key);
@@ -30404,17 +30419,17 @@ ${words6}
   var handbook = JSON.parse(document.querySelector("#handbook").textContent);
   async function answer(url, method, body) {
     const path6 = pathOf(url);
-    const sent = typeof body === "string" ? JSON.parse(body) : {};
+    const sent2 = typeof body === "string" ? JSON.parse(body) : {};
     if (path6.startsWith("/screen/") || path6.startsWith("/account/") || path6.startsWith("/editor/") || path6 === "/media/recording") return nothing();
     if (path6 === "/viewing/more") return json(more(url.searchParams.get("page")));
     if (path6 === "/pictures.json") return json(newsletter());
     if (path6 === "/albums/harbour") return json(album());
-    if (path6 === "/albums/knock") return knock(sent);
-    if (path6.startsWith("/talk/")) return talk(method, path6.slice(6).split("/").map(decodeURIComponent), sent);
+    if (path6 === "/albums/knock") return knock(sent2);
+    if (path6.startsWith("/talk/")) return talk(method, path6.slice(6).split("/").map(decodeURIComponent), sent2);
     if (path6 === "/folders/files") return listing(url, "", ["upload", "folder", "rename", "move", "delete"]);
     if (path6 === "/folders/posters") return listing(url, "/Marketing", []);
     if (path6 === "/folders/files/upload") return upload(url, body);
-    if (path6.startsWith("/folders/files/")) return change(path6.split("/").pop(), sent);
+    if (path6.startsWith("/folders/files/")) return change(path6.split("/").pop(), sent2);
     if (path6 === "/documents/handbook.md") return new Response(handbook, { headers: { "Content-Type": "text/markdown" } });
     return null;
   }
@@ -31727,11 +31742,11 @@ ${words6}
     });
   }, 2e3);
   document.addEventListener("wui:drop", ({ detail }) => {
-    const { item, ...sent } = detail;
+    const { item, ...sent2 } = detail;
     const place3 = document.querySelector("#drag-sent");
     if (!place3 || !item.closest("#drag-a, #drag-b")) return;
-    place3.textContent = JSON.stringify(sent, null, 1);
-    if (sent.to === "bin") item.remove();
+    place3.textContent = JSON.stringify(sent2, null, 1);
+    if (sent2.to === "bin") item.remove();
   });
   {
     let wind = 7;

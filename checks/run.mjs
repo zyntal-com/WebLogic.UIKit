@@ -1171,6 +1171,17 @@ const asks = async (page, html) => {
 /** WebLogic's save address answers yes or no; its token is given. */
 const server = (page, ok) => page.js(`window.fetch = async (url) => new Response(String(url).includes('/lock') ? '{"ok":${ok},"message":"No"}' : '{"token":"t"}', { headers: { 'Content-Type': 'application/json' } })`);
 
+check('a page change takes away only the look the server sent, and a wrong colour selector stops nothing else', 'parts', async (page) => {
+  const go = (theme) => page.js(`{ const next = document.implementation.createHTMLDocument(''); if ('${theme}') next.documentElement.setAttribute('data-wui-theme', '${theme}'); WebLogic.bus.emit('navigate:end', { document: next }); }`);
+  const theme = () => page.js("document.documentElement.getAttribute('data-wui-theme')");
+  await go('uplink');
+  assert.equal(await theme(), 'uplink');
+  await go('');
+  assert.equal(await page.js("document.documentElement.hasAttribute('data-wui-theme')"), false);
+  await page.html('<div data-wui-colors="heat" data-items="td["></div><output id="hot" data-wui-colors="heat" data-value="90">90</output>');
+  await page.until("document.querySelector('#hot').classList.contains('wui-colored')");
+}, { allow: /data-wui-colors/ });
+
 check('asking for a change: two controls of one name, clicked quickly, both show the outcome', 'parts', async (page) => {
   await asks(page, '<input type="checkbox" name="lock" id="a" data-wui-send="test:"><input type="checkbox" name="lock" id="b" data-wui-send="test:"><input type="radio" name="mode" id="x" value="x" checked data-wui-send="test:"><input type="radio" name="mode" id="y" value="y" data-wui-send="test:"><input type="radio" name="mode" id="z" value="z" data-wui-send="test:">');
   const boxes = "[q('#a'), q('#b')].map((e) => [e.checked, e.dataset.wuiState || e.closest('.wui-check')?.dataset.wuiState || '', e.getAttribute('aria-busy')])";

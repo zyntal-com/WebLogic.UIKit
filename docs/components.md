@@ -1,11 +1,12 @@
 # Components
 
-Bootstrap 6 is the yardstick, and the kit is **not yet as complete**: the first table says what stands for what, and
-[Less than Bootstrap 6](#less-than-bootstrap-6) what is missing. The rest is what we add. **Draft** means it is in the gallery and works, but is not yet finished in all 16 themes. **Next** is not built yet.
+What the kit has, what is not there yet, and what each part is called. **Draft** means it is in the gallery and works,
+but is not yet finished in all 16 themes. **Next** is not built yet. The kit takes inspiration from
+[Bootstrap](https://getbootstrap.com) and other UI kits and component libraries; its code, names and artwork are its own.
 
-## Next to Bootstrap 6
+## The everyday parts
 
-| Theirs | Ours | State |
+| Area | In the kit | State |
 |---|---|---|
 | Breakpoints, containers, grid, columns, gutters, CSS grid | `wui-container`, `wui-cols`, `wui-col-*`, `wui-g-*`, `wui-cssgrid` ([Layout](guide/layout.md)); also `wui-app`, `wui-stack`, `wui-row`, `wui-grid`, `wui-split` | Draft |
 | Utilities, helpers, z-index | Classes in every group, spacing and colour from the theme ([Utilities](guide/utilities.md)); one z-index scale | Draft |
@@ -27,9 +28,9 @@ Bootstrap 6 is the yardstick, and the kit is **not yet as complete**: the first 
 | Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar` with `wui-drawer`, `data-wui="spy"` ([guide](guide/variants.md)) | Draft |
 | Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` ([guide](guide/variants.md#placeholder-spinner-and-progress)) | Draft |
 
-## Less than Bootstrap 6
+## Not there yet
 
-Compared with Bootstrap 6.0.0-alpha in December 2026. Layout and utilities are built; these are not, or only in part:
+Layout and utilities are built; these are not, or only in part:
 
 | Area | Missing, or in part |
 |---|---|
@@ -38,16 +39,14 @@ Compared with Bootstrap 6.0.0-alpha in December 2026. Layout and utilities are b
 | Menus, popovers, tooltips | No HTML-string option, sanitiser, fallback order, function for placement or offset, boundary, container, reference, static display or strategy; no delegation selector (elements added later start by themselves); page menus (`nav`) have no Back item of their own kind |
 | For developers | No utility generator or breakpoint mixins for a site's own CSS |
 
-Done differently on purpose:
+Choices worth knowing:
 
-| Theirs | Ours |
-|---|---|
-| A click outside closes a dialog or drawer | It does with `closedby="any"`, as the browser's own dialog |
-| A dialog opened from a dialog takes its place | It stacks; `data-wui-swap` swaps (drawers always swap) |
-| A popover opens to the right, a tooltip at once | Below, and after a short rest (`data-wui-placement`, `data-wui-delay`) |
-| A toast stays 5 seconds | 6 seconds (`data-wui-delay`) |
-| The carousel loops by default | It stops at the ends; `data-wui-ends="loop"` |
-| Scrollspy uses a line 12% down | A band, unless `data-wui-top-margin` gives the line |
+- A click outside closes a dialog or drawer with `closedby="any"`, as the browser's own dialog.
+- A dialog opened from a dialog stacks; `data-wui-swap` swaps (drawers always swap).
+- A popover opens below, a tooltip after a short rest (`data-wui-placement`, `data-wui-delay`).
+- A toast stays 6 seconds (`data-wui-delay`).
+- The carousel stops at the ends; `data-wui-ends="loop"` loops it.
+- Scrollspy watches a band, unless `data-wui-top-margin` gives a line.
 
 ## What we add
 
