@@ -148,7 +148,8 @@
     list-style: none;
   }
 
-  .wui-nav > li > ul {
+  // Not a closed popover: this would show it.
+  .wui-nav > li > ul:where(:not([popover]:not(:popover-open))) {
     display: grid;
     gap: 2px;
     margin: 0;

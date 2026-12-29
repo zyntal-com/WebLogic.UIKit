@@ -449,6 +449,304 @@
     display: none;
   }
 
+  // ── Filters, columns, export and views ──
+  .wui-data-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+
+    .wui-data-told:empty {
+      display: none;
+    }
+
+    .wui-data-told {
+      color: var(--wui-muted);
+    }
+  }
+
+  .wui-data-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .wui-data-chip {
+      max-width: 100%;
+
+      > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .wui-data-panel {
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 1rem));
+    max-height: min(28rem, 60dvh);
+    overflow-y: auto;
+
+    > p {
+      margin: 0;
+      padding: space(1) space(3);
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: space(1) space(2) space(2);
+      border: 0;
+    }
+
+    legend {
+      padding: 0;
+      font-weight: 600;
+    }
+
+    input.wui-input {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  .wui-data-range {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 9rem));
+    gap: space(2);
+
+    span {
+      display: block;
+      color: var(--wui-muted);
+      font-size: 0.85em;
+    }
+  }
+
+  .wui-data-choices,
+  .wui-data-columnrow > label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2) space(3);
+    align-items: center;
+
+    label {
+      display: inline-flex;
+      gap: space(1.5);
+      align-items: center;
+      min-height: 1.75rem;
+    }
+  }
+
+  .wui-data-columnrow {
+    display: grid;
+    grid-template-columns: minmax(5rem, 1fr) repeat(4, auto);
+    gap: space(1);
+    align-items: center;
+    padding: space(0.5) space(1) space(0.5) space(2);
+
+    > label {
+      flex-wrap: nowrap;
+      min-height: 1.75rem;
+    }
+
+    > button[aria-pressed="true"] {
+      background: var(--wui-tone);
+      color: var(--wui-on-tone);
+    }
+
+    > button[aria-disabled="true"] {
+      opacity: 0.4;
+    }
+  }
+
+  .wui-data-viewrow,
+  .wui-data-viewsave {
+    display: flex;
+    gap: space(1);
+    align-items: center;
+    padding: space(0.5) space(1);
+  }
+
+  .wui-data-viewrow > :first-child {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  .wui-data .wui-table {
+    &.wui-data-allsized {
+      width: auto;
+    }
+
+    :is(th, td).wui-data-off {
+      display: none;
+    }
+
+    :is(th, td).wui-data-sized {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: relative;
+    }
+
+    .wui-data-resize {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 0.6rem;
+      cursor: col-resize;
+      touch-action: none;
+      user-select: none;
+
+      &::after {
+        position: absolute;
+        inset-block: 25%;
+        inset-inline-end: 2px;
+        width: 2px;
+        border-radius: 1px;
+        background: var(--wui-line);
+        content: "";
+        opacity: 0;
+      }
+
+      &:is(:hover, :focus-visible)::after {
+        inset-block: 0;
+        background: var(--wui-tone);
+        opacity: 1;
+      }
+
+      // A finger has nothing to hover with: the edges are always shown.
+      @media (pointer: coarse) {
+        width: 1.5rem;
+
+        &::after {
+          opacity: 1;
+        }
+      }
+    }
+
+    :is(th, td).wui-data-pin {
+      position: sticky;
+      z-index: 1;
+      background-color: var(--wui-surface);
+    }
+
+    tbody tr.wui-data-on > td.wui-data-pin {
+      background-image: linear-gradient(var(--wui-tone-soft), var(--wui-tone-soft));
+    }
+
+    .wui-data-pin-last {
+      box-shadow: 1px 0 0 var(--wui-line);
+
+      &:dir(rtl) {
+        box-shadow: -1px 0 0 var(--wui-line);
+      }
+    }
+
+    .wui-data-pin-first {
+      box-shadow: -1px 0 0 var(--wui-line);
+
+      &:dir(rtl) {
+        box-shadow: 1px 0 0 var(--wui-line);
+      }
+    }
+
+    thead tr:is(:hover, :focus-within) .wui-data-resize::after {
+      opacity: 1;
+    }
+
+    tfoot td {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      > small {
+        color: var(--wui-muted);
+        font-weight: 400;
+      }
+    }
+  }
+
+  // In a narrow place the totals are a list of their own, each with its column's name.
+  @container wui-data (width < 44rem) {
+    .wui-data .wui-table {
+      tfoot {
+        display: block;
+      }
+
+      tfoot tr.wui-data-totals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: space(1) space(4);
+        padding: space(2);
+
+        &[hidden] {
+          display: none;
+        }
+
+        > td {
+          display: block;
+          padding: 0;
+          border: 0;
+          background: none;
+          white-space: normal;
+
+          &:empty,
+          &.wui-data-off {
+            display: none;
+          }
+
+          &[data-label]:has(> small)::before {
+            content: attr(data-label) ": ";
+            color: var(--wui-muted);
+          }
+        }
+      }
+    }
+  }
+
+  // Cards have no columns to hold on to.
+  @container wui-data (width < 36rem) {
+    .wui-data-cards .wui-table :is(th, td).wui-data-pin {
+      position: static;
+      box-shadow: none;
+    }
+  }
+
+  // On a phone a panel is a sheet at the bottom of the screen: beside its button it could end up outside.
+  @media (width < 36rem) {
+    .wui .wui-menu.wui-data-panel[popover] {
+      position: fixed;
+      inset: auto 0 0 0;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      position-area: none;
+      position-try-fallbacks: none;
+    }
+  }
+
+  .wui-data-print {
+    display: none;
+  }
+
+  @media print {
+    body:has(> .wui-data-print) > :not(.wui-data-print) {
+      display: none !important;
+    }
+
+    .wui-data-print {
+      display: block;
+    }
+  }
+
   // ── A column or two less: what is marked data-less moves under its row ──
   @container wui-data (width < 44rem) {
     .wui-data-detailed .wui-table {
@@ -644,6 +942,246 @@
         display: list-item;
         list-style: none;
       }
+    }
+  }
+
+  // ── Editing in the cell and in a window ──
+  .wui-data-changes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+  }
+
+  .wui-data .wui-table {
+    td[data-editable] {
+      cursor: text;
+
+      &:hover {
+        box-shadow: inset 0 0 0 1px var(--wui-field-line);
+      }
+    }
+
+    :is(th, td)[tabindex]:focus-visible {
+      outline: 2px solid var(--wui-tone);
+      outline-offset: -2px;
+    }
+  }
+
+  .wui-data-edit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: space(1);
+    min-width: 6rem;
+    text-align: start;
+    white-space: normal;
+
+    > .wui-input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    > .wui-box {
+      align-self: flex-start;
+    }
+
+    &[aria-busy="true"] {
+      opacity: 0.6;
+    }
+  }
+
+  .wui-data-error {
+    color: var(--wui-ink);
+    font-size: 0.85em;
+    font-weight: 600;
+
+    &::before {
+      @include icon(warning, 1em);
+
+      margin-inline-end: space(1);
+      color: var(--wui-danger);
+      vertical-align: -0.15em;
+    }
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  p.wui-data-error {
+    margin: 0;
+  }
+
+  .wui-data-said.wui-data-wrong {
+    margin: 0 0 space(2);
+    padding: space(2) space(3);
+    border-inline-start: 3px solid var(--wui-danger);
+    background: var(--wui-surface);
+  }
+
+  .wui-data-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+    gap: space(3);
+    margin: 0;
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  // ── Groups, tree rows and moving ──
+  .wui-data-groupby {
+    display: flex;
+    gap: space(2);
+    align-items: center;
+
+    > .wui-input {
+      width: auto;
+    }
+  }
+
+  .wui-data .wui-table tbody tr.wui-data-group > td {
+    background: var(--wui-raised);
+    white-space: normal;
+
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: space(1) space(4);
+      align-items: center;
+      text-align: start;
+    }
+
+    [aria-expanded="false"]::before {
+      rotate: -90deg;
+    }
+
+    [aria-expanded="false"]:dir(rtl)::before {
+      rotate: 90deg;
+    }
+  }
+
+  .wui-data .wui-table td.wui-data-node {
+    padding-inline-start: calc(var(--wui-level, 0) * #{space(5)} + #{space(2)});
+
+    > .wui-data-twist {
+      display: inline-grid;
+      width: 1.75rem;
+      min-width: 1.75rem;
+      margin-inline-end: space(1);
+      vertical-align: middle;
+
+      &[disabled] {
+        height: 0;
+        visibility: hidden;
+      }
+
+      &[aria-expanded="false"]::before {
+        rotate: -90deg;
+      }
+
+      &[aria-expanded="false"]:dir(rtl)::before {
+        rotate: 90deg;
+      }
+    }
+  }
+
+  .wui-data .wui-table {
+    :is(.wui-data-drag, .wui-data-end-cell) {
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .wui-data-handle {
+      cursor: grab;
+      touch-action: none;
+
+      &[aria-pressed="true"] {
+        background: var(--wui-tone-soft);
+        cursor: grabbing;
+      }
+
+      &[aria-disabled="true"] {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    }
+
+    tbody tr.wui-data-moving > td {
+      background-color: var(--wui-tone-soft);
+    }
+  }
+
+  // Details the page wrote are there to be opened at any width.
+  .wui-data-expands .wui-table {
+    .wui-data-toggle {
+      display: table-cell;
+    }
+
+    tbody tr.wui-data-detail {
+      display: table-row;
+    }
+
+    .wui-data-toggle [aria-expanded="false"]::before {
+      rotate: -90deg;
+    }
+
+    .wui-data-toggle [aria-expanded="false"]:dir(rtl)::before {
+      rotate: 90deg;
+    }
+  }
+
+  @container wui-data (width >= 44rem) {
+    .wui-data-expands .wui-table tbody tr.wui-data-detail dl {
+      display: none;
+    }
+  }
+
+  @container wui-data (width < 36rem) {
+    .wui-data .wui-table tbody {
+      // A card's extra cells: the handle and the arrow on lines of their own, the buttons at the top, beside its name.
+      tr > td:is(.wui-data-drag, .wui-data-toggle) {
+        justify-content: flex-start;
+        width: auto;
+      }
+
+      tr > td.wui-data-end-cell {
+        justify-content: flex-end;
+        width: auto;
+      }
+
+      // With a row menu there too, they have a line of their own.
+      tr:has(> td.wui-data-actions:not(.wui-data-end-cell)) > td.wui-data-end-cell {
+        grid-column: 1 / -1;
+        grid-row: auto;
+      }
+
+      tr > td.wui-data-node {
+        padding-inline-start: calc(var(--wui-level, 0) * #{space(3)});
+      }
+    }
+
+    // Only where every row is a card: in a table that stays one, the cell under a row must keep its colspan.
+    .wui-data-cards .wui-table tbody {
+      tr.wui-data-group,
+      tr.wui-data-detail {
+        display: block;
+      }
+
+      tr.wui-data-group > td,
+      tr.wui-data-detail > td {
+        display: block;
+        text-align: start;
+      }
+    }
+
+    .wui-data-expands.wui-data-cards .wui-table tbody tr.wui-data-detail {
+      display: block;
+    }
+
+    .wui-data-editable .wui-table tbody td.wui-data-editing {
+      flex-wrap: wrap;
     }
   }
 

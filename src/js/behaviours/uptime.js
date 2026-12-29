@@ -7,7 +7,7 @@
 import { h } from '../shared/dom.js';
 import * as live from '../shared/live.js';
 import { figure, look, watch } from '../shared/picture.js';
-import { language, t } from '../shared/text.js';
+import { clock, language, t } from '../shared/text.js';
 import { say } from '../shared/units.js';
 
 /** The beginning of the minute, hour, day … that is `by` after the one of `date`. */
@@ -75,7 +75,7 @@ export function start(element) {
     if (bar.share === 1) return [t('flowFine')];
     return [bar.share ? say(bar.share, 'share') : t('flowOut'), `${t('flowOutFor')} ${out(i)}`];
   };
-  const title = (i) => begins(i).toLocaleString(language(), TITLE[per]);
+  const title = (i) => begins(i).toLocaleString(language(), { ...TITLE[per], ...clock(element) });
 
   function dress(item, i) {
     const bar = bars[i];

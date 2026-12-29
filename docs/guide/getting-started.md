@@ -7,7 +7,7 @@ start with [CL.WebLogic's getting started](https://github.com/zyntal-com/CL.WebL
 kit needs. In your site's folder:
 
 ```bash
-dotnet add package CodeLogic.WebLogic --version 5.2.37-preview
+dotnet add package CodeLogic.WebLogic --version 5.2.38-preview
 ```
 
 ## 1. Copy the kit into your site

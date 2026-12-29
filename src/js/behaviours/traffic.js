@@ -8,7 +8,7 @@
 import { h } from '../shared/dom.js';
 import * as live from '../shared/live.js';
 import { figure, look, watch } from '../shared/picture.js';
-import { language, t } from '../shared/text.js';
+import { clock, language, t } from '../shared/text.js';
 import { parts, say } from '../shared/units.js';
 import { svg } from '../shared/wrap.js';
 import { numbers } from '../chart/scale.js';
@@ -164,7 +164,7 @@ export function start(element) {
         dots[k].style.setProperty('--at', `${(1 - (edge() - one.at) / span) * 100}%`);
         dots[k].style.setProperty('top', `${(scale.middle + ((k ? 1 : -1) * one[side]) / scale.total) * 100}%`);
       });
-      return { title: new Date(one.at).toLocaleTimeString(language()), lines: SIDES.map((side) => [`${side} wui-icon-${side}`, word[side], say(one[side], kind)]) };
+      return { title: new Date(one.at).toLocaleTimeString(language(), clock(element)), lines: SIDES.map((side) => [`${side} wui-icon-${side}`, word[side], say(one[side], kind)]) };
     },
     begin: () => freeze(true),
     end() {

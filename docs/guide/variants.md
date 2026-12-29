@@ -89,6 +89,10 @@ back. The focus goes on to the next thing that can have it. Without the script t
 - A checkbox or radio button as a button: `<label class="wui-button wui-line"><input type="checkbox">Bold</label>`.
 - `wui-join-down` stands the group, `wui-join-split` draws a line between solid buttons, `data-wui-size="s"` on the group
   sizes all of it, `wui-toolbar` holds several groups. Give each group `role="group"` and a name.
+- A `wui-toolbar` is one stop for Tab; the arrow keys (turned round right to left), Home and End move between its buttons and
+  links. It gets `role="toolbar"`; give it a name with `aria-label`. Text fields, lists, sliders and radio buttons in it keep
+  their own Tab stop, as they need the arrows. When the control that has the stop is hidden, by any means, another takes it;
+  a bar that is taken apart gives every control back the `tabindex` it had. `data-wui="none"` leaves a bar as written.
 
 ## Cards
 

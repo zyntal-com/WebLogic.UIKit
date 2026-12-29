@@ -112,6 +112,23 @@
     border-block-end: var(--wui-box-line) solid var(--wui-line);
     scrollbar-width: none;
 
+    // A row of links that goes on beyond an edge (data-wui="tabs"): that edge fades, and focus stays clear of it.
+    &[data-wui-more] {
+      scroll-padding-inline: 2.5rem;
+    }
+
+    &[data-wui-more="left"] {
+      mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+    }
+
+    &[data-wui-more="right"] {
+      mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+    }
+
+    &[data-wui-more="left right"] {
+      mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+    }
+
     @include when(tabs, pill) {
       width: fit-content;
       padding: 4px;

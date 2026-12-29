@@ -29,6 +29,31 @@
       else root.dataset[key] = target.value;
     }
   });
+  // Zoom in the pair of charts: both show the same part, and a narrow one is filled with finer readings.
+  let passing = false; // a range passed on to the other chart must not come back from it
+  document.addEventListener('wui:range', ({ target, detail }) => {
+    if (passing || !target.closest?.('#zoom-pair')) return;
+    for (const figure of document.querySelectorAll('#zoom-pair figure')) {
+      wui.chart(figure).then((chart) => {
+        if (figure !== target) {
+          passing = true;
+          detail.zoomed ? chart.zoom(detail.from, detail.to) : chart.zoom();
+          passing = false;
+        }
+        if (!detail.zoomed || detail.to - detail.from > 2 * 864e5) return chart.detail(null);
+        // A server would be asked here; these are made up, one every ten minutes.
+        const [name, base, sway, slow] = figure.id === 'z-temp' ? ['temperature', 8, 4, 1.5 / 37] : ['humidity', 70, -14, 6 / 29];
+        const begin = new Date(2026, 11, 1).getTime();
+        const rows = [];
+        for (let at = Math.floor((detail.from - begin) / 6e5); at <= Math.ceil((detail.to - begin) / 6e5); at++) {
+          const hour = at / 6;
+          const value = base + sway * Math.sin(((hour - 9) / 24) * 2 * Math.PI) + slow * (figure.id === 'z-temp' ? 37 * Math.sin(hour / 37) : 29 * Math.sin(hour / 29));
+          rows.push({ time: begin + at * 6e5, [name]: Number((value + Math.sin(hour * Math.PI) * 0.6).toFixed(1)) });
+        }
+        chart.detail(rows.filter((row) => row.time >= begin && row.time <= begin + 14 * 864e5));
+      });
+    }
+  });
   let count = 0;
   document.addEventListener('click', ({ target }) => {
     if (target.closest?.('[data-demo="celebrate"]')) wui.celebrate(target);

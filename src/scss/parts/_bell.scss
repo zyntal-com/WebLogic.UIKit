@@ -116,6 +116,7 @@
     gap: space(3);
     width: 100%;
     height: auto;
+    margin: 0;
     padding: space(3);
     border: 0;
     border-block-end: 1px solid var(--wui-line);
@@ -126,6 +127,11 @@
     text-align: start;
     text-decoration: none;
     cursor: pointer;
+
+    // The class is also the callout's, which brings an icon of its own.
+    &::before {
+      content: none;
+    }
 
     &:hover {
       background: var(--wui-hover);

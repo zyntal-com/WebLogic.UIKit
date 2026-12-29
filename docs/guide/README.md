@@ -3,7 +3,7 @@
 For web developers who build server-rendered sites with [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2). The kit is one
 stylesheet and one script. You write ordinary HTML, and an element says what it is with a class or with `data-wui="…"`.
 
-The kit is an early preview (0.3.1). Names may still change before 1.0.
+The kit is an early preview (0.3.2). Names may still change before 1.0.
 
 ## Start here
 
@@ -42,7 +42,7 @@ Finished pages in the gallery and the demo, under **Dashboards**, **Reading page
 
 - [File browser](folders.md): folders and files from your server
 - [Video and audio](media.md): player, playlist, voice recorder
-- [Documents and signature](documents.md): PDF files, Markdown, signing
+- [Documents and signature](documents.md): PDF files, Markdown, rich text, signing
 - [QR and barcodes](codes.md): drawing codes and reading them with the camera
 
 ## Show and control things
@@ -56,7 +56,7 @@ Finished pages in the gallery and the demo, under **Dashboards**, **Reading page
 ## Looks
 
 - [Themes](themes.md): 16 themes, light and dark, sizes, your own theme, colour scales, dividers
-- [Icons](icons.md): 758 icons, colour, movement, your own SVG
+- [Icons](icons.md): 764 icons, colour, movement, your own SVG
 
 ## See everything at once
 

@@ -16,7 +16,7 @@ async function processor(page, parts = ['TaskDuration']) {
   return async () => (await read()) - from;
 }
 
-for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'layout', 'utilities', 'windows', 'variants', 'content', 'fields']) check(`no console or CSP complaints on /${path}`, path, async () => {});
+for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'layout', 'utilities', 'windows', 'variants', 'content', 'fields', 'forms']) check(`no console or CSP complaints on /${path}`, path, async () => {});
 
 check('contrast of text and controls in all 32 looks', 'sheet', async (page) => {
   const bad = await page.js(`(async () => {
@@ -1132,6 +1132,23 @@ check('guide: repeaters stay whole, passwords stay secret, answers with commas s
   assert.ok(all.includes('Lund, Møller & Co') && !all.includes('hunter2'), all);
 });
 
+check('guide: once sent, nothing is kept again until somebody writes', 'parts', async (page) => {
+  await page.html('<div data-wui="guide" id="kept-guide" data-remember="kept"><form><div class="wui-field"><label for="kk">Name</label><input class="wui-input" id="kk" name="kk"></div><div class="wui-actions"><button>Send</button></div></form></div>');
+  await page.until("document.querySelector('#kept-guide').dataset.wuiReady === ''");
+  const kept = () => page.js("localStorage.getItem('wui-guide-kept')");
+  const change = () => page.js("document.querySelector('#kk').dispatchEvent(new Event('change', { bubbles: true }))");
+  await change();
+  assert.notEqual(await kept(), null);
+  await page.js("document.querySelector('#kept-guide form').dispatchEvent(new CustomEvent('wl:form-success', { bubbles: true }))");
+  await change(); // the page's own doing
+  assert.equal(await kept(), null);
+  await page.js("document.querySelector('[id=kept-guide] .wui-guide-foot .wui-button:not(.wui-plain)').click()");
+  await page.js("(() => { const e = document.querySelector('#kk'); e.closest('section').hidden = false; e.focus(); })()");
+  await page.call('Input.insertText', { text: 'Bo' });
+  await change();
+  assert.match(await kept(), /Bo/);
+});
+
 check('asking for a change: back to what is true, whatever kind of control asked', 'parts', async (page) => {
   await page.js("window.next = []; wui.way('test', (changes, { signal }) => new Promise((resolve, reject) => { next.push({ resolve, reject }); signal.addEventListener('abort', () => reject(signal.reason)); }))");
   await page.html('<div id="asks"><input type="checkbox" name="a1" data-wui-send="test:"><input type="radio" name="a2" value="x" checked data-wui-send="test:"><input type="radio" name="a2" value="y" data-wui-send="test:"><input type="number" name="a3" data-wui-send="test:"><select multiple name="a4" data-wui-send="test:"><option selected>1</option><option selected>2</option><option>3</option></select><button type="button" name="a5" data-wui-ask="open" data-wui-send="test:">Open</button><span data-wui-live="a5">closed</span><button type="button" name="a6" aria-pressed="false" data-wui-send="test:">Fan</button><input type="number" data-wui-live="a7" id="a7" data-wui-send="test:"><meter data-wui-live="m1" value="0.5" id="m1"></meter><span data-wui-live="m2" id="m2">old</span></div>');
@@ -1547,6 +1564,479 @@ check('charts: numbers on heat maps and funnels reach 4.5 to 1 in all looks', 'c
     if (Math.min(...found) < 4.5) weak.push(`${theme} ${scheme} ${type} ${Math.min(...found).toFixed(2)}`);
   }
   assert.deepEqual(weak, []);
+});
+
+// ── Charts: zoom, pan and a shared crosshair ──
+/** make(id, options) puts a chart first on the page and keeps it as window[id]; hourly(n) is n hours from 1 January. */
+const zooming = (page) => page.js(`(() => {
+  window.wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.begin = new Date(2026, 0, 1).getTime();
+  window.HOUR = 36e5;
+  window.hourly = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ time: begin + (from + i) * HOUR, a: (from + i) % 17 }));
+  window.hours = (range) => [(range.from - begin) / HOUR, (range.to - begin) / HOUR].map((v) => Math.round(v * 100) / 100);
+  window.make = async (id, options) => {
+    const f = Object.assign(document.createElement('figure'), { id: id + '-figure' });
+    f.append(Object.assign(document.createElement('figcaption'), { textContent: 'Load ' + id }));
+    document.querySelector('main').prepend(f);
+    window[id] = await wui.chart(f, { animate: 'none', zoom: true, data: hourly(101), ...options });
+    f.scrollIntoView({ block: 'center' });
+    await wait(60);
+    return true;
+  };
+  window.plot = (id) => window[id].plot;
+  window.box = (id) => { const c = window[id], r = c.svg.getBoundingClientRect(), b = c.geometry.box; return { left: r.x + b.left, width: b.right - b.left, y: r.y + (b.top + b.bottom) / 2 }; };
+  window.wheel = (id, part, more) => { const b = box(id); const e = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: b.left + part * b.width, clientY: b.y, ...more }); plot(id).dispatchEvent(e); return e.defaultPrevented; };
+  window.tools = (id) => [...window[id].figure.querySelectorAll('[data-zoom-tool]')].map((t) => t.getAttribute('aria-disabled') === 'true' ? 0 : 1).join('');
+  window.tool = (id, name) => window[id].figure.querySelector('[data-zoom-tool=' + name + ']').click();
+  window.ticks = (id) => [...window[id].figure.querySelectorAll('.wui-chart-axis text')].map((t) => t.textContent);
+  return true;
+})()`);
+
+check('zoom: Ctrl and wheel zoom round the pointer, Shift and wheel move, a wheel alone scrolls the page', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', {})");
+  assert.deepEqual(await page.js('[wheel("c", 0.5, { deltaY: -100 }), wheel("c", 0.5, { deltaY: 100, shiftKey: true }), c.range().zoomed]'), [false, false, false]);
+  const all = await page.js('ticks("c")');
+  assert.equal(await page.js('wheel("c", 0.25, { deltaY: -100, ctrlKey: true })'), true);
+  // 0.8 of 100 hours, and the hour under the pointer (25) has not moved.
+  const zoomed = await page.js('hours(c.range())'); // the pointer stands on whole pixels
+  assert.ok(Math.abs(zoomed[0] - 5) < 0.1 && Math.abs(zoomed[1] - 85) < 0.1, String(zoomed));
+  assert.notDeepEqual(await page.js('ticks("c")'), all);
+  assert.equal(await page.js('wheel("c", 0.5, { deltaY: 40, shiftKey: true })'), true);
+  const moved = await page.js('hours(c.range())');
+  assert.ok(moved[0] > 6 && Math.abs(moved[1] - moved[0] - 80) < 0.1, String(moved));
+  for (let i = 0; i < 12; i++) await page.js('wheel("c", 0.5, { deltaY: 500, metaKey: true })');
+  assert.deepEqual(await page.js('[c.range().zoomed, hours(c.range())]'), [false, [0, 100]]);
+  // As close as three of the distances between neighbours, not closer.
+  for (let i = 0; i < 40; i++) await page.js('wheel("c", 0.5, { deltaY: -500, ctrlKey: true })');
+  assert.deepEqual(await page.js('(() => { const [a, b] = hours(c.range()); return [b - a, tools("c")[0]]; })()'), [3, '0']);
+  // Without zoom the chart takes no wheel at all and has no buttons.
+  await page.js("make('plain', { zoom: false })");
+  assert.deepEqual(await page.js('[wheel("plain", 0.5, { deltaY: -100, ctrlKey: true }), plain.figure.querySelector(".wui-chart-zoom").checkVisibility()]'), [false, false]);
+});
+
+check('zoom: buttons and keys zoom, move and show everything; the arrows take the picture along', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', {})");
+  assert.equal(await page.js('tools("c")'), '10000');
+  await page.js('tool("c", "zoomIn")');
+  assert.deepEqual(await page.js('[hours(c.range()), tools("c")]'), [[25, 75], '11111']);
+  assert.match(await page.js('c.status.textContent'), /^Showing .*2026.* – .*2026/);
+  assert.match(await page.js('plot("c").getAttribute("aria-label")'), /Showing .* – /);
+  await page.js('tool("c", "later")');
+  assert.deepEqual(await page.js('hours(c.range())'), [50, 100]);
+  assert.equal(await page.js('tools("c")'), '11101', 'no further than the last value');
+  await page.js('tool("c", "earlier")');
+  assert.deepEqual(await page.js('hours(c.range())'), [25, 75]);
+  await page.js('tool("c", "resetZoom")');
+  assert.deepEqual(await page.js('[c.range().zoomed, c.status.textContent]'), [false, 'Showing everything']);
+  await page.js('plot("c").focus()');
+  await page.key('+', { code: 'Equal', vk: 187 });
+  assert.deepEqual(await page.js('hours(c.range())'), [25, 75]);
+  await page.key('ArrowRight', { modifiers: 8 });
+  assert.deepEqual(await page.js('hours(c.range())'), [37.5, 87.5]);
+  await page.key('ArrowLeft', { modifiers: 8 });
+  // A step over the edge moves the picture, and Home and End go to the ends of all of it.
+  await page.key('ArrowRight');
+  assert.match(await page.js('c.tip.textContent'), /1:00/);
+  await page.key('End');
+  assert.deepEqual(await page.js('[hours(c.range())[1] > 99, c.tip.hidden, c.data.x.values[c.at] === begin + 100 * HOUR]'), [true, false, true]);
+  await page.key('Home');
+  assert.deepEqual(await page.js('[hours(c.range())[0], c.at]'), [0, 0]);
+  await page.key('0', { code: 'Digit0', vk: 48 });
+  assert.equal(await page.js('c.range().zoomed'), false);
+  await page.key('-', { code: 'Minus', vk: 189 });
+  assert.equal(await page.js('c.range().zoomed'), false);
+});
+
+check('zoom: pulling with the mouse moves what is shown, from right to left too', 'charts', async (page) => {
+  await zooming(page);
+  const mouse = (type, x, y) => page.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  const pull = async (by) => {
+    const b = await page.js('box("c")');
+    const x = b.left + b.width / 2;
+    await mouse('mousePressed', x, b.y);
+    for (const part of [0.5, 1]) await mouse('mouseMoved', x + by * b.width * part, b.y);
+    await mouse('mouseReleased', x + by * b.width, b.y);
+    return page.js('hours(c.range())');
+  };
+  await page.js("make('c', {})");
+  assert.deepEqual(await pull(0.2), [0, 100], 'nothing to move while all is shown');
+  await page.js('c.zoom(begin + 25 * HOUR, begin + 75 * HOUR)');
+  assert.deepEqual(await pull(0.2), [15, 65]);
+  assert.deepEqual(await page.js('[c.tip.hidden, c.gesture]'), [true, false]);
+  await page.js("document.documentElement.dir = 'rtl'; c.zoom(); c.zoom(begin + 25 * HOUR, begin + 75 * HOUR)");
+  await page.js('c.draw()');
+  assert.deepEqual(await pull(0.2), [35, 85]);
+  await page.js('plot("c").focus()');
+  await page.key('ArrowLeft', { modifiers: 8 });
+  assert.deepEqual(await page.js('hours(c.range())'), [47.5, 97.5], 'left is later');
+  await page.js("document.documentElement.dir = ''");
+});
+
+check('zoom: two fingers pinch and one moves, on a phone 360 px wide, in every look', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', {})");
+  const touch = (type, ...points) => page.call('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  const b = await page.js('box("c")');
+  const at = (part) => [b.left + part * b.width, b.y];
+  await touch('touchStart', at(0.4));
+  await touch('touchStart', at(0.4), at(0.6));
+  for (const spread of [0.15, 0.2]) await touch('touchMove', at(0.5 - spread), at(0.5 + spread));
+  await touch('touchEnd');
+  const pinched = await page.js('hours(c.range())');
+  assert.ok(Math.abs(pinched[0] - 25) < 2 && Math.abs(pinched[1] - 75) < 2, `twice as far apart is half as much: ${pinched}`);
+  await touch('touchStart', at(0.5));
+  for (const part of [0.6, 0.7]) await touch('touchMove', at(part));
+  await touch('touchEnd');
+  const pulled = await page.js('hours(c.range())');
+  assert.ok(pulled[0] < pinched[0] - 5 && Math.abs(pulled[1] - pulled[0] - (pinched[1] - pinched[0])) < 0.1, `${pinched} then ${pulled}`);
+  const bad = await page.js(`(async () => { const bad = []; for (const dir of ['ltr', 'rtl']) for (const scheme of ['light', 'dark']) for (const theme of ${JSON.stringify(THEMES)}) {
+    Object.assign(document.documentElement, { dir }); Object.assign(document.documentElement.dataset, { wuiTheme: theme, wuiScheme: scheme });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const frame = c.figure.getBoundingClientRect();
+    if (document.documentElement.scrollWidth > innerWidth || [...c.figure.querySelectorAll('.wui-chart-head .wui-tool')].some((t) => { const r = t.getBoundingClientRect(); return !r.width || r.left < frame.left - 12 || r.right > frame.right + 12; })) bad.push(theme + ' ' + scheme + ' ' + dir);
+  } return bad; })()`);
+  assert.deepEqual(bad, []);
+}, { width: 360, height: 800, touch: true });
+
+check('zoom: range(), zoom() and wui:range; finer rows are drawn where they are, and the table says all of it', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', {})");
+  await page.js("window.told = []; c.figure.addEventListener('wui:range', (e) => told.push(e.detail))");
+  await page.js("c.zoom('2026-01-02T00:00', new Date(begin + 34 * HOUR))");
+  await page.until('told.length === 1');
+  assert.deepEqual(await page.js('[hours(told[0]), told[0].zoomed, told[0].kind, hours(c.range())]'), [[24, 34], true, 'date', [24, 34]]);
+  const dots = () => page.js('plot("c").querySelector(".wui-chart-marks .line").getAttribute("d").split("L").length');
+  assert.equal(await dots(), 13, 'the eleven in the picture and one on each side');
+  await page.js('c.detail(Array.from({ length: 101 }, (_, i) => ({ time: begin + 24 * HOUR + i * 6 * 6e4, a: 5 })))');
+  await page.until('plot("c").querySelector(".wui-chart-marks .line").getAttribute("d").split("L").length > 90');
+  // Now it can be looked at more closely than the rows from the start allowed.
+  for (let i = 0; i < 20; i++) await page.js('c.zoomBy(0.5)');
+  assert.deepEqual(await page.js('(() => { const [a, b] = hours(c.range()); return Math.round((b - a) * 10) / 10; })()'), 0.3);
+  await page.js('c.showTable(true)');
+  assert.equal(await page.js('c.table.querySelectorAll("tbody tr").length'), 101 - 11 + 101, 'the rows from the start outside the finer ones, and those');
+  assert.equal(await page.js('c.figure.querySelector(".wui-chart-zoom").checkVisibility()'), false);
+  await page.js('c.showTable(false); c.zoom(begin, begin + 80 * HOUR)');
+  await page.until('plot("c").querySelector(".wui-chart-marks .line").getAttribute("d").split("L").length === 82');
+  await page.js('told.length = 0; c.zoom(); c.showTable(true)');
+  assert.deepEqual(await page.js('[told.length, told[0].zoomed, hours(told[0])]'), [1, false, [0, 100]], 'zoom() from code is told at once');
+  assert.equal(await page.js('c.table.querySelectorAll("tbody tr").length'), 191, 'also while it is not zoomed');
+  await page.js('c.detail(null)');
+  assert.equal(await page.js('c.table.querySelectorAll("tbody tr").length'), 101);
+  await page.js('c.zoom(); c.zoom()');
+  await sleep(250);
+  assert.equal(await page.js('told.length'), 1, 'nothing is told that has not changed');
+  // A wheel turns in many steps: they are told once, when it rests.
+  await page.js('told.length = 0; for (let i = 0; i < 5; i++) c.zoomBy(0.8)');
+  assert.equal(await page.js('told.length'), 0);
+  await page.until('told.length === 1');
+});
+
+check('zoom: new and live values leave the zoom where it is, or follow the newest', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', {})");
+  await page.js('c.zoom(begin + 20 * HOUR, begin + 40 * HOUR)');
+  await page.js('c.push(hourly(1, 101)[0])');
+  assert.deepEqual(await page.js('hours(c.range())'), [20, 40]);
+  await page.js('c.update(hourly(110))');
+  assert.deepEqual(await page.js('hours(c.range())'), [20, 40]);
+  await page.js('c.zoom(begin + 89 * HOUR, begin + 109 * HOUR)');
+  await page.js('c.push(hourly(1, 110)[0])');
+  assert.deepEqual(await page.js('hours(c.range())'), [90, 110]);
+  await page.js('for (let i = 111; i < 121; i++) c.push(hourly(1, i)[0], { keep: 100 })');
+  assert.deepEqual(await page.js('hours(c.range())'), [100, 120]);
+  await page.js('c.update(hourly(300))');
+  assert.deepEqual(await page.js('hours(c.range())'), [279, 299]);
+  await page.js('c.zoom(begin + 20 * HOUR, begin + 40 * HOUR); c.update(hourly(50, 1000))');
+  assert.equal(await page.js('c.range().zoomed'), false, 'nothing of what was looked at is left');
+});
+
+check('zoom: bars, candles, names and points', 'charts', async (page) => {
+  await zooming(page);
+  const names = Array.from({ length: 40 }, (_, i) => ({ n: `N${i}`, a: i === 0 ? 1000 : i }));
+  await page.js(`make('c', { type: 'bar', data: ${JSON.stringify(names)} })`);
+  const bars = () => page.js('plot("c").querySelectorAll(".wui-chart-marks path[data-i]").length');
+  await page.js('c.zoom("N10", "N19")');
+  assert.deepEqual(await page.js('[c.range().from, c.range().to]'), ['N10', 'N19']);
+  assert.equal(await bars(), 12, 'ten in the picture and one on each side');
+  assert.ok(await page.js('!ticks("c").includes("1,000") && !ticks("c").includes("N0") && ticks("c").includes("N10")'), 'the scale fits what is shown');
+  await page.js('c.tableButton.click()');
+  assert.equal(await page.js('c.table.querySelectorAll("tbody tr").length'), 40);
+  await page.js("make('d', { type: 'candle', data: hourly(60).map((row) => ({ day: row.time, open: 1, high: 3, low: 0, close: 2 })) })");
+  await page.js('d.zoom(begin + 10 * HOUR, begin + 19 * HOUR)');
+  assert.deepEqual(await page.js('[hours(d.range()), plot("d").querySelectorAll(".candle").length]'), [[10, 19], 12]);
+  await page.js("make('e', { type: 'scatter', data: Array.from({ length: 50 }, (_, i) => ({ x: i, y: i * 2 })) })");
+  await page.js('e.zoom(10, 20)');
+  assert.deepEqual(await page.js('[e.range().from, e.range().to, plot("e").querySelectorAll(".wui-chart-marks > g").length]'), [10, 20, 11]);
+  for (const type of ['pie', 'radar', 'funnel', 'heat']) {
+    await page.js(`make('f', { type: '${type}', data: hourly(20) })`);
+    assert.equal(await page.js('f.figure.querySelector(".wui-chart-zoom").checkVisibility()'), false, type);
+  }
+});
+
+check('a shared crosshair: charts of one group show the same time, by pointer and by keys', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("make('c', { sync: 'g', zoom: false })");
+  await page.js("make('d', { sync: 'g', zoom: false, data: hourly(51, 25).reverse() })");
+  await page.js("make('e', { sync: 'other', zoom: false })");
+  await page.js("window.points = 0; document.addEventListener('wui:point', () => points++)");
+  const shown = () => page.js('[c, d, e].map((one) => one.tip.hidden ? null : one.tip.querySelector("p").textContent)');
+  await page.js('c.point(30)');
+  const [mine, theirs, other] = await shown();
+  assert.equal(theirs, mine);
+  assert.deepEqual([other, await page.js('points')], [null, 1]);
+  await page.js('c.point(5)');
+  assert.deepEqual((await shown()).slice(1), [null, null], 'a time the other one does not have');
+  await page.js('plot("d").focus()');
+  await page.key('End');
+  const [first, second] = await shown();
+  assert.ok(second && first === second, `${first} / ${second}`);
+  await page.key('Escape');
+  assert.deepEqual(await shown(), [null, null, null]);
+  await page.js('c.point(30); d.draw(); c.draw()');
+  assert.ok((await shown())[1], 'a redraw keeps both');
+  await page.js('c.leave()');
+  assert.deepEqual(await shown(), [null, null, null]);
+});
+
+check('zoom: names that repeat stay where they are, and small steps of a pad add up', 'charts', async (page) => {
+  await zooming(page);
+  await page.js(`(async () => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    await make('c', { type: 'bar', data: Array.from({ length: 21 }, (_, i) => ({ day: days[i % 7], v: i + 1 })) });
+    await make('d', { type: 'bar', data: Array.from({ length: 16 }, (_, i) => ({ name: 'N' + i, v: i + 1 })) });
+    window.shown = (chart) => { const now = chart.window(); return [now.low, now.high]; };
+  })()`);
+  await page.js('c.zoomBy(3 / 21, 0.95)');
+  assert.deepEqual(await page.js('shown(c)'), [17, 20]);
+  await page.js('c.zoom(); c.zoomBy(0.5, 0.9)');
+  const [low, high] = await page.js('shown(c)');
+  assert.ok(low >= 9 && high >= 19, `${low} to ${high}`);
+  // More than one week: the last name is the one near the other end, not the first of that name.
+  await page.js('c.zoom(); c.zoomBy(10 / 21, 0)');
+  assert.deepEqual(await page.js('shown(c)'), [0, 10]);
+  await page.js('c.panBy(1)');
+  assert.deepEqual(await page.js('shown(c)'), [10, 20]);
+  await page.js('c.showTable(true); c.showTable(false)');
+
+  await page.js('d.zoom("N2", "N11")');
+  await page.js('for (let i = 0; i < 60; i++) d.zoomBy(Math.exp(-0.03), 0.5)');
+  assert.equal(await page.js('shown(d)[1] - shown(d)[0]'), 3, 'sixty small steps closer');
+  await page.js('for (let i = 0; i < 60; i++) d.zoomBy(Math.exp(0.03), 0.5)');
+  assert.ok(await page.js('!d.range().zoomed || shown(d)[1] - shown(d)[0] >= 10'), 'and back out');
+  await page.js('d.zoom(); for (let i = 0; i < 12; i++) d.zoomBy(Math.exp(-0.03), 0.5)');
+  assert.equal(await page.js('d.range().zoomed'), true, 'small steps from the whole chart');
+  await page.js('d.zoom("N0", "N9"); for (let i = 0; i < 100; i++) d.panBy(0.005)');
+  assert.deepEqual(await page.js('shown(d)'), [5, 15]);
+  // A step from code starts again from what is shown.
+  await page.js('d.panBy(0.02); d.zoom("N2", "N11"); d.panBy(0.04)');
+  assert.deepEqual(await page.js('shown(d)'), [2, 12]);
+});
+
+check('zoom: keys in an empty window, rows that push it out, no data, and a bridge over a long gap', 'charts', async (page) => {
+  await zooming(page);
+  await page.js(`(async () => {
+    await make('c'); await make('d');
+    await make('e', { type: 'scatter', data: [0, 1, 2, 9, 1000, 1001, 1009].map((x) => ({ x, y: x % 10 })) });
+    window.failed = [];
+    addEventListener('error', (event) => failed.push(event.message));
+    window.press = (chart, key) => chart.plot.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  })()`);
+  await page.js("e.zoom(400, 600); for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End', 'PageDown']) press(e, key)");
+  assert.deepEqual(await page.js('[failed, e.range().zoomed]'), [[], true]);
+
+  await page.js("window.told = []; c.figure.addEventListener('wui:range', (e) => told.push(e.detail.zoomed)); c.zoom(begin + 12 * HOUR, begin + 22 * HOUR)");
+  await page.js('for (let i = 101; i < 180; i++) c.push({ time: begin + i * HOUR, a: i }, { keep: 60 })');
+  assert.deepEqual(await page.js('[told, c.view, c.range().zoomed]'), [[true, false], null, false]);
+  await page.js("told.length = 0; c.zoom(begin + 130 * HOUR, begin + 140 * HOUR); c.update(hourly(20))");
+  assert.deepEqual(await page.js('[told, c.view]'), [[true, false], null], 'also with new data');
+
+  await page.js('d.zoom(begin + 10 * HOUR, begin + 40 * HOUR)');
+  assert.equal(await page.js("d.figure.classList.contains('wui-zoomed')"), true);
+  await page.js('d.update([])');
+  assert.equal(await page.js("d.figure.matches('.wui-zoomed, .wui-zoomable')"), false);
+
+  await page.js("(async () => { await make('f', { gaps: 'bridge', data: hourly(101).map((row, i) => (i >= 20 && i < 60 ? { ...row, a: null } : row)) }); f.zoom(begin + 30 * HOUR, begin + 45 * HOUR); })()");
+  assert.equal(await page.js("f.figure.querySelectorAll('.bridge').length"), 1);
+});
+
+check('charts: the shared crosshair stays on the same value while rows arrive', 'charts', async (page) => {
+  await zooming(page);
+  await page.js("(async () => { await make('c', { sync: 'live', zoom: false, data: hourly(20) }); await make('d', { sync: 'live', zoom: false, data: hourly(20) }); })()");
+  await page.js(`(() => {
+    window.read = (chart) => (chart.tip.hidden ? null : chart.tip.querySelector('p').textContent);
+    c.point(5);
+  })()`);
+  const first = await page.js('read(c)');
+  assert.equal(await page.js('read(d)'), first);
+  await page.js('d.push({ time: begin + 20 * HOUR, a: 3 }, { keep: 20 })');
+  await page.js('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  assert.deepEqual(await page.js('[read(c), read(d)]'), [first, first], 'rows that move the other chart');
+  await page.js('c.push({ time: begin + 20 * HOUR, a: 3 }, { keep: 20 })');
+  await page.js('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  const moved = await page.js('read(c)');
+  assert.notEqual(moved, first);
+  assert.equal(await page.js('read(d)'), moved, 'rows that move the chart that is read');
+  await page.js('c.leave(); d.draw()');
+  assert.deepEqual(await page.js('[read(c), read(d)]'), [null, null]);
+});
+
+check('charts: a range passed to a chart with less data does not come back', 'charts', async (page) => {
+  await page.until("!!document.querySelector('#z-temp .wui-chart-zoom') && !!document.querySelector('#z-damp .wui-chart-zoom')");
+  await page.js(`(async () => {
+    window.a = await wui.chart(document.querySelector('#z-temp'));
+    window.b = await wui.chart(document.querySelector('#z-damp'));
+    b.update(Array.from({ length: 96 }, (_, i) => ({ time: new Date(2026, 11, 10).getTime() + i * 36e5, humidity: 60 + (i % 9) })));
+    a.zoom('2026-12-09T00:00', '2026-12-11T00:00');
+  })()`);
+  await page.js('new Promise((done) => setTimeout(done, 400))');
+  assert.deepEqual(await page.js("[a.range().from === new Date(2026, 11, 9).getTime(), b.range().zoomed]"), [true, true]);
+});
+
+check('charts: the pair in the gallery zooms together and fetches finer readings', 'charts', async (page) => {
+  await page.until("!!document.querySelector('#z-temp .wui-chart-zoom') && !!document.querySelector('#z-damp .wui-chart-zoom')");
+  await page.js("(async () => { window.a = await wui.chart(document.querySelector('#z-temp')); window.b = await wui.chart(document.querySelector('#z-damp')); a.zoom('2026-12-05T00:00', '2026-12-06T00:00'); })()");
+  await page.until('b.range().zoomed && b.range().from === a.range().from && a.whole.x.values.length > a.over.x.values.length && b.whole.x.values.length > b.over.x.values.length');
+  await page.js('a.zoom()');
+  await page.until('!b.range().zoomed');
+});
+
+// ── Charts: very many points ──
+/** many(n) is n minutes from 1 January with noise; spikes(n) puts one high and one low value among them. Steady noise, the same each run. */
+const crowds = async (page) => {
+  await zooming(page);
+  await page.js(`(() => {
+    let seed = 1;
+    window.noise = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    window.many = (n) => Array.from({ length: n }, (_, i) => ({ time: begin + i * 6e4, a: Math.round((50 + Math.sin(i / 3000) * 20 + noise() * 10) * 100) / 100 }));
+    window.spikes = (n) => { const rows = many(n); rows[Math.round(n * 0.3)].a = 200; rows[Math.round(n * 0.7)].a = -100; return rows; };
+    window.dots = (n) => Array.from({ length: n }, (_, i) => ({ x: Math.round(noise() * 1e5) / 100, y: Math.round(noise() * 1e5) / 100, group: i % 100 ? 'common' : 'rare' }));
+    /** The corners of the drawn paths, as [x, y]. */
+    window.corners = (c, what = '.line') => [...c.plot.querySelectorAll('.wui-chart-marks ' + what)].map((p) => [...p.getAttribute('d').matchAll(/(-?[\\d.]+),(-?[\\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+    return true;
+  })()`);
+};
+
+check('very many points: a line draws what a screen can show, keeps the highest and lowest, and reads every one', 'charts', async (page) => {
+  await crowds(page);
+  await page.js("make('c', { data: spikes(100000), points: true })");
+  const [count, width, top, bottom, box, symbols] = await page.js('(() => { const all = corners(c)[0]; const ys = all.map((p) => p[1]); const b = c.geometry.box; return [all.length, b.right - b.left, Math.min(...ys), Math.max(...ys), [b.top, b.bottom], c.plot.querySelectorAll(".wui-chart-marks .dot").length]; })()');
+  assert.ok(count > width && count <= 4 * (width + 2), `${count} corners for ${width} pixels`);
+  // The two single values stand out as far as they should: the scale runs from -100 to 200.
+  assert.ok(Math.abs(top - box[0]) < 1 && Math.abs(bottom - box[1]) < 1, `${top} ${bottom} in ${box}`);
+  assert.equal(symbols, 0, 'no mark on every point');
+  // The pointer on the spike reads the spike, not one of the hundred values beside it.
+  const spike = await page.js('(() => { const r = c.svg.getBoundingClientRect(), b = c.geometry.box; return [r.x + b.left + (30000 / 99999) * (b.right - b.left), r.y + b.top + 2]; })()');
+  await page.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: spike[0], y: spike[1] });
+  assert.deepEqual(await page.js('[c.at, c.tip.querySelector("strong").textContent]'), [30000, '200.00']);
+  await page.js('c.leave(); plot("c").focus()');
+  await page.key('Home');
+  await page.key('ArrowRight');
+  assert.equal(await page.js('c.at'), 1, 'the keys step through the values, not through what is drawn');
+  // Close up there is room for every value again, with its mark.
+  await page.js('c.zoom(begin + 500 * 6e4, begin + 599 * 6e4)');
+  assert.deepEqual(await page.js('[corners(c)[0].length, c.plot.querySelectorAll(".wui-chart-marks .dot").length]'), [102, 102]);
+});
+
+check('very many points: piles stay closed, bands and gaps stay, in one element of each', 'charts', async (page) => {
+  await crowds(page);
+  await page.js("make('c', { type: 'area', stack: true, data: many(20000).map((row) => ({ time: row.time, a: row.a, b: Math.round(noise() * 4000) / 100 })) })");
+  // The foot of the upper area is the top of the lower one, corner for corner.
+  const gap = await page.js(`(() => { const [lower, upper] = corners(c, '.line'); const [, fill] = corners(c, '.fill'); const foot = fill.slice(upper.length).reverse();
+    return [lower.length, foot.length, foot.filter((p, i) => String(p) !== String(lower[i])).length]; })()`);
+  assert.ok(gap[0] > 500 && gap[0] === gap[1] && gap[2] === 0, String(gap));
+  // Holes: thousands of stretches, one path for them and one for the bridges; a value on its own is still drawn.
+  await page.js("make('d', { gaps: 'bridge', data: many(20000).map((row, i) => (i % 5 === 4 || (i > 9000 && i < 11000 && i !== 10000) ? { ...row, a: null } : row)) })");
+  assert.deepEqual(await page.js('["line:not(.bridge)", "bridge"].map((one) => d.plot.querySelectorAll(".wui-chart-marks ." + one).length)'), [1, 1]);
+  assert.match(await page.js('d.plot.querySelector(".wui-chart-marks .line:not(.bridge)").getAttribute("d")'), /M[\d.]+,[\d.]+h0/);
+  assert.equal(await page.js('getComputedStyle(d.plot.querySelector(".dense .line")).strokeLinecap'), 'round');
+  // A band from low to high keeps the ends of both edges.
+  await page.js("make('e', { type: 'range', data: many(20000).map((row, i) => ({ time: row.time, low: i === 7000 ? -100 : row.a - 30, high: row.a })) })");
+  assert.ok(await page.js('(() => { const ys = corners(e, ".fill")[0].map((p) => p[1]); return Math.abs(Math.max(...ys) - e.geometry.box.bottom) < 1 && ys.length < 9000; })()'), 'the lowest of the low edge is drawn');
+});
+
+check('very many points: a scatter is one path a group, the far one stays, and all can be read', 'charts', async (page) => {
+  await crowds(page);
+  await page.js("make('c', { type: 'scatter', data: [...dots(100000), { x: 1500, y: 1500, group: 'common' }] })");
+  assert.ok(await page.js('c.plot.querySelectorAll(".wui-chart-marks *").length') <= 4);
+  assert.deepEqual(await page.js('[...c.plot.querySelectorAll(".wui-chart-marks > g")].map((g) => g.getAttribute("class"))'), ['wui-c2 dense', 'wui-c1 dense'], 'the smaller group on top');
+  const far = await page.js('(() => { const r = c.svg.getBoundingClientRect(), a = c.geometry.anchor(100000); return [r.x + a.x - 5, r.y + a.y]; })()');
+  await page.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: far[0], y: far[1] });
+  assert.deepEqual(await page.js('[c.at, [...c.tip.querySelectorAll("strong")].map((s) => s.textContent)]'), [100000, ['1,500.00', '1,500.00']]);
+  await page.js('plot("c").focus()');
+  await page.key('Home');
+  await page.key('ArrowRight');
+  assert.deepEqual(await page.js('[c.at, c.geometry.n, c.tip.querySelectorAll("li").length]'), [1, 100001, 2]);
+  // The legend switches a group off; few enough, and every point is an element of its own.
+  await page.js('c.legend.querySelector("button:last-child").click()');
+  assert.equal(await page.js('c.plot.querySelectorAll(".wui-chart-marks > g").length'), 1000);
+});
+
+check('very many points: the table lists a thousand rows, says so, and follows the zoom, also in Danish', 'charts', async (page) => {
+  await crowds(page);
+  await page.js("make('c', { data: many(100000) })");
+  await page.js('c.tableButton.click()');
+  const table = () => page.js('[c.table.querySelectorAll("tbody tr").length, c.table.querySelector("caption")?.textContent, c.table.querySelector("tbody td").textContent]');
+  const first = await table();
+  assert.deepEqual(first.slice(0, 2), [1000, '1,000 of 100,000 rows are listed. Zoom in on the chart to choose which.']);
+  await page.js('c.zoom(begin + 5000 * 6e4, begin + 6999 * 6e4)');
+  assert.equal(Number((await table())[2]), await page.js('c.data.series[0].values[5000]'));
+  await page.js("document.documentElement.lang = 'da'; c.fillTable()");
+  assert.equal((await table())[1], '1.000 af 100.000 rækker er med. Zoom ind i diagrammet for at vælge hvilke.');
+  await page.js("document.documentElement.lang = 'en'; make('d', { type: 'scatter', zoom: false, data: dots(3000) })");
+  await page.js('d.tableButton.click()');
+  assert.deepEqual(await page.js('[d.table.querySelectorAll("tbody tr").length, d.table.querySelector("caption").textContent]'), [1000, '1,000 of 3,000 rows are listed.']);
+  await page.js('d.update(dots(1000))');
+  assert.deepEqual(await page.js('[d.table.querySelectorAll("tbody tr").length, d.table.querySelector("caption")]'), [1000, null]);
+});
+
+check('very many points: on a sharp phone screen, 360 px wide, in every look and direction, and after a new size', 'charts', async (page) => {
+  await crowds(page);
+  await page.js("make('c', { data: many(50000) })");
+  await page.js("make('d', { type: 'scatter', data: dots(50000) })");
+  const [count, width] = await page.js('[corners(c)[0].length, c.geometry.box.right - c.geometry.box.left]');
+  // Two columns to a pixel, however sharp the screen is.
+  assert.ok(count > 4 * width && count <= 8 * (width + 2), `${count} corners for ${width} pixels`);
+  const bad = await page.js(`(async () => { const bad = []; const probe = document.createElement('i'); c.plot.append(probe);
+    for (const dir of ['ltr', 'rtl']) for (const scheme of ['light', 'dark']) for (const theme of ${JSON.stringify(THEMES)}) {
+      Object.assign(document.documentElement, { dir }); Object.assign(document.documentElement.dataset, { wuiTheme: theme, wuiScheme: scheme });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      probe.style.setProperty('color', 'var(--wui-c1)');
+      const want = getComputedStyle(probe).color;
+      const line = c.plot.querySelector('.dense .line'), dot = d.plot.querySelector('.dense .dots');
+      const xs = corners(c)[0].map((p) => p[0]);
+      if (document.documentElement.scrollWidth > innerWidth || getComputedStyle(line).stroke !== want || !getComputedStyle(dot).stroke.match(/rgb|ok|color/) || (xs[0] > xs.at(-1)) !== (dir === 'rtl')) bad.push(theme + ' ' + scheme + ' ' + dir);
+    } return bad; })()`);
+  assert.deepEqual(bad, []);
+  await page.js("c.figure.style.setProperty('max-width', '200px')");
+  await page.until('corners(c)[0].length <= 8 * (c.geometry.box.right - c.geometry.box.left + 2) && c.width === 200');
+}, { width: 360, height: 800, touch: true, scale: 3 });
+
+check('very many points: 100,000 are drawn, and drawn again, in a generous time', 'charts', async (page) => {
+  await crowds(page);
+  await page.js('window.lines = many(100000); window.spots = dots(100000); window.words = lines.map((row, i) => ({ n: `N${i}`, a: row.a }))');
+  const notes = [];
+  for (const [name, type, data] of [['line', 'line', 'lines'], ['area', 'area', 'lines'], ['scatter', 'scatter', 'spots'], ['names', 'line', 'words']]) {
+    const times = [];
+    for (const run of [`make('${name}', { type: '${type}', data: ${data} })`, `(${name}.zoomBy(0.8), ${name}.zoom(), ${name}.draw())`]) {
+      const used = await processor(page);
+      await page.js(run);
+      await page.js('new Promise((r) => requestAnimationFrame(() => setTimeout(r)))');
+      times.push(await used()); // of the page's own thread: other work on the machine does not count
+    }
+    assert.ok(times[0] < 1500 && times[1] < 1500, `${name}: ${times.map((ms) => ms.toFixed(0))} ms`);
+    notes.push(`${name} ${times[0].toFixed(0)}+${times[1].toFixed(0)}`);
+    await page.js(`${name}.destroy(); ${name}.figure.remove()`);
+  }
+  return `ms of work, first + three redraws: ${notes.join(', ')}`;
+});
+
+check('charts: the examples with very many points in the gallery are filled when they come near', 'charts', async (page) => {
+  assert.equal(await page.js("document.querySelectorAll('#many-line .wui-chart-marks path, #many-dots .wui-chart-marks path').length"), 0, 'not before');
+  await page.js("document.querySelector('#many-line').scrollIntoView()");
+  await page.until("!!document.querySelector('#many-line .dense .line') && !!document.querySelector('#many-dots .dense .dots')");
+  assert.deepEqual(await page.js("(async () => { const [a, b] = await Promise.all(['#many-line', '#many-dots'].map((one) => wui.chart(document.querySelector(one)))); return [a.data.x.values.length, b.points.length]; })()"), [50000, 20000]);
 });
 
 // A network map stands still and is complete: every node has its place.
@@ -3275,7 +3765,8 @@ check('folders: keyboard opens, goes back, selects, and Escape lets go', 'folder
 
 check('folders: the folder is in the address, and Back goes back', 'folders#files=/Pictures/Products', async (page) => {
   await page.until(`${item('Oak table.svg')} !== null`);
-  assert.equal(await page.js("document.querySelector('#files [role=treeitem][aria-selected=true]').dataset.path"), '/Pictures/Products');
+  // The tree has its own answer to wait for: on a slow machine it comes after the list.
+  await page.until("document.querySelector('#files [role=treeitem][aria-selected=true]')?.dataset.path === '/Pictures/Products'");
   await page.click('#files .wui-explorer-crumbs li:first-child button');
   await page.until(`${item('Documents')} !== null && location.hash === ''`);
   await page.js('history.back()');
@@ -3685,7 +4176,7 @@ check('signature: the server takes a drawn one and a finger draws without scroll
 
 check('documents without JavaScript: a link, readable text and a field for the name', 'documents', async (page) => {
   assert.ok(await page.js("!document.querySelector('[data-wui-ready], .wui-pdf, .wui-signature, .wui-md')"));
-  assert.ok(await page.js("document.querySelector('a[href$=\"price-list.pdf\"]').checkVisibility() && document.querySelector('textarea[name=description]').checkVisibility() && document.querySelector('input[name=signature]').checkVisibility()"));
+  assert.ok(await page.js("document.querySelector('a[href$=\"price-list.pdf\"]').checkVisibility() && document.querySelector('textarea[name=description]').checkVisibility() && document.querySelector('textarea[name=Story]').checkVisibility() && document.querySelector('textarea[name=note]').checkVisibility() && !document.querySelector('.wui-rich') && document.querySelector('input[name=signature]').checkVisibility()"));
 }, { script: false });
 
 check('320 px wide: /documents fits in all themes, also right to left', 'documents?dir=rtl', async (page) => {
@@ -3693,6 +4184,495 @@ check('320 px wide: /documents fits in all themes, also right to left', 'documen
   const wide = await page.js(`(() => { const r = []; for (const t of ${JSON.stringify(THEMES)}) { document.documentElement.dataset.wuiTheme = t; if (document.documentElement.scrollWidth > innerWidth) r.push(t + ' ' + document.documentElement.scrollWidth + ': ' + [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().left < -1).slice(0, 4).map((e) => e.className || e.tagName).join(' | ')); } return r; })()`);
   assert.deepEqual(wide, []);
 }, { width: 320, height: 700, touch: true });
+}
+
+// ── rich text ──
+{
+// data-wui="richtext" and textarea[data-wl-richtext].
+const R = "document.querySelector('#r')";
+const BOX = "document.querySelector('#r').previousElementSibling";
+const SURFACE = "document.querySelector('#r').previousElementSibling.querySelector('.wui-rich-surface')";
+const value = (page) => page.js(`${R}.value`);
+const html = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const BACKSPACE = { vk: 8 };
+const DELETE = { vk: 46 };
+
+/** An editor of its own at the top of the page, with helpers in the page: put(text) and pick(text, from, to). */
+async function rich(page, content = '', attributes = 'data-wui="richtext"') {
+  await page.html(`<div id="rich-test"><button type="button" id="before">Before</button><label for="r">Body</label><textarea class="wui-input" id="r" name="r" ${attributes}>${html(content)}</textarea><button type="button" id="after">After</button></div>`);
+  await page.until(`${R}.dataset.wuiReady === ''`);
+  await page.js(`
+    window.put = (text) => { const a = ${R}; a.value = text; wui.refresh(); };
+    window.pick = (text, from = 0, to = from, other = text) => {
+      const surface = ${SURFACE};
+      const find = (wanted) => { const walk = document.createTreeWalker(surface, 4); for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.data.includes(wanted)) return [n, n.data.indexOf(wanted)]; throw new Error('no text ' + wanted); };
+      const [a, i] = find(text), [b, j] = find(other);
+      surface.focus();
+      getSelection().setBaseAndExtent(a, i + from, b, j + to);
+    };`);
+}
+const press = (page, does) => page.js(`${BOX}.querySelector('[data-do="${does}"]').click()`);
+const style = (page, block) => page.js(`(() => { const s = ${BOX}.querySelector('select'); s.value = '${block}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+// A sign's character code is another key to Chrome ('.' is Delete), so only letters, digits and space bring one.
+const type = async (page, text) => { for (const letter of text) await page.key(letter, letter.length > 1 || /[a-z0-9 ]/i.test(letter) ? {} : { vk: 0 }); };
+const paste = (page, formats) => page.js(`(() => { const data = new DataTransfer(); for (const [kind, text] of Object.entries(${JSON.stringify(formats)})) data.setData(kind, text); ${SURFACE}.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })); })()`);
+const load = (page, content) => page.js(`put(${JSON.stringify(content)})`);
+
+check('rich text: WebLogic\'s textarea gets the editor by itself; data-wui="none" leaves it', 'setup', async (page) => {
+  await rich(page, '<p>Hello</p>', 'data-wl-richtext');
+  assert.equal(await page.js(`${SURFACE}.textContent`), 'Hello');
+  assert.equal(await page.js(`${SURFACE}.getAttribute('role') + ' ' + ${SURFACE}.getAttribute('aria-multiline') + ' ' + document.getElementById(${SURFACE}.getAttribute('aria-labelledby')).textContent`), 'textbox true Body');
+  await page.js("document.querySelector('label[for=r]').click()");
+  assert.ok(await page.js(`document.activeElement === ${SURFACE}`), 'the label leads into the editor');
+  const before = await page.js('wui.running()');
+  await page.js("document.querySelector('main').append(Object.assign(document.createElement('div'), { id: 'more' }))");
+  await page.js("(() => { for (const [id, wui] of [['off', 'none'], ['later', null]]) { const a = document.createElement('textarea'); a.id = id; a.setAttribute('data-wl-richtext', ''); if (wui) a.dataset.wui = wui; document.querySelector('#more').append(a); } })()");
+  await page.until("document.querySelector('#later').dataset.wuiReady === ''");
+  assert.deepEqual(await page.js("[wui.running(), document.querySelector('#off').previousElementSibling, document.querySelector('#off').dataset.wuiReady === undefined]"), [before + 1, null, true]);
+  await page.js("document.querySelector('#later').dataset.wui = 'none'");
+  await page.until("!document.querySelector('#later').previousElementSibling?.matches('.wui-rich')");
+});
+
+check('rich text: hostile HTML stays inert, without a complaint from CSP or Trusted Types', 'setup', async (page) => {
+  const bad = '<p onclick="window.hacked=1">a<img src="/assets/wui.svg" onerror="window.hacked=2"><a href="javascript:window.hacked=3">link</a><a href="JaVa&#9;ScRiPt:alert(1)">tab</a></p><script>window.hacked=4</script><svg onload="window.hacked=5"></svg><iframe srcdoc="<script>parent.hacked=6</script>"></iframe><style>body{display:none}</style><math><mi xlink:href="data:x">m</mi></math><object data="x">o</object>';
+  await rich(page, bad);
+  assert.equal(await page.js(`${BOX}.dataset.view`), 'source');
+  assert.equal(await page.js(`${SURFACE}.childNodes.length`), 0, 'nothing is built before it is asked for');
+  await press(page, 'source');
+  await press(page, 'source');
+  assert.equal(await page.js(`${BOX}.dataset.view`), 'visual');
+  const found = await page.js(`[...${SURFACE}.querySelectorAll('*')].map((e) => e.localName + [...e.attributes].map((a) => ' ' + a.name).join(''))`);
+  assert.deepEqual(found, ['p', 'img src', 'a', 'a']);
+  await page.js(`${SURFACE}.querySelector('img').click(); ${SURFACE}.querySelector('a').click()`);
+  assert.equal(await page.js('window.hacked'), undefined);
+  assert.equal(await value(page), bad, 'still not rewritten');
+});
+
+check('rich text: an untouched value stays as it was; what would be lost opens as source', 'setup', async (page) => {
+  const odd = '<P>two &amp; &#233; <BR/></P>\n   <p>one<a href="/x" rel="nofollow ugc noopener noreferrer">x</a>';
+  await rich(page, odd);
+  await page.js(`window.seen = []; for (const t of ['input', 'change']) ${R}.addEventListener(t, () => seen.push(t))`);
+  assert.equal(await page.js(`${BOX}.dataset.view`), 'visual', 'rel is the server\'s own, not a loss');
+  await page.js("pick('one', 1)");
+  await page.js("document.querySelector('#after').focus()");
+  assert.deepEqual([await value(page), await page.js('seen')], [odd, []]);
+  const lossy = '<p class="big" style="color: red">a &zzz; b</p>';
+  await load(page, lossy);
+  assert.deepEqual(await page.js(`[${BOX}.dataset.view, ${R}.checkVisibility(), ${SURFACE}.checkVisibility()]`), ['source', true, false]);
+  const note = await page.js(`${BOX}.querySelector('[role=status]').textContent`);
+  for (const word of ['&zzz;', 'class', 'style']) assert.ok(note.includes(word), note);
+  await press(page, 'source');
+  assert.equal(await page.js(`${BOX}.dataset.view`), 'source', 'the first press only warns');
+  assert.match(await page.js(`${BOX}.querySelector('[role=status]').textContent`), /again/);
+  await press(page, 'source');
+  assert.deepEqual([await page.js(`${BOX}.dataset.view`), await value(page)], ['visual', lossy]);
+  // Source view: what is typed there is the value, and the editor shows it.
+  await load(page, '<p>a</p>');
+  await press(page, 'source');
+  await page.js(`(() => { const a = ${R}; a.focus(); a.setSelectionRange(a.value.length, a.value.length); })()`);
+  await type(page, 'b');
+  await press(page, 'source');
+  assert.deepEqual([await value(page), await page.js(`${SURFACE}.textContent`)], ['<p>a</p>b', 'ab']);
+});
+
+check('rich text: every command writes its own markup', 'setup', async (page) => {
+  await rich(page);
+  for (const [does, tag] of [['bold', 'strong'], ['italic', 'em'], ['underline', 'u'], ['strike', 's'], ['code', 'code'], ['mark', 'mark'], ['sub', 'sub'], ['sup', 'sup']]) {
+    await load(page, '<p>one two</p>');
+    await page.js("pick('one two', 4, 7)");
+    await press(page, tag);
+    assert.equal(await value(page), `<p>one <${tag}>two</${tag}></p>`, does);
+    assert.equal(await page.js(`${BOX}.querySelector('[data-do="${tag}"]').getAttribute('aria-pressed')`), 'true', does);
+    await press(page, tag);
+    assert.equal(await value(page), '<p>one two</p>', `${does} off`);
+  }
+  // Half of it bold already: the rest joins it, and neighbours become one element.
+  await load(page, '<p><b>one</b> two</p>');
+  await page.js("pick('one', 0, 4, ' two')");
+  await press(page, 'strong');
+  assert.equal(await value(page), '<p><b>one</b><strong> two</strong></p>');
+  await load(page, '<p><sub>x</sub></p>');
+  await page.js("pick('x', 0, 1)");
+  await press(page, 'sup');
+  assert.equal(await value(page), '<p><sup>x</sup></p>');
+  // With a caret the mark waits for the next letters.
+  await load(page, '<p>a</p>');
+  await page.js("pick('a', 1)");
+  await press(page, 'strong');
+  await type(page, 'bc');
+  assert.equal(await value(page), '<p>a<strong>bc</strong></p>');
+
+  await load(page, '<p>one two</p>');
+  await page.js("pick('one', 1)");
+  for (const [block, wanted] of [['h2', '<h2>one two</h2>'], ['h3', '<h3>one two</h3>'], ['h4', '<h4>one two</h4>'], ['blockquote', '<blockquote><p>one two</p></blockquote>'], ['pre', '<pre>one two</pre>'], ['p', '<p>one two</p>']]) {
+    await style(page, block);
+    assert.equal(await value(page), wanted, block);
+    assert.equal(await page.js(`${BOX}.querySelector('select').value`), block);
+  }
+  await load(page, '<p>a</p><p>b</p>');
+  await page.js("pick('a', 0, 1, 'b')");
+  await style(page, 'pre');
+  assert.equal(await value(page), '<pre>a\nb</pre>');
+  await style(page, 'p');
+  assert.equal(await value(page), '<p>a</p>\n<p>b</p>');
+  await page.js("pick('a', 0, 1, 'b')");
+  await press(page, 'ul');
+  assert.equal(await value(page), '<ul><li>a</li><li>b</li></ul>');
+  await press(page, 'ol');
+  assert.equal(await value(page), '<ol><li>a</li><li>b</li></ol>');
+  await press(page, 'ol');
+  assert.equal(await value(page), '<p>a</p>\n<p>b</p>');
+  await load(page, '<ul><li>a</li><li>b</li><li>c</li></ul>');
+  await page.js("pick('b', 0, 1, 'c')");
+  await press(page, 'indent');
+  assert.equal(await value(page), '<ul><li>a<ul><li>b</li><li>c</li></ul></li></ul>');
+  await press(page, 'outdent');
+  assert.equal(await value(page), '<ul><li>a</li><li>b</li><li>c</li></ul>');
+  await page.js("pick('b', 1)");
+  await press(page, 'outdent');
+  assert.equal(await value(page), '<ul><li>a</li></ul>\n<p>b</p>\n<ul><li>c</li></ul>');
+
+  await load(page, '<p>one two</p>');
+  await page.js("pick('one two', 4)");
+  await press(page, 'hr');
+  assert.equal(await value(page), '<p>one </p>\n<hr>\n<p>two</p>');
+  await load(page, '<h2>a <strong>b</strong> <a href="/x">c</a></h2>');
+  await page.js("pick('a ', 0, 1, 'c')");
+  await press(page, 'clear');
+  assert.equal(await value(page), '<p>a b <a href="/x">c</a></p>');
+  await page.js("pick('c', 1)");
+  await press(page, 'unlink');
+  assert.equal(await value(page), '<p>a b c</p>');
+  // What the editor cannot insert it keeps, and its words can be changed.
+  await load(page, '<table><tbody><tr><th scope="col">H</th></tr></tbody></table><details open=""><summary>S</summary><p>in</p></details><figure><img src="/assets/wui.svg" alt="mark"><figcaption>cap</figcaption></figure>');
+  await page.js("pick('cap', 3)");
+  await type(page, 's');
+  assert.equal(await value(page), '<table><tbody><tr><th scope="col">H</th></tr></tbody></table>\n<details open=""><summary>S</summary><p>in</p></details>\n<figure><img src="/assets/wui.svg" alt="mark"><figcaption>caps</figcaption></figure>');
+});
+
+check('rich text: Enter and Backspace keep the structure whole', 'setup', async (page) => {
+  await rich(page);
+  const after = async (content, at, keys, wanted) => {
+    await load(page, content);
+    await page.js(`pick(${JSON.stringify(at[0])}, ${at[1]})`);
+    for (const one of keys) await (Array.isArray(one) ? page.key(...one) : type(page, one.length > 1 ? [one] : one));
+    assert.equal(await value(page), wanted, `${content} ${keys}`);
+  };
+  await after('<p>ab</p>', ['ab', 1], ['Enter'], '<p>a</p>\n<p>b</p>');
+  await after('<p>a</p><p>b</p>', ['b', 0], [['Backspace', BACKSPACE]], '<p>ab</p>');
+  await after('<p>a</p><p>b</p>', ['a', 1], [['Delete', DELETE]], '<p>ab</p>');
+  await after('<h2>Title</h2>', ['Title', 5], ['Enter', 'x'], '<h2>Title</h2>\n<p>x</p>');
+  await after('<ul><li>a</li></ul>', ['a', 1], ['Enter', 'b'], '<ul><li>a</li><li>b</li></ul>');
+  await after('<ul><li>a</li></ul>', ['a', 1], ['Enter', 'Enter', 'x'], '<ul><li>a</li></ul>\n<p>x</p>');
+  await after('<ul><li>a</li><li>b</li></ul>', ['b', 0], [['Backspace', BACKSPACE]], '<ul><li>a</li></ul>\n<p>b</p>');
+  await after('<pre>ab</pre>', ['ab', 1], ['Enter'], '<pre>a\nb</pre>');
+  await after('<pre>ab</pre>', ['ab', 2], ['Enter', 'Enter', 'x'], '<pre>ab</pre>\n<p>x</p>');
+  await after('<table><tbody><tr><td>ab</td></tr></tbody></table>', ['ab', 1], ['Enter'], '<table><tbody><tr><td>a<br>b</td></tr></tbody></table>');
+  await after('<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>', ['b', 0], [['Backspace', BACKSPACE]], '<table><tbody><tr><td>a</td><td>b</td></tr></tbody></table>');
+  await after('<p>ab</p>', ['ab', 1], [['Enter', { modifiers: 8 }]], '<p>a<br>b</p>');
+  await after('<p>a</p><hr><p>b</p>', ['b', 0], [['Backspace', BACKSPACE]], '<p>a</p>\n<p>b</p>');
+  await after('<blockquote><p>q</p></blockquote>', ['q', 1], ['Enter', 'Enter', 'x'], '<blockquote><p>q</p></blockquote>\n<p>x</p>');
+  // Inside a line too: a letter with all its marks, a whole word, and never a styled span.
+  await after('<p><strong>ab</strong>c</p>', ['c', 0], [['Delete', DELETE]], '<p><strong>ab</strong></p>');
+  await load(page, '<p>one two</p>');
+  await page.js("pick('one two', 7)");
+  await page.key('Backspace', { vk: 8, modifiers: 2 });
+  assert.equal(await value(page), '<p>one </p>');
+  await load(page, '<p>a👍🏽</p>');
+  await page.js("pick('a', 5)");
+  await page.key('Backspace', BACKSPACE);
+  assert.equal(await value(page), '<p>a</p>');
+  await load(page, '<hr>');
+  await page.js(`${SURFACE}.focus()`);
+  await page.key('x');
+  assert.match(await value(page), /x/);
+  // Across blocks: what is chosen goes and the two ends become one, without styled spans.
+  await load(page, '<h2>Hello</h2><p><em>World</em></p>');
+  await page.js("pick('Hello', 3, 3, 'World')");
+  await page.key('Backspace', BACKSPACE);
+  assert.equal(await value(page), '<h2>Hel<em>ld</em></h2>');
+  await load(page, '<h2>a</h2><ul><li>b</li></ul>');
+  await page.js(`(() => { const s = ${SURFACE}; s.focus(); getSelection().selectAllChildren(s); })()`);
+  await page.key('z');
+  assert.equal(await value(page), '<p>z</p>');
+  await page.key('Backspace', BACKSPACE);
+  assert.equal(await value(page), '', 'an empty text is nothing at all');
+  await type(page, 'a  b');
+  assert.equal(await value(page), '<p>a &nbsp;b</p>');
+});
+
+check('rich text: undo and redo, typing in bursts', 'setup', async (page) => {
+  const first = '<p>x</p>\n\n';
+  await rich(page, first);
+  await page.js("pick('x', 1)");
+  await type(page, 'abc');
+  await sleep(700);
+  await type(page, 'd');
+  const z = () => page.key('z', { modifiers: 2 });
+  await z();
+  assert.equal(await value(page), '<p>xabc</p>');
+  await z();
+  assert.equal(await value(page), first, 'back to the very text it began with');
+  await page.key('Z', { code: 'KeyZ', modifiers: 10 });
+  assert.equal(await value(page), '<p>xabc</p>');
+  await page.key('y', { modifiers: 2 });
+  assert.equal(await value(page), '<p>xabcd</p>');
+  // The caret came back with it.
+  await type(page, 'e');
+  assert.equal(await value(page), '<p>xabcde</p>');
+  await page.js("pick('xabcde', 0, 6)");
+  await press(page, 'strong');
+  await press(page, 'undo');
+  assert.equal(await value(page), '<p>xabcde</p>');
+  await press(page, 'redo');
+  assert.equal(await value(page), '<p><strong>xabcde</strong></p>');
+});
+
+check('rich text: a paste brings the words and their meaning, nothing else', 'setup', async (page) => {
+  await rich(page);
+  await page.js(`${SURFACE}.focus()`);
+  const after = async (formats, wanted) => {
+    await load(page, '');
+    await page.js(`${SURFACE}.focus()`);
+    await paste(page, formats);
+    assert.equal(await value(page), wanted);
+  };
+  await after({ 'text/html': '<p onclick="x()" class="a" id="b" style="color:red" lang="da">a<script>window.hacked=1</script><img src="data:image/png;base64,AAAA"><img src="file:///c:/x.png"><a href="javascript:window.hacked=2">bad</a> <a href="https://example.com/" target="_blank" onmouseover="y">good</a></p><iframe src="https://example.com"></iframe>' }, '<p>abad <a href="https://example.com/">good</a></p>');
+  assert.equal(await page.js('window.hacked'), undefined);
+  await after({ 'text/html': '<html><head><style>p{margin:0}</style></head><body><!--StartFragment--><h1 style="mso-x:1">Head</h1>\r\n<p class="MsoNormal"><span style="font-size:12pt">Some <b>bold</b> <span style="font-weight:700">heavy</span>\r\nand <span style="font-style:italic">slanted</span></span><o:p></o:p></p><!--EndFragment--></body></html>' }, '<h1>Head</h1>\n<p>Some <strong>bold</strong> <strong>heavy</strong> and <em>slanted</em></p>');
+  await after({ 'text/html': '<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1"><p dir="ltr" style="line-height:1.38"><span style="font-weight:700">Title</span><span style="font-weight:400"> plain</span></p></b>' }, '<p><strong>Title</strong> plain</p>');
+  await load(page, '<p>ab</p>');
+  await page.js("pick('ab', 1)");
+  await paste(page, { 'text/plain': 'x <i>\nz\n\ny' });
+  assert.equal(await value(page), '<p>ax &lt;i&gt;<br>z</p>\n<p>yb</p>');
+  await load(page, '<p>ab</p>');
+  await page.js("pick('ab', 1)");
+  // Only the key press: a real one would also make the browser paste its own (empty) clipboard here.
+  await page.js(`${SURFACE}.dispatchEvent(new KeyboardEvent('keydown', { key: 'V', code: 'KeyV', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }))`);
+  await paste(page, { 'text/html': '<b>rich</b>', 'text/plain': 'poor' });
+  assert.equal(await value(page), '<p>apoorb</p>');
+  await load(page, '<ul><li>ab</li></ul>');
+  await page.js("pick('ab', 2)");
+  await paste(page, { 'text/html': '<ul><li>c</li></ul>' });
+  assert.equal(await value(page), '<ul><li>ab</li><li>c</li></ul>');
+  await load(page, '');
+  await page.js(`${SURFACE}.focus()`);
+  await paste(page, { 'text/plain': 'y'.repeat(200_050) });
+  assert.equal((await value(page)).length, 200_007);
+  // A drop is read the same way.
+  await load(page, '<p>ab</p>');
+  await page.js(`(() => { const s = ${SURFACE}; s.scrollIntoView({ block: 'center' }); const r = document.createRange(); r.setStart(s.querySelector('p').firstChild, 2); const at = r.getBoundingClientRect(); const data = new DataTransfer(); data.setData('text/html', '<i onclick="x()">c</i>'); s.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true, clientX: at.x, clientY: at.y + at.height / 2 })); })()`);
+  assert.equal(await value(page), '<p>ab<em>c</em></p>');
+});
+
+check('rich text: links are made in a panel, and unsafe ones refused', 'setup', async (page) => {
+  await rich(page, '<p>see this</p>');
+  const panel = `${BOX}.querySelector('.wui-rich-link')`;
+  const address = async (text) => {
+    await page.js(`(() => { const i = ${panel}.querySelector('input'); i.value = ''; i.focus(); })()`);
+    await type(page, text);
+    await page.key('Enter');
+  };
+  await page.js("pick('see this', 4, 8)");
+  await page.key('k', { modifiers: 2 });
+  await page.until(`!${panel}.hidden && document.activeElement === ${panel}.querySelector('input')`);
+  for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'vbscript:x']) {
+    await address(bad);
+    assert.deepEqual(await page.js(`[${panel}.hidden, ${panel}.querySelector('input').getAttribute('aria-invalid'), ${BOX}.querySelector('[role=status]').hidden]`), [false, 'true', false], bad);
+    assert.equal(await value(page), '<p>see this</p>');
+  }
+  await page.key('Escape');
+  assert.deepEqual(await page.js(`[${panel}.hidden, document.activeElement === ${SURFACE}, getSelection().toString()]`), [true, true, 'this']);
+  await page.key('k', { modifiers: 2 });
+  await address('example.com/a?b=1');
+  assert.equal(await value(page), '<p>see <a href="https://example.com/a?b=1">this</a></p>');
+  await page.js("pick('this', 2)");
+  await page.key('k', { modifiers: 2 });
+  assert.equal(await page.js(`${panel}.querySelector('input').value`), 'https://example.com/a?b=1');
+  await page.js(`${panel}.querySelector('[type=checkbox]').click()`);
+  await address('anna@example.com');
+  assert.equal(await value(page), '<p>see <a href="mailto:anna@example.com" target="_blank">this</a></p>');
+  // Writing on behind a link is not part of it.
+  await page.js("pick('this', 4)");
+  await type(page, '!');
+  assert.equal(await value(page), '<p>see <a href="mailto:anna@example.com" target="_blank">this</a>!</p>');
+  await page.js("pick('this', 1)");
+  await page.key('k', { modifiers: 2 });
+  await page.js(`[...${panel}.querySelectorAll('button')].find((b) => b.textContent === 'Remove link').click()`);
+  assert.equal(await value(page), '<p>see this!</p>');
+});
+
+check('rich text: required, lengths, reset, and what the server is sent', 'documents', async (page) => {
+  const area = "document.querySelector('textarea[name=Story]')";
+  const surface = `${area}.previousElementSibling.querySelector('.wui-rich-surface')`;
+  const form = `${area}.form`;
+  await page.until(`${area}.dataset.wuiReady === '' && !!window.WebLogic?.ui`);
+  assert.equal(await page.js(`${form}.checkValidity()`), false);
+  await page.click('form[data-wl-form] [type=submit]');
+  await page.until(`${surface}.getAttribute('aria-invalid') === 'true' && document.activeElement === ${surface}`);
+  await page.js(`window.seen = []; for (const t of ['input', 'change']) ${area}.form.addEventListener(t, (e) => seen.push(t + ' ' + e.target.name))`);
+  await type(page, 'Brass');
+  await page.until(`${surface}.getAttribute('aria-invalid') !== 'true'`);
+  assert.equal(await page.js(`${area}.value`), '<p>Brass</p>');
+  await page.js(`${area}.form.querySelector('[type=submit]').focus()`);
+  assert.deepEqual(await page.js('[seen.filter((one) => one.startsWith("input")).length, seen.filter((one) => one === "change Story").length, seen.every((one) => one.endsWith("Story"))]'), [5, 1, true]);
+  await page.js(`${area}.maxLength = 10`);
+  assert.deepEqual(await page.js(`[${area}.validity.customError, ${area}.validationMessage]`), [true, 'No more than 10 characters, HTML included']);
+  await page.js(`${area}.maxLength = 4000; ${area}.minLength = 100`);
+  assert.equal(await page.js(`${area}.validity.customError`), true);
+  await page.js(`${area}.removeAttribute('minlength')`);
+  assert.equal(await page.js(`${form}.checkValidity()`), true);
+  assert.equal(await page.js(`new FormData(${form}).get('Story')`), '<p>Brass</p>');
+  await page.click('form[data-wl-form] [type=submit]');
+  await page.until("!!document.querySelector('#story-result pre')");
+  assert.equal(await page.js("document.querySelector('#story-result pre').textContent"), '<p>Brass</p>');
+  await page.js(`${form}.reset()`);
+  await page.until(`${area}.value === '' && ${surface}.textContent === ''`);
+  // Code changes it, and the editor follows: on refresh, and when it is come back to.
+  await page.js(`${area}.value = '<p>new</p>'; wui.refresh()`);
+  assert.equal(await page.js(`${surface}.textContent`), 'new');
+  await page.js(`${area}.value = '<p>newer</p>'; ${surface}.focus()`);
+  assert.equal(await page.js(`${surface}.textContent`), 'newer');
+  // Locked from outside.
+  await page.js(`${area}.readOnly = true`);
+  await page.until(`${surface}.contentEditable === 'false'`);
+  await page.key('x');
+  assert.equal(await page.js(`${area}.value`), '<p>newer</p>');
+  await page.js(`${area}.readOnly = false; ${area}.disabled = true`);
+  await page.until(`${surface}.getAttribute('aria-disabled') === 'true' && ${area}.previousElementSibling.querySelector('[data-do=strong]').disabled`);
+});
+
+check('rich text: a tag called <constructor> neither stops the editor nor loses a paste', 'setup', async (page) => {
+  await rich(page, '<p>a<constructor>b</p>');
+  assert.equal(await page.js(`${BOX}.dataset.view`), 'source');
+  await load(page, '');
+  await page.js(`${SURFACE}.focus()`);
+  await paste(page, { 'text/html': '<p>a<constructor>b</p>' });
+  assert.equal(await value(page), '<p>ab</p>');
+});
+
+check('rich text: pasted pieces of a list or a table get one around them', 'setup', async (page) => {
+  await rich(page);
+  const after = async (html, wanted) => {
+    await load(page, '<p>a</p>');
+    await page.js("pick('a', 1)");
+    await paste(page, { 'text/html': html });
+    assert.equal(await value(page), wanted);
+  };
+  await after('<li>one</li><li>two</li>', '<p>a</p>\n<ul><li>one</li><li>two</li></ul>');
+  await after('<tr><td>c1</td><td>c2</td></tr>', '<p>a</p>\n<table><tbody><tr><td>c1</td><td>c2</td></tr></tbody></table>');
+  await after('<td>c1</td><th>c2</th>', '<p>a</p>\n<table><tbody><tr><td>c1</td><th>c2</th></tr></tbody></table>');
+  await after('<tbody><tr><td>c</td></tr></tbody>', '<p>a</p>\n<table><tbody><tr><td>c</td></tr></tbody></table>');
+  await after('<dt>t</dt><dd>d</dd>', '<p>a</p>\n<dl><dt>t</dt><dd>d</dd></dl>');
+  await after('<div><li>in</li></div>', '<p>a</p>\n<div><ul><li>in</li></ul></div>');
+});
+
+check('rich text: in a dialog, the Escape that lets Tab leave a list does not close it', 'setup', async (page) => {
+  await page.html('<dialog id="d"><textarea class="wui-input" id="r" data-wui="richtext" aria-label="Body">&lt;ul&gt;&lt;li&gt;ab&lt;/li&gt;&lt;li&gt;cd&lt;/li&gt;&lt;/ul&gt;</textarea><button type="button" id="after">After</button></dialog>');
+  await page.until(`${R}.dataset.wuiReady === ''`);
+  await page.js("document.querySelector('#d').showModal()");
+  await page.js(`(() => { const s = ${SURFACE}; s.focus(); getSelection().collapse(s.querySelectorAll('li')[1].firstChild, 1); })()`);
+  const open = () => page.js("document.querySelector('#d').open");
+  await page.key('Escape');
+  await sleep(100);
+  assert.ok(await open());
+  await page.key('Tab');
+  assert.ok(await page.js("document.activeElement.id === 'after'"));
+  // A second Escape is the dialog's.
+  await page.js(`${SURFACE}.focus()`);
+  await page.key('Escape');
+  await page.key('Escape');
+  await page.until("!document.querySelector('#d').open");
+});
+
+check('rich text: the direction and language of the textarea are the editor\'s', 'setup', async (page) => {
+  await rich(page, '<p>a</p>', 'data-wui="richtext" dir="rtl" lang="he"');
+  const found = () => page.js(`[getComputedStyle(${SURFACE}).direction, ${SURFACE}.lang]`);
+  assert.deepEqual(await found(), ['rtl', 'he']);
+  await page.js(`${R}.dir = 'ltr'; ${R}.removeAttribute('lang')`);
+  await page.until(`getComputedStyle(${SURFACE}).direction === 'ltr' && !${SURFACE}.hasAttribute('lang')`);
+});
+
+check('rich text: all of it by keyboard', 'setup', async (page) => {
+  await rich(page);
+  const focused = (selector) => page.js(`document.activeElement.matches('${selector}')`);
+  await page.js("document.querySelector('#before').focus()");
+  await page.key('Tab');
+  assert.ok(await focused('.wui-rich-block'), 'the toolbar is one stop');
+  await page.key('Tab');
+  assert.ok(await focused('.wui-rich-surface'));
+  await type(page, 'ab');
+  await page.key('*', { code: 'Digit8', vk: 56, modifiers: 10 });
+  assert.equal(await value(page), '<ul><li>ab</li></ul>');
+  await page.key('&', { code: 'Digit7', vk: 55, modifiers: 10 });
+  assert.equal(await value(page), '<ol><li>ab</li></ol>');
+  await page.key('Enter');
+  await page.key('c');
+  await page.key('Tab');
+  assert.equal(await value(page), '<ol><li>ab<ol><li>c</li></ol></li></ol>');
+  await page.key('Tab', { modifiers: 8 });
+  assert.equal(await value(page), '<ol><li>ab</li><li>c</li></ol>');
+  for (const [key, tag] of [['b', 'strong'], ['i', 'em'], ['u', 'u']]) {
+    await page.js("pick('c', 0, 1)");
+    await page.key(key, { modifiers: 2 });
+    assert.equal(await value(page), `<ol><li>ab</li><li><${tag}>c</${tag}></li></ol>`);
+    await page.key(key, { modifiers: 2 });
+  }
+  await page.key('F10', { code: 'F10', vk: 121, modifiers: 1 });
+  assert.ok(await focused('.wui-rich-bar > *'));
+  await page.key('Home');
+  await page.key('ArrowRight');
+  assert.ok(await focused('[data-do=strong]'));
+  await page.key('Enter');
+  assert.equal(await value(page), '<ol><li>ab</li><li><strong>c</strong></li></ol>');
+  assert.ok(await focused('[data-do=strong]'), 'the focus stays on the toolbar');
+  await page.key('Escape');
+  assert.ok(await focused('.wui-rich-surface'));
+  assert.equal(await page.js('getSelection().toString()'), 'c');
+  // In a list, Escape and then Tab leaves.
+  await page.js("pick('c', 1)");
+  await page.key('Escape');
+  await page.key('Tab');
+  assert.ok(await focused('#after'));
+  assert.equal(await value(page), '<ol><li>ab</li><li><strong>c</strong></li></ol>');
+});
+
+for (const scheme of ['light', 'dark']) check(`rich text: 360 px, all themes, right to left, ${scheme}`, `documents?dir=rtl&scheme=${scheme}`, async (page) => {
+  await page.until("document.querySelectorAll('.wui-rich').length === 2");
+  const wrong = await page.js(`(async () => { const out = [];
+    for (const theme of ${JSON.stringify(THEMES)}) {
+      document.documentElement.dataset.wuiTheme = theme;
+      if (document.documentElement.scrollWidth > innerWidth) out.push(theme + ' page');
+      for (const box of document.querySelectorAll('.wui-rich')) {
+        const b = box.getBoundingClientRect();
+        if (getComputedStyle(box).direction !== 'rtl') out.push(theme + ' direction');
+        for (const tool of box.querySelectorAll('.wui-rich-bar > :is(button, select)')) {
+          const r = tool.getBoundingClientRect();
+          if (r.left < b.left - 1 || r.right > b.right + 1 || r.height < 39) out.push(theme + ' ' + (tool.dataset.do || tool.className) + ' ' + Math.round(r.height));
+        }
+        if (box.querySelector('.wui-rich-surface').offsetHeight < 150) out.push(theme + ' low');
+      }
+    }
+    return out; })()`);
+  assert.deepEqual(wrong, []);
+  assert.equal(await page.js("document.querySelectorAll('.wui-rich [style]').length"), 0);
+  assert.deepEqual(await page.js("['indent', 'strong'].map((d) => getComputedStyle(document.querySelector(`.wui-rich [data-do=${d}]`), '::before').transform)"), ['matrix(-1, 0, 0, 1, 0, 0)', 'none']);
+}, { width: 360, height: 800, touch: true });
+
+check('rich text: taken away, the plain textarea is what it was', 'setup', async (page) => {
+  await rich(page, '<p>a</p>', 'data-wui="richtext" required maxlength="3"');
+  assert.equal(await page.js(`${R}.validity.customError`), true);
+  assert.equal(await page.js(`${R}.getAttribute('tabindex') + ${R}.getAttribute('aria-hidden')`), '-1true');
+  await page.js(`${R}.setAttribute('aria-invalid', 'true'); ${R}.setAttribute('aria-describedby', 'before')`);
+  await page.until(`${SURFACE}.getAttribute('aria-invalid') === 'true' && ${SURFACE}.getAttribute('aria-describedby').startsWith('before ')`);
+  await page.js(`${R}.removeAttribute('data-wui')`);
+  await page.until("!document.querySelector('.wui-rich')");
+  assert.deepEqual(await page.js(`(() => { const a = ${R}; return [a.checkVisibility(), a.hasAttribute('tabindex'), a.hasAttribute('aria-hidden'), a.validity.customError, a.value, a.className]; })()`), [true, false, false, false, '<p>a</p>', 'wui-input']);
+  await page.js(`${R}.dataset.wui = 'richtext'`);
+  await page.until("!!document.querySelector('.wui-rich')");
+  await page.js(`${R}.remove()`);
+  await page.until("!document.querySelector('.wui-rich')");
+});
 }
 
 // ── codes ──
@@ -3969,7 +4949,7 @@ check('the gallery looks a typed code up on the server', 'codes', async (page) =
 
 {
 // ── Data grid (data-wui="grid") ──
-for (const path of ['data', 'data-json', 'data-server', 'data-partial', 'data-cells']) check(`no console or CSP complaints on /${path}`, path, async (page) => {
+for (const path of ['data', 'data-json', 'data-server', 'data-partial', 'data-cells', 'data-tools', 'data-edit']) check(`no console or CSP complaints on /${path}`, path, async (page) => {
   await page.until("!!document.querySelector('.wui-data[data-wui-ready], [data-wui=grid][data-wui-ready]') && !document.querySelector('[aria-busy=true]')");
 });
 
@@ -4007,11 +4987,24 @@ check('grid from HTML: header sort, Shift for two, aria-sort, search, pages, siz
   assert.equal(await page.js("document.querySelectorAll('#html-orders tbody tr').length"), 32);
 });
 
+/** Waits until something has stopped moving: a click aimed at a gliding entry can hit its neighbour. */
+async function still(page, selector) {
+  let before;
+  for (let i = 0; i < 40; i++) {
+    const now = await page.js(`JSON.stringify(document.querySelector('${selector}').getBoundingClientRect())`);
+    if (now === before) return;
+    before = now;
+    await page.js('new Promise((done) => setTimeout(done, 100))');
+  }
+}
+
 check('grid: the sort menu adds levels and keeps the focus', 'data', async (page) => {
   await page.until("!!document.querySelector('#html-orders[data-wui-ready]')");
   await page.click('.wui-data-bar [popovertarget]');
   await page.until("!!document.querySelector('.wui-data-sortmenu:popover-open')");
+  await still(page, '.wui-data-sortmenu');
   await page.click('.wui-data-sortmenu [data-sort-key="status false"]');
+  await still(page, '.wui-data-sortmenu');
   await page.click('.wui-data-sortmenu [data-sort-key="amount true"]');
   assert.equal(await page.js("document.querySelector('.wui-data-count').textContent"), '2');
   assert.equal(await page.js("document.activeElement.dataset.sortKey"), 'amount true');
@@ -4159,7 +5152,7 @@ check('grid on a phone: cards, and less important columns under their row', 'dat
   assert.match(await page.js("document.querySelector('#server-orders .wui-data-detail').textContent"), /City.*Status.*Amount.*Ordered/);
 }, { width: 360, height: 780, touch: true });
 
-for (const path of ['data', 'data-json', 'data-server', 'data-partial', 'data-cells']) check(`320 px wide: /${path} fits in all themes`, path, async (page) => {
+for (const path of ['data', 'data-json', 'data-server', 'data-partial', 'data-cells', 'data-tools', 'data-edit']) check(`320 px wide: /${path} fits in all themes`, path, async (page) => {
   await page.until("!!document.querySelector('.wui-data') && !document.querySelector('[aria-busy=true]')");
   const wide = await page.js(`(() => { const r = []; for (const t of ${JSON.stringify(THEMES)}) { document.documentElement.dataset.wuiTheme = t; if (document.documentElement.scrollWidth > innerWidth) r.push(t + ' ' + document.documentElement.scrollWidth); } return r; })()`);
   assert.deepEqual(wide, []);
@@ -4350,7 +5343,7 @@ check('grid: two on a page and right to left', 'data', async (page) => {
   assert.ok(await page.js('document.documentElement.scrollWidth <= innerWidth'));
 }, { width: 360, height: 780 });
 
-for (const path of ['data', 'data-cells']) check(`grid: no sideways scroll at 1360 px on /${path} in all themes`, path, async (page) => {
+for (const path of ['data', 'data-cells', 'data-tools']) check(`grid: no sideways scroll at 1360 px on /${path} in all themes`, path, async (page) => {
   await page.until("!!document.querySelector('.wui-data tbody tr td') && !document.querySelector('[aria-busy=true]')");
   const wide = await page.js(`(async () => { const r = []; for (const t of ${JSON.stringify(THEMES)}) { document.documentElement.dataset.wuiTheme = t; await new Promise((done) => setTimeout(done, 60)); const s = document.querySelector('.wui-data-scroll'); if (s.scrollWidth > s.clientWidth + 1) r.push(t + ' ' + (s.scrollWidth - s.clientWidth)); } return r; })()`);
   assert.deepEqual(wide, []);
@@ -4370,6 +5363,352 @@ check('grid: an empty list says it once; no rows, nothing to choose; skip marks 
   await page.until("!!document.querySelector('.wui-data-note')");
   assert.ok(await page.js("document.querySelector('.wui-data-info').classList.contains('wui-sr') && document.querySelector('.wui-data-info').getBoundingClientRect().width <= 1"));
   assert.ok(await page.js("document.querySelector('#html-orders thead input').disabled"));
+});
+
+// ── Data grid tools: filters, columns, totals, export, views ──
+const invoices = '#tool-invoices';
+const box = (id) => `document.querySelector('${id}').closest('.wui-data')`;
+const column = (id, field) => `[...document.querySelectorAll('${id} tbody tr[data-key], ${id} tbody tr:not([class])')].map((tr) => tr.cells[[...document.querySelector('${id}').tHead.rows[0].cells].findIndex((th) => th.textContent.startsWith('${field}'))].textContent)`;
+const names = (id) => `[...document.querySelector('${id}').tHead.rows[0].cells].filter((th) => th.checkVisibility()).map((th) => th.textContent.trim()).filter(Boolean)`;
+const openTool = async (page, id, tool) => {
+  await page.js(`${box(id)}.querySelector('button[data-tool=${tool}]').click()`);
+  await page.until(`!!${box(id)}.querySelector('.wui-data-${tool}:popover-open')`);
+};
+const filter = (id, field, at, value) => `(() => { const input = ${box(id)}.querySelectorAll('.wui-data-filters fieldset[data-field="${field}"] input')[${at}]; input.value = ${JSON.stringify(value)}; input.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+const toolsReady = (page) => page.until(`!!document.querySelector('${invoices}[data-wui-ready] tbody tr[data-key]')`);
+const columnButton = (act, field) => `${box(invoices)}.querySelector('.wui-data-columns [data-key="${act} ${field}"]')`;
+// What a download holds, instead of a file on disk.
+const catchFiles = (page) => page.js("(() => { window.files = []; const real = URL.createObjectURL; URL.createObjectURL = (blob) => { blob.text().then((text) => files.push({ type: blob.type, text })); return real(blob); }; HTMLAnchorElement.prototype.click = function () { window.fileName = this.download; }; navigator.clipboard.writeText = async (text) => { window.copiedText = text; }; })()");
+const exportAs = async (page, id, format) => {
+  await openTool(page, id, 'export');
+  await page.js(`${box(id)}.querySelector('[data-format=${format}]').click()`);
+};
+
+check('grid filters: words, number range, date range and choices, chips, totals, and nothing left', 'data-tools', async (page) => {
+  await toolsReady(page);
+  const info_ = infoOf('tool-invoices');
+  const foot = `document.querySelector('${invoices} tfoot').textContent`;
+  assert.equal(await page.js(info_), '1–6 of 10');
+  assert.match(await page.js(foot), /Count 10.*Sum 67,900\.50.*Average 8\.1/);
+  await openTool(page, invoices, 'filters');
+  assert.equal(await page.js('document.activeElement.getAttribute("aria-label")'), 'Invoice', 'the focus goes into the panel');
+  await page.js(filter(invoices, 'customer', 0, 'NOR'));
+  await page.until(`${info_} === '1–2 of 2'`);
+  await page.js(filter(invoices, 'customer', 0, ''));
+  await page.js(filter(invoices, 'amount', 0, '1,990'));
+  await page.js(filter(invoices, 'amount', 1, '12400'));
+  await page.until(`${info_} === '1–5 of 5'`);
+  await page.js(filter(invoices, 'date', 0, '2026-11-09'));
+  await page.js(filter(invoices, 'date', 1, '2026-12-04'));
+  await page.until(`${info_} === '1–3 of 3'`);
+  await page.js(`document.querySelector('.wui-data-filters:popover-open input[value=open]').click()`);
+  await page.until(`${info_} === '1–2 of 2'`);
+  assert.deepEqual(await page.js(column(invoices, 'Invoice')), ['F-102', 'F-106']);
+  assert.match(await page.js(foot), /Count 2.*Sum 11,300\.50/, 'totals are of the filtered rows');
+  assert.equal(await page.js(`${box(invoices)}.querySelector('[data-tool=filters] .wui-data-count').textContent`), '3');
+  assert.deepEqual(await page.js(`[...${box(invoices)}.querySelectorAll('.wui-data-chip')].map((c) => c.textContent)`), ['Amount: 1,990 – 12,400', 'Sent: 2026-11-09 – 2026-12-04', 'Status: Open']);
+  await page.key('Escape');
+  await page.click('.wui-data-chips [data-field=amount]');
+  await page.until(`${info_} === '1–3 of 3' && ${box(invoices)}.querySelectorAll('.wui-data-chip').length === 2`);
+  assert.equal(await page.js('document.activeElement.dataset.field'), 'date', 'the focus goes to the next chip');
+  await openTool(page, invoices, 'filters');
+  assert.equal(await page.js(`${box(invoices)}.querySelector('.wui-data-filters [data-field=date] input').value`), '2026-11-09', 'the panel says what is filtered');
+  await page.js(filter(invoices, 'customer', 0, 'nobody at all'));
+  await page.until(`!!document.querySelector('${invoices} .wui-data-note [data-go=unfilter]')`);
+  assert.equal(await page.js(info_), 'Nothing found');
+  assert.ok(await page.js(`document.querySelector('${invoices} tfoot tr').hidden`), 'no totals of nothing');
+  await page.key('Escape');
+  await page.click(`${invoices} [data-go=unfilter]`);
+  await page.until(`${info_} === '1–6 of 10'`);
+});
+
+check('grid filters on a table written as HTML: values, not words', '', async (page) => {
+  await page.html(made('hf', 'data-filter', '<th>Name</th><th data-type="money">Amount</th><th data-type="date">Day</th><th data-type="badge" data-format="a:success:Yes, b:danger:No">Ok</th>', '<tr><td>x</td><td data-value="1200">1,200.00</td><td><time datetime="2026-03-04T10:00">4 Mar</time></td><td>Yes</td></tr><tr><td>y</td><td data-value="90">90.00</td><td><time datetime="2026-03-05">5 Mar</time></td><td>No</td></tr><tr><td>z</td><td></td><td></td><td></td></tr>'));
+  await ready(page, 'hf');
+  await openTool(page, '#hf', 'filters');
+  await page.js(filter('#hf', '1', 1, '100'));
+  await page.until(`${infoOf('hf')} === '1–1 of 1' && document.querySelector('#hf tbody td').textContent === 'y'`);
+  await page.js(filter('#hf', '1', 1, ''));
+  await page.js(filter('#hf', '2', 1, '2026-03-04'));
+  await page.until(`${infoOf('hf')} === '1–1 of 1' && document.querySelector('#hf tbody td').textContent === 'x'`);
+  await page.js(filter('#hf', '2', 1, ''));
+  await page.js(`document.querySelector('.wui-data-filters:popover-open input[value=b]').click()`);
+  await page.until(`${infoOf('hf')} === '1–1 of 1' && document.querySelector('#hf tbody td').textContent === 'y'`);
+});
+
+check('grid filters with a server: the question, the address, its totals, and hostile values', 'data-tools', async (page) => {
+  const id = '#tool-orders';
+  await page.until(`document.querySelectorAll('${id} tbody tr[data-key]').length === 8`);
+  await page.js('(() => { const real = fetch; window.asked = []; window.fetch = (url, options) => { asked.push(decodeURIComponent(new URL(url).search)); return real(url, options); }; })()');
+  await openTool(page, id, 'filters');
+  await page.js(filter(id, 'customer', 0, 'lund'));
+  await page.js(filter(id, 'amount', 0, '1,000.5'));
+  await page.js(`document.querySelector('.wui-data-filters:popover-open input[value=open]').click()`);
+  await page.js(`document.querySelector('.wui-data-filters:popover-open input[value=paid]').click()`);
+  await page.js(filter(id, 'date', 1, '2026-12-01'));
+  await page.until(`asked.at(-1)?.includes('f.date') && !${box(id)}.hasAttribute('data-busy')`);
+  assert.equal(await page.js('asked.at(-1)'), '?page=1&size=8&sort=&q=&f.customer=lund&f.amount=1000.5..&f.status=open,paid&f.date=..2026-12-01');
+  const rows = await page.js(`[...document.querySelectorAll('${id} tbody tr')].map((tr) => tr.textContent)`);
+  assert.ok(rows.length && rows.every((row) => /Lund/.test(row) && /Open|Paid/.test(row)));
+  for (const part of ['o.f.customer=lund', 'o.f.amount=1000.5..', 'o.f.status=open,paid']) assert.ok((await page.js('decodeURIComponent(location.search)')).includes(part), part);
+  assert.match(await page.js(`document.querySelector('${id} tfoot').textContent`), /Sum [\d,]+\.\d\d/);
+  await page.open(await page.js('location.href'));
+  await page.until(`document.querySelectorAll('${box(id).includes('x') ? '' : ''}${id} tbody tr[data-key]').length > 0 && ${box(id)}.querySelectorAll('.wui-data-chip').length === 4`);
+  await page.open((await page.js('location.origin')) + '/data-tools?o.f.amount=1e9..x&o.f.status=bogus&o.f.password=a&o.f.date=yesterday..');
+  await page.until(`document.querySelectorAll('${id} tbody tr[data-key]').length === 8`);
+  assert.equal(await page.js(`${box(id)}.querySelectorAll('.wui-data-chip').length`), 0);
+  const answer = await page.js("fetch('/grid/orders?f.amount=a..b&f.date=2026-13-01..&f.status=%27%3Bdrop&f.customer=%00').then((r) => r.json())");
+  assert.equal(answer.pagination.totalItems, 1248);
+});
+
+check('grid columns: show, move, pin and widen by keyboard and pointer, remembered, and put back', 'data-tools', async (page) => {
+  await toolsReady(page);
+  const start = ['Invoice', 'Customer', 'Status', 'City', 'Amount', 'Hours', 'Sent'];
+  assert.deepEqual(await page.js(names(invoices)), start);
+  await openTool(page, invoices, 'columns');
+  await page.js(`${columnButton('show', 'city')}.click()`);
+  assert.deepEqual(await page.js(names(invoices)), start.filter((n) => n !== 'City'));
+  assert.equal(await page.js(`document.querySelectorAll('${invoices} tbody tr:first-child td:not(.wui-data-off)').length`), 6);
+  await page.js(`${columnButton('earlier', 'amount')}.focus()`);
+  await page.key('Enter');
+  await page.key('Enter');
+  assert.deepEqual(await page.js(names(invoices)), ['Invoice', 'Customer', 'Amount', 'Status', 'Hours', 'Sent']);
+  assert.equal(await page.js('document.activeElement.dataset.key'), 'earlier amount', 'the focus stays');
+  assert.equal(await page.js(`document.querySelector('${invoices} tbody tr:first-child').cells[2].textContent`), '12,400.00');
+  assert.match(await page.js(`document.querySelector('${invoices} tfoot tr').cells[2].textContent`), /Sum/, 'the totals move along');
+  await page.js(`${columnButton('end', 'customer')}.click()`);
+  assert.deepEqual(await page.js(names(invoices)), ['Invoice', 'Amount', 'Status', 'Hours', 'Sent', 'Customer']);
+  await page.key('Escape');
+  // Narrower than its place: the pinned columns stay while the others are scrolled.
+  await page.js(`(() => { const s = ${box(invoices)}.querySelector('.wui-data-scroll'); s.style.width = '420px'; })()`);
+  await sleep(200);
+  const where = (n) => `document.querySelector('${invoices} thead tr').cells[${n}].getBoundingClientRect().x`;
+  await page.until(`document.querySelector('${invoices} thead th').classList.contains('wui-data-pin')`);
+  const before = await page.js(`[${where(0)}, ${where(6)}, ${where(2)}]`);
+  await page.js(`${box(invoices)}.querySelector('.wui-data-scroll').scrollLeft = 60`);
+  const after = await page.js(`[${where(0)}, ${where(6)}, ${where(2)}]`);
+  assert.ok(Math.abs(after[0] - before[0]) < 2 && Math.abs(after[1] - before[1]) < 2 && before[2] - after[2] > 40, `${before} then ${after}`);
+  await page.js(`(() => { const s = ${box(invoices)}.querySelector('.wui-data-scroll'); s.scrollLeft = 0; s.style.width = ''; })()`);
+  const wide = `document.querySelector('${invoices} thead tr').cells[1].offsetWidth`;
+  const was = await page.js(wide);
+  await page.js(`document.querySelector('${invoices} thead tr').cells[1].querySelector('[role=separator]').focus()`);
+  for (let i = 0; i < 4; i++) await page.key('ArrowRight');
+  assert.ok((await page.js(wide)) >= was + 50, `${was} to ${await page.js(wide)}`);
+  const now = Number(await page.js('document.activeElement.getAttribute("aria-valuenow")'));
+  assert.ok(now <= (await page.js(wide)) && now > was, `${now}`);
+  const handle = await page.js('(() => { const r = document.activeElement.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()');
+  const mouse = (type, x) => page.call('Input.dispatchMouseEvent', { type, x, y: handle[1], button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  const wider = await page.js(wide);
+  await mouse('mousePressed', handle[0]);
+  await mouse('mouseMoved', handle[0] - 40);
+  await mouse('mouseReleased', handle[0] - 40);
+  assert.ok(Math.abs((await page.js(wide)) - (wider - 40)) <= 3, `${wider} to ${await page.js(wide)}`);
+  assert.equal(await page.js(`document.querySelector('${invoices} thead tr').cells[1].getAttribute('aria-sort')`), null, 'widening does not sort');
+  const kept = await page.js(names(invoices));
+  const keptWidth = await page.js(wide);
+  await page.open((await page.js('location.origin')) + '/data-tools');
+  await toolsReady(page);
+  assert.deepEqual(await page.js(names(invoices)), kept, 'remembered');
+  assert.ok(Math.abs((await page.js(wide)) - keptWidth) <= 3);
+  await page.js(`document.querySelector('${invoices}').dataset.wui = 'none'`);
+  await page.until(`!document.querySelector('${invoices}').closest('.wui-data')`);
+  assert.deepEqual(await page.js(names(invoices)), start);
+  assert.equal(await page.js(`document.querySelectorAll('${invoices} :is(tfoot, [role=separator], .wui-data-off, .wui-data-pin, [style])').length`), 0);
+  await page.js(`document.querySelector('${invoices}').dataset.wui = 'grid'`);
+  await toolsReady(page);
+  await openTool(page, invoices, 'columns');
+  await page.js(`${box(invoices)}.querySelector('.wui-data-columns [data-act=reset]').click()`);
+  assert.deepEqual(await page.js(names(invoices)), start);
+});
+
+check('grid export: the filtered rows as CSV, JSON, copied and printed; no formulas get through', 'data-tools', async (page) => {
+  await toolsReady(page);
+  await catchFiles(page);
+  await openTool(page, invoices, 'filters');
+  await page.js(filter(invoices, 'amount', 1, '900'));
+  await page.until(`${infoOf('tool-invoices')} === '1–3 of 3'`);
+  await page.key('Escape');
+  await exportAs(page, invoices, 'csv');
+  await page.until('files.length === 1');
+  assert.equal(await page.js('fileName'), 'tool-invoices.csv');
+  assert.equal(await page.js('files[0].text'), '"Invoice","Customer","Status","City","Amount","Hours","Sent"\r\n"F-103","Café Nord","Overdue","Aalborg","860","1","2026-11-12"\r\n"F-105","\'=1+1 ApS","Paid","Vejle","540","0.5","2026-11-27"\r\n"F-109","Delta Print","Paid","Randers","-250","1.5","2026-12-15"\r\n');
+  assert.equal(await page.js("[...new TextEncoder().encode('\\ufeff')].join()"), '239,187,191');
+  await exportAs(page, invoices, 'json');
+  await page.until('files.length === 2');
+  const json = JSON.parse(await page.js('files[1].text'));
+  assert.deepEqual([json.length, json[2].amount, json[1].customer], [3, -250, '=1+1 ApS']);
+  await exportAs(page, invoices, 'copy');
+  await page.until("window.copiedText !== undefined");
+  assert.equal((await page.js('copiedText')).split('\n')[2], "F-105\t'=1+1 ApS\tPaid\tVejle\t540\t0.5\t2026-11-27");
+  assert.equal(await page.js(`${box(invoices)}.querySelector('.wui-data-told').textContent`), 'Copied');
+  await page.js('window.print = () => { window.printed = [...document.querySelectorAll(".wui-data-print tbody tr")].map((tr) => tr.textContent); }');
+  await exportAs(page, invoices, 'print');
+  await page.until('window.printed?.length === 3');
+  assert.match(await page.js('printed[2]'), /-250\.00/);
+  await page.call('Emulation.setEmulatedMedia', { media: 'print' });
+  assert.deepEqual(await page.js("[getComputedStyle(document.querySelector('.wui-data-print')).display, getComputedStyle(document.querySelector('body > :not(.wui-data-print)')).display]"), ['block', 'none']);
+  await page.call('Emulation.setEmulatedMedia', { media: '' });
+  await page.js("dispatchEvent(new Event('afterprint'))");
+  assert.equal(await page.js("document.querySelectorAll('.wui-data-print').length"), 0);
+});
+
+check('grid export: the harmless rule itself', '', async (page) => {
+  await page.html(made('inj', 'data-export="copy"', '<th>A</th>', ['=a', '+1+2', '-1-1', '@x', ' =b', '＝c', '-12.5', 'a=b'].map((v) => `<tr><td data-value="${v}">${v}</td></tr>`).join('')));
+  await ready(page, 'inj');
+  await catchFiles(page);
+  await exportAs(page, '#inj', 'copy');
+  await page.until("window.copiedText !== undefined");
+  assert.deepEqual((await page.js('copiedText')).split('\n').slice(1), ["'=a", "'+1+2", "'-1-1", "'@x", "' =b", "'＝c", '-12.5', 'a=b']);
+  assert.deepEqual(await page.js(`[...${box('#inj')}.querySelectorAll('.wui-data-export button')].map((b) => b.dataset.format)`), ['copy'], 'only what was asked for');
+});
+
+check('grid export: text in quotes is no formula when pasted; paper has initials and shares once', '', async (page) => {
+  await page.html(made('inq', 'data-export="copy print"', '<th>A</th>', '<tr><td data-value="&quot;=1+1&quot;">x</td></tr>'));
+  await ready(page, 'inq');
+  await catchFiles(page);
+  await exportAs(page, '#inq', 'copy');
+  await page.until('window.copiedText !== undefined');
+  assert.equal((await page.js('copiedText')).split('\n')[1], `'"=1+1"`);
+  await page.html('<div><table class="wui-table" id="inp" data-wui="grid" data-export="print"><thead><tr><th data-field="name" data-type="avatar" data-title>Name</th><th data-field="done" data-type="progress">Done</th></tr></thead>' + list([{ id: 1, name: 'n1', done: 10 }]) + '</table></div>');
+  await page.until(`${rowsOf('inp')} === '1'`);
+  await page.js('window.print = () => { window.printed = [...document.querySelectorAll(".wui-data-print tbody td")].map((td) => td.textContent); }');
+  await exportAs(page, '#inp', 'print');
+  await page.until('!!window.printed');
+  assert.deepEqual(await page.js('printed'), ['n1', '10%']);
+});
+
+check('grid export with a server: every page of the filtered rows, up to the most allowed', '', async (page) => {
+  await page.js(server('/t/exp', { total: 230 }));
+  await page.html(made('exp', 'data-src="/t/exp" data-mode="server" data-export data-export-max="150" data-page-size="10"', '<th data-field="name">Name</th>'));
+  await page.until(`${count('exp')} === 10`);
+  await catchFiles(page);
+  await page.js('q.length = 0');
+  await exportAs(page, '#exp', 'csv');
+  await page.until('files.length === 1');
+  assert.equal((await page.js('files[0].text')).trim().split('\r\n').length, 151);
+  assert.deepEqual(await page.js('q.map((one) => new URLSearchParams(one).get("page"))'), ['1', '2']);
+  assert.equal(await page.js(`${box('#exp')}.querySelector('.wui-data-told').textContent`), 'Only the first 150 rows');
+});
+
+check('grid views: saved by name, opened, linked, deleted; a link is only taken for what it may say', 'data-tools', async (page) => {
+  await toolsReady(page);
+  await catchFiles(page);
+  await openTool(page, invoices, 'filters');
+  await page.js(`document.querySelector('.wui-data-filters:popover-open input[value=open]').click()`);
+  await page.key('Escape');
+  await page.js(`[...document.querySelectorAll('${invoices} thead button')].find((b) => b.textContent.startsWith('Amount')).click()`);
+  await openTool(page, invoices, 'columns');
+  await page.js(`${columnButton('show', 'city')}.click()`);
+  await page.key('Escape');
+  await openTool(page, invoices, 'views');
+  await page.js(`(() => { const i = ${box(invoices)}.querySelector('.wui-data-views input'); i.value = 'Open <b>ones</b>'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
+  assert.equal(await page.js(`${box(invoices)}.querySelector('.wui-data-viewrow [data-view=open]').textContent`), 'Open <b>ones</b>');
+  await page.js(`${box(invoices)}.querySelector('.wui-data-viewrow [data-view=link]').click()`);
+  await page.until('window.copiedText !== undefined');
+  const link = await page.js('copiedText');
+  assert.match(link, /\/data-tools\?view=/);
+  await page.key('Escape');
+  // Back to how the page came, then the saved view again.
+  await page.js(`${box(invoices)}.querySelector('.wui-data-chip').click()`);
+  await openTool(page, invoices, 'columns');
+  await page.js(`${box(invoices)}.querySelector('.wui-data-columns [data-act=reset]').click()`);
+  await page.key('Escape');
+  await openTool(page, invoices, 'views');
+  await page.js(`${box(invoices)}.querySelector('.wui-data-viewrow [data-view=open]').click()`);
+  await page.until(`${box(invoices)}.querySelectorAll('.wui-data-chip').length === 1`);
+  assert.equal((await page.js(names(invoices))).includes('City'), false);
+  assert.deepEqual(await page.js(column(invoices, 'Invoice')), ['F-102', 'F-110', 'F-106', 'F-104']);
+  // Another browser, with nothing kept, gets the same from the link.
+  await page.js('localStorage.clear()');
+  await page.open(link);
+  await toolsReady(page);
+  assert.deepEqual(await page.js(column(invoices, 'Invoice')), ['F-102', 'F-110', 'F-106', 'F-104']);
+  assert.equal((await page.js(names(invoices))).includes('City'), false);
+  await openTool(page, invoices, 'views');
+  assert.ok(await page.js(`!${box(invoices)}.querySelector('.wui-data-viewrow')`));
+  await page.open((await page.js('location.origin')) + '/data-tools?view=' + encodeURIComponent('cols=-id,-customer,-status,-city,-amount,-hours,-date,nope:w999999&f.status=<img>&f.amount=..&sort=password&size=7'));
+  await toolsReady(page);
+  assert.equal(await page.js(`${box(invoices)}.querySelectorAll('.wui-data-chip').length`), 0);
+  assert.ok((await page.js(names(invoices))).length >= 1, 'something is always shown');
+  assert.equal(await page.js(infoOf('tool-invoices')), '1–6 of 10');
+});
+
+check('grid tools: a view with a server writes the address and asks again', 'data-tools', async (page) => {
+  const id = '#tool-orders';
+  await page.until(`document.querySelectorAll('${id} tbody tr[data-key]').length === 8`);
+  await page.open((await page.js('location.origin')) + '/data-tools?o.view=' + encodeURIComponent('sort=-amount&size=8&f.city=odense'));
+  await page.until(`${box(id)}.querySelectorAll('.wui-data-chip').length === 1 && !${box(id)}.hasAttribute('data-busy') && document.querySelectorAll('${id} tbody tr[data-key]').length === 8`);
+  assert.equal(await page.js('location.search.includes("o.view")'), false);
+  assert.match(await page.js('decodeURIComponent(location.search)'), /o\.sort=-amount.*o\.f\.city=odense/);
+  assert.ok(await page.js(`[...document.querySelectorAll('${id} tbody tr')].every((tr) => tr.textContent.includes('Odense'))`));
+});
+
+check('grid tools on a phone, from right to left and in Danish: everything fits and pins turn', 'data-tools', async (page) => {
+  await toolsReady(page);
+  await page.js("document.documentElement.dir = 'rtl'");
+  for (const tool of ['filters', 'columns', 'export', 'views']) {
+    await openTool(page, invoices, tool);
+    await sleep(150);
+    const r = await page.js(`(() => { const r = ${box(invoices)}.querySelector('.wui-data-${tool}').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, innerHeight]; })()`);
+    assert.ok(r[0] >= -1 && r[1] <= r[4] + 1 && r[1] - r[0] > 100 && r[2] >= -1 && r[3] <= r[5] + 1, `${tool}: ${r}`);
+    await page.key('Escape');
+  }
+  assert.ok(await page.js('document.documentElement.scrollWidth <= innerWidth'));
+  assert.equal(await page.js(`getComputedStyle(document.querySelector('${invoices} tfoot tr')).display`), 'flex');
+  assert.match(await page.js(`document.querySelector('${invoices} tfoot').textContent`), /Sum 67,900\.50/);
+}, { width: 360, height: 780, touch: true });
+
+check('grid columns: a finger widens a column', 'data-tools', async (page) => {
+  const touch = (page_, type, points) => page_.call('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  await toolsReady(page);
+  const th = `document.querySelector('${invoices} thead tr').cells[1]`;
+  const [x, y, was] = await page.js(`(() => { ${th}.scrollIntoView({ block: 'center' }); const r = ${th}.querySelector('[role=separator]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, ${th}.offsetWidth]; })()`);
+  await touch(page, 'touchStart', [[x, y]]);
+  await touch(page, 'touchMove', [[x + 30, y]]);
+  await touch(page, 'touchMove', [[x + 60, y]]);
+  await touch(page, 'touchEnd', []);
+  assert.ok(Math.abs((await page.js(`${th}.offsetWidth`)) - was - 60) <= 3, `${was} to ${await page.js(`${th}.offsetWidth`)}`);
+}, { width: 1000, height: 800, touch: true });
+
+check('grid export: the file name and separator asked for; a column left out of the filters', '', async (page) => {
+  await page.html(made('sep', 'data-filter data-export="csv" data-export-name="My list" data-csv-separator=";"', '<th>A</th><th data-filter="false">B</th><th data-type="number" data-total="min">N</th>', '<tr><td>a</td><td>b</td><td>4</td></tr><tr><td>c</td><td>d</td><td>2</td></tr>'));
+  await ready(page, 'sep');
+  assert.match(await page.js("document.querySelector('#sep tfoot').textContent"), /Smallest 2/);
+  await catchFiles(page);
+  await exportAs(page, '#sep', 'csv');
+  await page.until('files.length === 1');
+  assert.deepEqual(await page.js('[fileName, files[0].text]'), ['My-list.csv', '"A";"B";"N"\r\n"a";"b";"4"\r\n"c";"d";"2"\r\n']);
+  await openTool(page, '#sep', 'filters');
+  assert.deepEqual(await page.js(`[...${box('#sep')}.querySelectorAll('.wui-data-filters legend')].map((l) => l.textContent)`), ['A', 'N']);
+});
+
+check('grid tools: rows as HTML carry their totals, hidden and listed choices from the head', '', async (page) => {
+  await page.js(`(() => { window.q = []; wui.answerFor('/t/html', (url) => { q.push(decodeURIComponent(url.search)); return Promise.resolve(new Response('<tbody data-total="2" data-page="1" data-totals="{&quot;n&quot;:12}"><tr data-key="1"><td>a</td><td>7</td><td>x</td></tr><tr data-key="2"><td>b</td><td>5</td><td>y</td></tr></tbody>', { headers: { 'Content-Type': 'text/html' } })); }); })()`);
+  await page.js("globalThis.WebLogic?.dom || (Element.prototype.setHTML ??= function (html) { this.innerHTML = html; })");
+  await page.html(made('rows', 'data-src="/t/html" data-mode="html" data-filter', '<th data-field="a" data-choices="x:Ex, y:Why">A</th><th data-field="n" data-type="number" data-total="max">N</th><th data-field="h" data-hidden>H</th>').replace('data-field="a"', 'data-field="a" data-filter="choices"'));
+  await page.until("document.querySelector('#rows tbody tr[data-key]') && document.querySelector('#rows tfoot').textContent.includes('Largest 12')");
+  assert.deepEqual(await page.js(names('#rows')), ['A', 'N']);
+  await openTool(page, '#rows', 'filters');
+  assert.deepEqual(await page.js(`[...${box('#rows')}.querySelectorAll('fieldset[data-field=a] label')].map((l) => l.textContent)`), ['Ex', 'Why']);
+  await page.js(`${box('#rows')}.querySelector('input[value=y]').click()`);
+  await page.until("q.at(-1).includes('f.a=y')");
+});
+
+check('grid tools: pins stay at the right side from right to left; words in Danish', '', async (page) => {
+  await page.js("(() => { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'da'; })()");
+  await page.html('<div id="narrow">' + made('rtl', 'data-filter data-columns data-export data-views', '<th data-pin="left" data-width="120">A</th><th data-width="400">B</th><th data-width="400">C</th>', '<tr><td>a</td><td>b</td><td>c</td></tr>') + '</div>');
+  await ready(page, 'rtl');
+  await page.js("document.querySelector('#narrow').style.width = '700px'");
+  assert.deepEqual(await page.js(`[...${box('#rtl')}.querySelectorAll('.wui-data-tools > button > span:first-child')].map((s) => s.textContent)`), ['Sortér', 'Filtrer', 'Kolonner', 'Eksportér', 'Visninger']);
+  const gap = `${box('#rtl')}.querySelector('.wui-data-scroll').getBoundingClientRect().right - document.querySelector('#rtl th').getBoundingClientRect().right`;
+  await page.until("document.querySelector('#rtl th').classList.contains('wui-data-pin')");
+  await page.js(`${box('#rtl')}.querySelector('.wui-data-scroll').scrollLeft = -150`);
+  assert.ok(Math.abs(await page.js(gap)) < 3, String(await page.js(gap)));
+  const wide = "document.querySelector('#rtl th:nth-child(2)').offsetWidth";
+  await page.js("document.querySelector('#rtl th:nth-child(2) [role=separator]').focus()");
+  const was = await page.js(wide);
+  await page.key('ArrowLeft');
+  assert.equal(await page.js(wide), was + 16, 'left is wider from right to left');
 });
 }
 
@@ -4721,7 +6060,12 @@ check('dialogs: outside click and Escape, refusal, static, swap, beside the page
   await page.click('[commandfor="d-beside"]');
   await page.until(open('d-beside'));
   assert.equal(await page.js("document.querySelector('#d-beside').matches(':modal')"), false);
-  await page.click('[commandfor="d-beside"][command="--toggle"]');
+  // With other fonts than Windows has, the open note may lie over the button: there it is done by the keyboard.
+  if (process.platform === 'win32') await page.click('[commandfor="d-beside"][command="--toggle"]');
+  else {
+    await page.js(`document.querySelector('[commandfor="d-beside"][command="--toggle"]').focus()`);
+    await page.key('Enter');
+  }
   await page.until(`!${open('d-beside')}`);
 });
 
@@ -5233,6 +6577,1170 @@ check('a stacked table keeps its caption wide; a badge on a figure card keeps it
   assert.ok(await page.js("document.querySelector('#t caption').getBoundingClientRect().width > 200"));
   assert.ok(await page.js("(() => { const b = document.querySelector('#t .wui-badge'); return b.scrollWidth <= b.clientWidth; })()"));
   assert.deepEqual(await page.js("[...document.querySelectorAll('#t .wui-progress-stack > i')].map((i) => i.offsetWidth)"), [50, 100]);
+});
+
+check('knob: the arrow keys and typing send the turn too, a script\'s change does not', 'common', async (page) => {
+  await page.until(instrumentsReady);
+  await page.js("window.sent = []; window.turns = []; wui.way('test', async (changes) => { sent.push(changes.lvl); }); addEventListener('wui:turn', (e) => turns.push(e.detail.what + ':' + e.detail.value))");
+  await page.html('<input type="number" data-wui="knob" id="kn" name="lvl" aria-label="Lvl" value="12" data-to="test:">');
+  await page.until("document.querySelector('#kn').dataset.wuiReady === ''");
+  await page.js("document.querySelector('#kn').focus()");
+  await page.key('ArrowUp');
+  await page.key('ArrowDown');
+  await page.js("document.querySelector('#kn').select()");
+  for (const digit of '40') await page.key(digit);
+  await page.key('Enter');
+  await page.js("(() => { const e = document.querySelector('#kn'); e.value = 5; e.dispatchEvent(new Event('change', { bubbles: true })); })()");
+  // The field still has the focus: the next key turns from where the script left it.
+  await page.key('ArrowUp');
+  await sleep(100);
+  assert.deepEqual(await page.js('[turns, sent]'), [['right:13', 'left:12', 'right:40', 'right:6'], ['right', 'left', 'right', 'right']]);
+});
+
+check('tally: it rolls when a script writes the text, also after a live value, and leaves words alone', 'house', async (page) => {
+  await page.until(instrumentsReady);
+  await page.html('<strong data-wui="tally" id="tl" data-unit=" kW" data-wui-live="tl">10 kW</strong>');
+  await page.until("document.querySelector('#tl').dataset.wuiReady === ''");
+  await sleep(900);
+  await page.js("window.seen = []; window.tl = document.querySelector('#tl'); new MutationObserver(() => seen.push(tl.textContent)).observe(tl, { childList: true, characterData: true, subtree: true })");
+  const rolled = async (write, from, to, text = to) => {
+    await page.js(`seen.length = 0; ${write}`);
+    await page.until(`seen.length > 2 && tl.textContent === '${text} kW'`);
+    assert.ok(await page.js(`seen.some((text) => parseFloat(text) > ${Math.min(from, to)} && parseFloat(text) < ${Math.max(from, to)})`), `${from} to ${to}`);
+  };
+  await rolled("tl.textContent = '90 kW'", 10, 90);
+  await sleep(200);
+  const drawn = await page.js('seen.length');
+  await sleep(300);
+  assert.equal(await page.js('seen.length'), drawn, 'its own drawing starts nothing');
+  await rolled("wui.live.set('tl', 40)", 90, 40);
+  await rolled("tl.textContent = '70 kW'", 40, 70);
+  // Anything that is not one number and the unit is words.
+  for (const words of ['–', '5 of 8 kW', '12:05', '1.234,5 kW']) {
+    await page.js(`tl.textContent = '${words}'`);
+    await sleep(900);
+    assert.equal(await page.js('tl.textContent'), words);
+  }
+  // A minus sign is a minus, and the page's language says what groups and what divides.
+  await rolled("tl.textContent = '\u221250 kW'", 70, -50);
+  await page.js("document.documentElement.lang = 'da'");
+  await rolled("tl.textContent = '1.234,5 kW'", -50, 1234.5, '1.234,5');
+  await page.js("tl.textContent = '1.8 kW'"); // not a number in Danish
+  await sleep(900);
+  assert.equal(await page.js('tl.textContent'), '1.8 kW');
+});
+
+check('tally: taken away, it finishes a roll cut short and leaves words as they are', 'house', async (page) => {
+  await page.until(instrumentsReady);
+  await page.html('<div><strong data-wui="tally" id="words" data-unit=" kW">10 kW</strong><strong data-wui="tally" id="rolls" data-decimals="1">10</strong></div>');
+  await page.until("document.querySelectorAll('#words[data-wui-ready], #rolls[data-wui-ready]').length === 2");
+  await sleep(900);
+  await page.js("window.a = document.querySelector('#words'); window.b = document.querySelector('#rolls'); a.textContent = 'offline'");
+  await sleep(100);
+  await page.js("b.textContent = '90.5'");
+  await page.until("b.textContent !== '90.5'");
+  await page.js('a.remove(); b.remove()');
+  await sleep(100);
+  assert.deepEqual(await page.js('[a.textContent, b.textContent]'), ['offline', '90.5']);
+});
+
+check('uploads: a file chosen again while it waits to go on keeps what has arrived', '', async (page) => {
+  await page.until('!!window.WebLogic');
+  await page.js(`(() => {
+    window.started = 0; window.down = true;
+    WebLogic.http.request = (url) => {
+      if (url === '/start') return Promise.resolve({ data: { ticket: 't' + ++started, partBytes: 1000, parts: 2 } });
+      if (url.endsWith('/1') && down) return Promise.reject(Object.assign(new Error('down'), { status: 500 }));
+      return Promise.resolve({ data: { received: [0] } });
+    };
+    window.choose = (id) => { const input = document.querySelector(id); const d = new DataTransfer(); d.items.add(new File(['x'.repeat(1500)], 'a.txt', { lastModified: 1 })); input.files = d.files; input.dispatchEvent(new Event('change', { bubbles: true })); };
+  })()`);
+  await page.html('<form><input type="file" data-wui="files" id="many-again" name="f" multiple data-wl-upload="/start"><input type="file" data-wui="files" id="one-again" name="g" data-wl-upload="/start" data-wl-max-files="1"></form>');
+  await page.until("document.querySelectorAll('form [data-wui-ready], form [data-wui-ready] input[type=file]').length >= 2");
+  for (const [id, tickets] of [['#many-again', 1], ['#one-again', 2]]) {
+    const row = `document.querySelector('${id} ~ ul li')`;
+    await page.js(`down = true; choose('${id}')`);
+    await page.until(`${row}?.dataset.state === 'waiting'`);
+    await page.js(`window.first = ${row}; choose('${id}')`);
+    await sleep(100);
+    assert.deepEqual(await page.js(`[started, ${row} === first]`), [tickets, true], id);
+    await page.js('down = false');
+    await page.until(`${row}.dataset.state === 'done'`, 15000);
+    assert.equal(await page.js('started'), tickets);
+  }
+});
+
+check('asking for a change: a refusal of a replaced press is told, and the newer press stays', 'parts', async (page) => {
+  await asks(page, '<select name="s" id="s" data-wui-send="test:" aria-label="S"><option>a</option><option>b</option><option>c</option></select><input type="password" name="pin" id="pin" data-wui="keypad" data-length="4" data-wui-send="test:" aria-label="Pin"><input type="number" name="lvl" id="lvl" data-wui="knob" value="1" data-to="test:" aria-label="Lvl">');
+  await page.until("q('#pin').dataset.wuiReady === '' && q('#lvl').dataset.wuiReady === ''");
+  await page.js("window.failed = []; addEventListener('wui:failed', (e) => failed.push([e.detail.name, e.detail.value, e.detail.replaced === true]))");
+  const toasts = (text) => `[...document.querySelectorAll('.wui-toast')].filter((one) => one.textContent.includes('${text}')).length`;
+  await page.js("change('#s', 'b'); change('#s', 'c')");
+  await page.until('next.length === 1');
+  await page.js("next.shift().reject(new Error('Not b'))");
+  await page.until(`next.length === 1 && ${toasts('S: Not b')} === 1`);
+  assert.deepEqual(await page.js("[q('#s').value, failed.splice(0), q('#s').getAttribute('aria-busy')]"), ['c', [['s', 'b', true]], 'true']);
+  await page.js('next.shift().resolve()');
+  await page.until("!q('#s').hasAttribute('aria-busy')");
+  // A keypad does not empty itself over the newer code.
+  await page.js("change('#pin', '1111'); change('#pin', '2222')");
+  await page.until('next.length === 1');
+  await page.js("next.shift().reject(new Error('Not 1111'))");
+  await page.until(`next.length === 1 && ${toasts('Not 1111')} === 1`);
+  assert.equal(await page.js("q('#pin').value"), '2222');
+  await page.js('next.shift().resolve()');
+  // Presses that are all sent at once: one reason is said once.
+  await page.js("q('#lvl').focus()");
+  for (let i = 0; i < 3; i++) await page.key('ArrowUp');
+  await page.until('next.length === 3');
+  await page.js("next.shift().reject(new Error('Stuck')); next.shift().reject(new Error('Stuck')); next.shift().resolve()");
+  await page.until(`${toasts('Stuck')} > 0`);
+  await sleep(150);
+  assert.equal(await page.js(toasts('Stuck')), 1);
+});
+
+// ── Uploads in parts from the dropzone and the editor, on real WebLogic form fields ──
+const told = (words) => `[...document.querySelectorAll('.wui-toast')].some((one) => one.textContent.includes(${JSON.stringify(words)}))`;
+/** Draws pictures in the page and chooses them in the field, as somebody would. */
+const choosePictures = (page, id, ...names) => page.js(`(async () => {
+  const input = document.querySelector('${id}');
+  const data = new DataTransfer();
+  for (const name of ${JSON.stringify(names)}) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 60, height: 40 });
+    canvas.getContext('2d').fillRect(0, 0, 30, 20);
+    const type = name.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
+    data.items.add(new File([await new Promise((done) => canvas.toBlob(done, type))], name, { type }));
+  }
+  input.files = data.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+})()`);
+
+check('uploads: a dropzone and an editor on InParts fields send in parts, and the form sends their tickets', 'forms', async (page) => {
+  const photos = "document.querySelector('#kf-pictures input[name=Photos]')";
+  const form = `${photos}.form`;
+  await page.until("!!document.querySelector('#kf-pictures .wui-dropzone') && !!document.querySelector('#kf-pictures .wui-editor-field')");
+  assert.ok(await page.js(`Boolean(${photos}.dataset.wlUpload) && ${photos}.dataset.wlMaxFiles === '4'`));
+  await choosePictures(page, '#kf-pictures input[name=Photos]', 'one.png', 'two.png');
+  await page.until("document.querySelectorAll('#kf-pictures .wui-dropzone-sending[data-state=done]').length === 2");
+  assert.deepEqual(await page.js(`[new FormData(${form}).getAll('Photos__parts').length, ${photos}.files.length]`), [2, 0]);
+  // The order shown is the order sent.
+  const tickets = await page.js(`new FormData(${form}).getAll('Photos__parts')`);
+  await page.js("document.querySelectorAll('#kf-pictures .wui-dropzone-item')[1].querySelector('.wui-icon-left').click()");
+  assert.deepEqual(await page.js(`new FormData(${form}).getAll('Photos__parts')`), tickets.toReversed());
+  await choosePictures(page, '#kf-pictures input[name=Poster]', 'poster.png');
+  await page.until("!!document.querySelector('#kf-pictures .wui-editor:not([aria-busy])')");
+  await page.js("document.querySelector('#kf-pictures .wui-editor-end .wui-button:last-child').click()");
+  await page.until("!!document.querySelector('#kf-pictures .wui-files li[data-state=done]')");
+  assert.deepEqual(await page.js(`[new FormData(${form}).getAll('Poster__parts').length, document.querySelector('#kf-pictures input[name=Poster]').files.length]`), [1, 0]);
+  await page.js(`${form}.requestSubmit()`);
+  await page.until(told('Got: two.png, one.png, poster.png'));
+  // What went with the form is gone from the fields.
+  await page.until("!document.querySelector('#kf-pictures .wui-dropzone-item, #kf-pictures .wui-files li, #kf-pictures input[type=hidden][name$=__parts]')");
+});
+
+check('uploads: the dropzone pauses, goes on, holds the form back and keeps the field\'s limits', '', async (page) => {
+  await page.until('!!window.WebLogic');
+  // A made-up server: parts are answered only when told to.
+  await page.js(`(() => {
+    window.held = []; window.started = 0; window.cancelled = 0;
+    WebLogic.http.request = (url, { signal } = {}) => {
+      if (url === '/start') return Promise.resolve({ data: { ticket: 't' + ++started, partBytes: 1e7, parts: 1 } });
+      if (url.endsWith('/cancel')) { cancelled++; return Promise.resolve({}); }
+      if (url === '/_weblogic/forms/upload-parts') return Promise.resolve({ data: { received: [] } });
+      return new Promise((done, failed) => { held.push(() => done({})); signal.addEventListener('abort', () => failed(new DOMException('', 'AbortError'))); });
+    };
+  })()`);
+  await page.html('<form id="d"><input type="file" data-wui="dropzone" name="p" multiple accept="image/*" data-wl-upload="/start" data-wl-max-files="2" data-wl-max-width="100"></form>');
+  await page.js("document.querySelector('#d').addEventListener('submit', (e) => e.preventDefault())");
+  await page.until("!!document.querySelector('#d .wui-dropzone')");
+  await choosePictures(page, '#d input[name=p]', 'a.png', 'b.png', 'c.png');
+  await page.until('held.length === 2');
+  assert.equal(await page.js("document.querySelectorAll('#d .wui-dropzone-item').length"), 2, 'no more than the field takes');
+  const line = "document.querySelector('#d .wui-dropzone-sending')";
+  await page.js(`${line}.querySelector('.wui-icon-pause').click()`);
+  assert.equal(await page.js(`${line}.dataset.state`), 'paused');
+  assert.equal(await page.js("document.querySelector('#d').dispatchEvent(new CustomEvent('wl:form-submit', { cancelable: true }))"), false, 'the form waits');
+  await page.until('held.length === 3');
+  await page.js('held.splice(0).forEach((one) => one())');
+  await page.until("document.querySelectorAll('#d .wui-dropzone-sending[data-state=done]').length === 2");
+  // Taken out: the server forgets it, and its ticket is no longer sent.
+  await page.js("document.querySelector('#d .wui-dropzone-item .wui-icon-trash').click()");
+  assert.deepEqual(await page.js("[cancelled, new FormData(document.querySelector('#d')).getAll('p__parts').length]"), [1, 1]);
+  await page.js("document.querySelector('#d input').dataset.wlMaxBytes = '10'");
+  await choosePictures(page, '#d input[name=p]', 'big.png');
+  await page.until("!!document.querySelector('#d .wui-dropzone-sending[data-state=refused]')");
+  assert.equal(await page.js('started'), 2, 'nothing is asked for what is refused');
+  await page.js("document.querySelector('#d').reset()");
+  await page.until("!document.querySelector('#d .wui-dropzone-item')");
+});
+
+check('uploads: an editor in a window that is closed unused sends what was chosen, in parts', '', async (page) => {
+  await page.until('!!window.WebLogic');
+  await page.js(`WebLogic.http.request = (url) => Promise.resolve(url === '/start' ? { data: { ticket: 'w1', partBytes: 1e7, parts: 1 } } : {})`);
+  await page.html('<form id="w"><input type="file" data-wui="editor" data-open="dialog" name="p" data-wl-upload="/start"></form>');
+  await page.until("!!document.querySelector('#w .wui-editor-field')");
+  await choosePictures(page, '#w input[name=p]', 'a.png');
+  await page.until("!!document.querySelector('#w dialog[open] .wui-editor:not([aria-busy])')");
+  await page.key('Escape');
+  await page.until("!!document.querySelector('#w .wui-files li[data-state=done]')");
+  assert.deepEqual(await page.js("[new FormData(document.querySelector('#w')).getAll('p__parts'), document.querySelector('#w input[type=file]').files.length]"), [['w1'], 0]);
+  await page.js("document.querySelector('#w .wui-files .wui-close').click()");
+  assert.deepEqual(await page.js("new FormData(document.querySelector('#w')).getAll('p__parts')"), []);
+});
+
+check('uploads: a waiting form is not sent when its picture is replaced', '', async (page) => {
+  await page.until('!!window.WebLogic');
+  // Parts are answered only when told to, so that the form is waiting when the other picture is chosen.
+  await page.js(`(() => {
+    window.held = []; window.started = 0;
+    WebLogic.http.request = (url, { signal } = {}) => {
+      if (url === '/start') return Promise.resolve({ data: { ticket: 't' + ++started, partBytes: 1e7, parts: 1 } });
+      if (url.endsWith('/cancel')) return Promise.resolve({});
+      return new Promise((done, failed) => { held.push(() => done({})); signal.addEventListener('abort', () => failed(new DOMException('', 'AbortError'))); });
+    };
+  })()`);
+  for (const [kind, extra] of [['dropzone', ''], ['editor', 'data-open="dialog"']]) {
+    await page.html(`<form id="${kind}"><input type="file" data-wui="${kind}" ${extra} name="p" data-wl-upload="/start"></form>`);
+    await page.js(`window.sends = 0; document.querySelector('#${kind}').addEventListener('submit', (e) => { e.preventDefault(); sends++; })`);
+    await page.until(`!!document.querySelector('#${kind} :is(.wui-dropzone, .wui-editor-field)') || !!document.querySelector('#${kind} .wui-editor-field')`);
+    await page.js('held.length = 0');
+    await choosePictures(page, `#${kind} input[name=p]`, 'a.png');
+    if (kind === 'editor') {
+      await page.until(`!!document.querySelector('#${kind} dialog[open] .wui-editor:not([aria-busy])')`);
+      await page.key('Escape');
+    }
+    await page.until('held.length === 1');
+    assert.equal(await page.js(`document.querySelector('#${kind}').dispatchEvent(new CustomEvent('wl:form-submit', { cancelable: true }))`), false, 'the form waits');
+    await choosePictures(page, `#${kind} input[name=p]`, 'b.png');
+    await sleep(200);
+    assert.equal(await page.js('sends'), 0, `${kind}: sent without the new picture`);
+    assert.ok(await page.js(told('not sent')));
+    if (kind === 'editor') {
+      await page.until(`!!document.querySelector('#${kind} dialog[open] .wui-editor:not([aria-busy])')`);
+      await page.key('Escape');
+    }
+    await page.until('held.length === 2');
+    await page.js('held.splice(0).forEach((one) => one())');
+    await page.until(`!!document.querySelector('#${kind} [data-state=done]')`);
+    await sleep(100);
+    assert.equal(await page.js('sends'), 0);
+    await page.js(`document.querySelector('#${kind}').remove(); document.querySelectorAll('.wui-toast').forEach((one) => one.remove())`);
+  }
+});
+
+check('kit controls on WebLogic form fields: counter, password meter and keypad, saved by the server', 'forms', async (page) => {
+  await page.until("!!document.querySelector('#kf-fields .wui-counter') && !!document.querySelector('#kf-fields .wui-strength') && !!document.querySelector('#kf-fields .wui-keypad-keys')");
+  const form = "document.querySelector('#kf-fields form')";
+  // Refused by the browser's own rules: the message stands under the whole control, not inside it.
+  await page.js(`${form}.requestSubmit()`);
+  await page.until(`!!${form}.querySelector('.wui-error')`);
+  assert.deepEqual(await page.js(`[...${form}.querySelectorAll('.wui-error')].map((e) => e.parentElement.classList.contains('wui-field'))`), [true, true]);
+  assert.equal(await page.js(`${form}.querySelector('.wui-keypad-keys').getAttribute('aria-label')`), 'Door code');
+  await page.js(`${form}.querySelector('.wui-counter .wui-icon-plus').click()`);
+  await page.js("(() => { const p = document.querySelector('#kf-fields [data-wui=password]'); p.value = 'Quiet-harbour-42'; p.dispatchEvent(new Event('input', { bubbles: true })); })()");
+  assert.equal(await page.js(`${form}.querySelector('.wui-strength').dataset.score`), '4');
+  await page.js(`for (const digit of '1234') [...${form}.querySelectorAll('.wui-keypad-keys button')].find((b) => b.textContent === digit).click()`);
+  await page.js(`${form}.requestSubmit()`);
+  await page.until(told('Saved 3 boxes and the code 1234.'));
+});
+
+check('a password meter on a field with a unit goes under the group, not into its row', '', async (page) => {
+  await page.until('!!window.wui');
+  await page.html('<div class="wui-field"><div class="wui-group"><span class="wui-affix">key</span><input class="wui-input" type="password" data-wui="password" data-strength aria-label="P"></div></div>');
+  await page.until("!!document.querySelector('.wui-strength')");
+  assert.ok(await page.js("document.querySelector('.wui-strength').parentElement.classList.contains('wui-field')"));
+});
+
+check('booking with the gallery\'s own endpoints: a free day, a refused time, a held one, and booked', 'forms', async (page) => {
+  const box = "document.querySelector('#kf-book [data-wui=booking]')";
+  const free = `${box}.querySelector('.wui-booking-days button:not([aria-disabled])')`;
+  await page.until(`!!${box}.querySelector('.wui-booking-days')`);
+  await page.until(`!${box}.querySelector('.wui-booking-days[aria-busy]')`);
+  if (!(await page.js(`!!${free}`))) await page.js(`${box}.querySelector('.wui-calendar-head .wui-icon-right').click()`); // the month's last days
+  await page.until(`!!${free}`);
+  await page.js(`${free}.click()`);
+  const time = (value) => `${box}.querySelector('[data-time="${value}"]')`;
+  await page.until(`!!${time('11:00')}`);
+  await page.js(`${time('11:00')}.click()`);
+  await page.until(told('just been taken'));
+  assert.equal(await page.js("document.querySelector('#kf-time').value"), '');
+  const other = await page.js(`[...${box}.querySelectorAll('[data-time]')].map((b) => b.dataset.time).find((t) => t !== '11:00')`);
+  await page.js(`${time(other)}.click()`);
+  await page.until(`document.querySelector('#kf-time').value === '${other}'`);
+  const day = await page.js("document.querySelector('#kf-day').value");
+  await page.js("document.querySelector('#kf-book').requestSubmit()");
+  await page.until(told(`Booked ${day} at ${other}.`));
+  // The server does not take the browser's word for it.
+  assert.equal(await page.js(`(async () => { const token = await WebLogic.http.csrfToken(); return (await fetch('/forms/book', { method: 'POST', headers: { 'X-CSRF-Token': token }, body: new URLSearchParams({ day: '${day}', time: '11:00' }) })).status; })()`), 409);
+}, { allow: /409/ });
+
+check('toolbars: one stop for Tab, arrows move, right to left as well', 'variants', async (page) => {
+  const bar = "document.querySelector('#v-buttons .wui-toolbar')";
+  const stops = `[...${bar}.querySelectorAll('button, a')].map((e) => e.tabIndex)`;
+  const at = `document.activeElement.textContent`;
+  await page.until(`${bar}.dataset.wuiReady === ''`);
+  assert.deepEqual(await page.js(`[${bar}.getAttribute('role'), ${stops}]`), ['toolbar', [0, -1, -1, -1]]);
+  await page.js(`${bar}.querySelector('button').focus()`);
+  await page.key('ArrowRight');
+  assert.equal(await page.js(at), 'Redo');
+  assert.deepEqual(await page.js(stops), [-1, 0, -1, -1]);
+  await page.key('End');
+  assert.equal(await page.js(at), 'Save');
+  await page.key('ArrowRight');
+  assert.equal(await page.js(at), 'Undo');
+  await page.js("document.documentElement.dir = 'rtl'");
+  await page.key('ArrowLeft');
+  assert.equal(await page.js(at), 'Redo');
+});
+
+check('toolbars: a stop hidden by class or style moves on, and tabindex is given back', 'variants', async (page) => {
+  await page.html('<div id="tb" data-wui="toolbar" aria-label="T"><button type="button">A</button><button type="button">B</button><button type="button" tabindex="3">C</button></div>');
+  const bar = "document.querySelector('#tb')";
+  const stops = `[...${bar}.children].map((e) => e.getAttribute('tabindex'))`;
+  await page.until(`${bar}.dataset.wuiReady === ''`);
+  assert.deepEqual(await page.js(stops), ['0', '-1', '-1']);
+  await page.js(`${bar}.children[0].style.display = 'none'`);
+  await page.until(`${bar}.children[1].tabIndex === 0`);
+  await page.js(`${bar}.children[1].className = 'wui-hidden'; ${bar}.children[1].style.visibility = 'hidden'`);
+  await page.until(`${bar}.children[2].tabIndex === 0`);
+  await page.js(`${bar}.dataset.wui = 'none'`);
+  await page.until(`${bar}.children[2].getAttribute('tabindex') === '3'`);
+  assert.deepEqual(await page.js(stops), [null, null, '3']);
+});
+
+check('toolbars: the editor\'s actions are one stop, and what is switched off is passed by', 'editor', async (page) => {
+  const bar = "document.querySelector('#ed-van .wui-editor-bar')";
+  await page.until(`!!${bar} && !document.querySelector('#ed-van .wui-editor[aria-busy]')`);
+  const stops = `[...${bar}.querySelectorAll('button')].filter((b) => b.tabIndex === 0).length`;
+  await page.until(`${stops} === 1`);
+  await page.js(`${bar}.querySelector('button[tabindex="0"]').focus()`);
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    seen.push(await page.js("document.activeElement.getAttribute('aria-label') || document.activeElement.textContent"));
+    await page.key('ArrowRight');
+  }
+  assert.equal(new Set(seen).size, 4);
+  assert.equal(await page.js(`document.activeElement.disabled || !${bar}.contains(document.activeElement)`), false);
+  assert.equal(await page.js(stops), 1);
+});
+
+check('toolbars: the file browser\'s selection bar', 'folders#files=/Documents', async (page) => {
+  await page.until("!!document.querySelector('#files[data-wui-ready] .wui-explorer-item')");
+  await page.js("document.querySelector('#files [role=listbox]').focus()");
+  await page.key(' ');
+  const bar = "document.querySelector('#files .wui-explorer-selection')";
+  await page.until(`!${bar}.hidden && ${bar}.querySelector('button[tabindex="0"]') !== null`);
+  assert.equal(await page.js(`[...${bar}.querySelectorAll('button')].filter((b) => b.tabIndex === 0).length`), 1);
+  await page.js(`${bar}.querySelector('button[tabindex="0"]').focus()`);
+  await page.key('ArrowRight');
+  assert.ok(await page.js(`${bar}.contains(document.activeElement) && document.activeElement !== ${bar}.querySelector('button')`));
+});
+
+check('field messages are read with their field only while they are shown', 'fields', async (page) => {
+  const described = "(document.querySelector('#f-mail').getAttribute('aria-describedby') || '').split(' ').filter(Boolean).map((id) => document.getElementById(id).className)";
+  await page.until('!!window.wui');
+  assert.deepEqual(await page.js(described), []);
+  await page.js("document.querySelector('#f-mail').focus()");
+  await page.call('Input.insertText', { text: 'anna' });
+  await page.js("document.querySelector('#f-mail').blur()");
+  await page.until(`String(${described}) === 'wui-bad'`);
+  await page.js("document.querySelector('#f-mail').focus()");
+  await page.call('Input.insertText', { text: '@example.com' });
+  await page.until(`String(${described}) === 'wui-ok'`);
+  await page.js("document.querySelector('#f-side').reset()");
+  await page.until(`${described}.length === 0`);
+  await page.js("document.querySelector('#f-mail').classList.add('wui-valid')");
+  await page.until(`String(${described}) === 'wui-ok'`);
+});
+
+check('floating messages point at their field', 'fields', async (page) => {
+  await page.js("(() => { const z = document.querySelector('#f-zip'); z.value = '1'; document.querySelector('#f-tips').requestSubmit(); })()");
+  const arrow = "getComputedStyle(document.querySelector('#f-zip ~ .wui-bad'), '::after')";
+  assert.deepEqual(await page.js(`[${arrow}.content, ${arrow}.rotate, ${arrow}.borderTopWidth]`), ['""', '45deg', '1px']);
+  await page.until("getComputedStyle(document.querySelector('#f-zip ~ .wui-bad')).display !== 'none'");
+  assert.ok(await page.js("document.querySelector('#f-zip ~ .wui-bad').getBoundingClientRect().top - document.querySelector('#f-zip').closest('.wui-field').getBoundingClientRect().bottom >= 4"));
+});
+
+check('headings give way on a narrow screen, and keep their order in every theme', '', async (page) => {
+  await page.html('<div id="hh"><h1>One</h1><h2>Two</h2><h3>Three</h3><h4>Four</h4><p class="wui-h2">Looks like two</p></div>');
+  const sizes = `(() => Object.fromEntries(${JSON.stringify(THEMES)}.map((theme) => { document.documentElement.dataset.wuiTheme = theme; return [theme, [...document.querySelectorAll('#hh > *')].map((e) => parseFloat(getComputedStyle(e).fontSize))]; })))()`;
+  const wide = await page.js(sizes);
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(60);
+  const narrow = await page.js(sizes);
+  for (const theme of THEMES) {
+    const [one, two, three, four, like] = narrow[theme];
+    assert.ok(one >= two && two >= three && three >= four, `${theme} ${narrow[theme]}`);
+    assert.equal(two, like, theme);
+  }
+  for (const i of [1, 2]) assert.ok(narrow.broadside[i] < wide.broadside[i], `level ${i + 1}: ${narrow.broadside[i]} of ${wide.broadside[i]}`);
+});
+
+check('the page of WebLogic forms fits 360 px in all themes, right to left as well', 'forms', async (page) => {
+  await page.until("!!document.querySelector('#kf-pictures .wui-dropzone') && !!document.querySelector('.wui-booking-days button')");
+  await choosePictures(page, '#kf-pictures input[name=Photos]', 'a-rather-long-name-for-a-picture-of-the-harbour.png');
+  await page.until("!!document.querySelector('.wui-dropzone-sending[data-state=done]')");
+  const wide = await page.js(`(() => { const r = []; for (const dir of ['ltr', 'rtl']) for (const t of ${JSON.stringify(THEMES)}) { document.documentElement.dir = dir; document.documentElement.dataset.wuiTheme = t; if (document.documentElement.scrollWidth > innerWidth) r.push(t + ' ' + dir); } return r; })()`);
+  assert.deepEqual(wide, []);
+}, { width: 360, height: 800, touch: true });
+
+// ── Data grid: editing, adding, deleting, undo, details, groups, trees and moving ──
+const cellAt = (id, row, field) => 'document.querySelector(\'#' + id + '\').querySelectorAll(\'tbody tr[data-key="' + row + '"] td\')[[...document.querySelectorAll(\'#' + id + ' thead th\')].findIndex((th) => th.dataset.field === \'' + field + '\')]';
+const rowsOf = (id) => `[...document.querySelectorAll('#${id} tbody tr[data-key]')].map((tr) => tr.dataset.key).join()`;
+const list = (rows) => '<script type="application/json">' + JSON.stringify(rows) + '</' + 'script>';
+const THINGS = [{ id: 1, name: 'Rope', n: 4, kind: 'b' }, { id: 2, name: 'Lamp', n: 9, kind: 'a' }, { id: 3, name: 'Stool', n: 1, kind: 'b' }];
+const things = (id, attributes, rows = THINGS, head = '') => `<table class="wui-table" id="${id}" data-wui="grid" ${attributes}><thead><tr><th data-field="name" data-title data-required>Name</th><th data-field="n" data-type="number" data-total="sum">Count</th><th data-field="kind">Kind</th></tr></thead>${head}${list(rows)}</table>`;
+/** A server of the page's own: keeps what was sent and answers what window.reply says. */
+const listen = (page) => page.js("window.sent = []; window.reply = () => [204]; wui.answerFor('/t/save', (url, request) => { const change = JSON.parse(request.body); sent.push(change); const [status, body] = reply(change); return Promise.resolve(new Response(body ? JSON.stringify(body) : null, { status, headers: { 'Content-Type': 'application/json' } })); })");
+const openCell = async (page, id, row, field) => {
+  await page.js(`${cellAt(id, row, field)}.focus()`);
+  await page.key('Enter');
+  await page.until(`!!document.querySelector('#${id} .wui-data-edit') && document.activeElement.closest('.wui-data-edit') !== null`);
+};
+const enter = (page, value) => page.js(`(() => { document.activeElement.value = ${JSON.stringify(value)}; })()`);
+
+check('grid editing: an ARIA grid, arrows, Enter, the server\'s refusal at the field, Escape and save', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('e1', 'data-edit data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('e1')} === '1,2,3'`);
+  assert.deepEqual(await page.js("[document.querySelector('#e1').getAttribute('role'), document.querySelector('#e1 tbody td').getAttribute('role'), document.querySelectorAll('#e1 [tabindex=\"0\"]').length]"), ['grid', 'gridcell', 1]);
+  await page.js(`${cellAt('e1', 1, 'name')}.focus()`);
+  await page.key('ArrowDown');
+  await page.key('ArrowRight');
+  assert.equal(await page.js('document.activeElement.textContent'), '9');
+  await page.key('Enter');
+  await page.until("document.activeElement.matches('#e1 .wui-data-edit input')");
+  assert.equal(await page.js('document.activeElement.getAttribute("aria-label")'), 'Count of Lamp');
+  await enter(page, 'many');
+  await page.key('Enter');
+  await page.until("document.activeElement.getAttribute('aria-invalid') === 'true'");
+  assert.equal(await page.js('sent.length'), 0, 'a word is not sent as a number');
+  await page.js("window.reply = () => [400, { errors: { 'values.n': ['Too few in stock.'] } }]");
+  await enter(page, '2');
+  await page.key('Enter');
+  await page.until("document.querySelector('#e1 .wui-data-error').textContent === 'Too few in stock.'");
+  assert.deepEqual(await page.js("[document.activeElement.value, document.activeElement.getAttribute('aria-describedby') === document.querySelector('#e1 .wui-data-error').id]"), ['2', true]);
+  assert.deepEqual(await page.js('sent[0]'), { action: 'update', key: '2', values: { n: 2 }, was: { n: 9 } });
+  await page.key('Escape');
+  await page.until(`!document.querySelector('#e1 .wui-data-edit') && document.activeElement === ${cellAt('e1', 2, 'n')}`);
+  assert.equal(await page.js('document.activeElement.textContent'), '9');
+  await page.js('window.reply = () => [204]');
+  await openCell(page, 'e1', 2, 'n');
+  await enter(page, '12');
+  await page.key('Enter');
+  await page.until(`!document.querySelector('#e1 .wui-data-edit') && ${cellAt('e1', 2, 'n')}.textContent === '12'`);
+  assert.equal(await page.js("document.querySelector('#e1 tfoot').textContent.includes('17')"), true, 'the total follows');
+  // Tab saves and goes on to the next field; an unchanged one sends nothing.
+  await openCell(page, 'e1', 2, 'name');
+  await page.key('Tab');
+  await page.until("document.activeElement.matches('.wui-data-edit input') && document.activeElement.value === '12'");
+  assert.equal(await page.js('sent.length'), 2);
+}, { allow: /not saved|400/ });
+
+check('grid editing: undo takes the change back through the same address, by button and by Ctrl+Z', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('e2', 'data-edit data-delete data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('e2')} === '1,2,3'`);
+  await openCell(page, 'e2', 1, 'name');
+  await enter(page, 'Line');
+  await page.key('Enter');
+  await page.until(`${cellAt('e2', 1, 'name')}.textContent === 'Line' && !document.querySelector('#e2 .wui-data-edit')`);
+  await page.click('#e2 tr[data-key="2"] [data-go=delete]');
+  await page.until(`${rowsOf('e2')} === '1,3'`);
+  assert.match(await page.js("document.querySelector('.wui-data-said').textContent"), /Deleted: Lamp/);
+  assert.equal(await page.js("document.querySelector('[data-edit=undo]').getAttribute('aria-label')"), 'Undo: Lamp');
+  await page.click('[data-edit=undo]');
+  await page.until(`${rowsOf('e2')} === '1,2,3'`);
+  assert.deepEqual(await page.js('sent.at(-1)'), { action: 'restore', key: '2', values: { id: 2, name: 'Lamp', n: 9, kind: 'a' }, before: '3' });
+  await page.js(`${cellAt('e2', 3, 'n')}.focus()`);
+  await page.key('z', { code: 'KeyZ', vk: 90, modifiers: 2 });
+  await page.until(`${cellAt('e2', 1, 'name')}.textContent === 'Rope'`);
+  assert.deepEqual(await page.js('sent.at(-1)'), { action: 'update', key: '1', values: { name: 'Rope' }, was: { name: 'Line' } });
+  assert.ok(await page.js("document.querySelector('[data-edit=undo]').hidden"), 'nothing left to take back');
+});
+
+check('grid editing: a window adds a row, shows the server\'s answers at the fields, and Undo deletes it', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('e3', 'data-edit="window" data-add data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('e3')} === '1,2,3'`);
+  assert.equal(await page.js("document.querySelector('#e3').getAttribute('role')"), 'table', 'a window needs no grid keys');
+  await page.click('[data-edit=add]');
+  await page.until("!!document.querySelector('dialog.wui-data-editor[open]')");
+  await page.click('dialog.wui-data-editor [data-window=ok]');
+  await page.until("document.querySelector('dialog.wui-data-editor input[aria-invalid=true]') === document.activeElement");
+  assert.equal(await page.js('sent.length'), 0, 'a needed field is asked for first');
+  await page.js("window.reply = () => [422, { errors: { Name: ['That name is taken.'], other: 'Closed today.' } }]; document.querySelector('dialog.wui-data-editor input').value = 'Rope'");
+  await page.click('dialog.wui-data-editor [data-window=ok]');
+  await page.until("document.querySelector('dialog.wui-data-editor p[role=alert]').textContent === 'Closed today.'");
+  assert.equal(await page.js("document.querySelector('dialog.wui-data-editor .wui-field .wui-data-error').textContent"), 'That name is taken.');
+  await page.js("window.reply = (change) => [200, { item: { ...change.values, id: 7, kind: 'c' } }]; document.querySelector('dialog.wui-data-editor input').value = 'Bell'");
+  await page.key('Enter');
+  await page.until(`!document.querySelector('dialog.wui-data-editor') && ${rowsOf('e3')} === '7,1,2,3'`);
+  assert.deepEqual(await page.js('sent.at(-1)'), { action: 'create', values: { name: 'Bell' } });
+  await page.click('#e3 tr[data-key="7"] [data-go=edit]');
+  await page.until("document.querySelector('dialog.wui-data-editor h2')?.textContent === 'Edit: Bell'");
+  await page.key('Escape');
+  await page.until("!document.querySelector('dialog.wui-data-editor')");
+  await page.js('window.reply = () => [204]');
+  await page.click('[data-edit=undo]');
+  await page.until(`${rowsOf('e3')} === '1,2,3'`);
+  assert.deepEqual(await page.js('sent.at(-1)'), { action: 'delete', key: '7' });
+}, { allow: /not saved|422/ });
+
+check('grid editing: a conflict takes the row as the server has it, and data-undo="off" asks before deleting', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('e4', 'data-edit data-delete data-undo="off" data-select data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('e4')} === '1,2,3'`);
+  await page.js("window.reply = () => [409, { detail: 'Somebody was first.', item: { id: 1, name: 'Twine', n: 40, kind: 'b' } }]");
+  await openCell(page, 'e4', 1, 'n');
+  await enter(page, '5');
+  await page.key('Enter');
+  await page.until("document.querySelector('#e4 .wui-data-error').textContent === 'Somebody was first.'");
+  assert.equal(await page.js(`${cellAt('e4', 1, 'name')}.textContent`), 'Twine');
+  await page.js('window.reply = () => [204]');
+  await page.js("document.querySelector('.wui-data-edit input').focus()");
+  await page.key('Enter');
+  await page.until("!document.querySelector('#e4 .wui-data-edit')");
+  assert.deepEqual(await page.js('sent.at(-1).was'), { n: 40 });
+  await page.js("document.querySelectorAll('#e4 tbody input[type=checkbox]').forEach((box, i) => { if (i < 2) box.click(); })");
+  await page.click('[data-edit=delete]');
+  await page.until("!!document.querySelector('dialog[open]')");
+  assert.match(await page.js("document.querySelector('dialog.wui-data-editor p').textContent"), /cannot be undone/);
+  await page.click('dialog.wui-data-editor [data-window=ok]');
+  await page.until(`${rowsOf('e4')} === '3'`);
+  assert.equal(await page.js("document.querySelector('[data-edit=undo]')"), null);
+}, { allow: /not saved|409/ });
+
+check('grid editing: a finger opens a field with one tap, a mouse with two', '', async (page) => {
+  await page.html('<div>' + things('e5', 'data-edit') + '</div>');
+  await page.until(`${rowsOf('e5')} === '1,2,3'`);
+  await page.js(`${cellAt('e5', 1, 'name')}.scrollIntoView({ block: 'center' })`);
+  await page.click('#e5 tbody tr td');
+  assert.equal(await page.js("document.querySelector('.wui-data-edit')"), null);
+  const at = await page.js(`(() => { const r = ${cellAt('e5', 1, 'name')}.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await page.call('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await page.call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+  await page.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.until("!!document.querySelector('#e5 .wui-data-edit input')");
+  // Without an address the change is the page's own, and it can say no.
+  await page.js("document.querySelector('#e5').addEventListener('wui:change', (e) => e.preventDefault()); document.querySelector('.wui-data-edit input').value = 'No'");
+  await page.key('Enter');
+  await page.until("document.querySelector('.wui-data-error').textContent === 'It was not saved.'");
+});
+
+check('grid: details the page wrote open under the row, with its values', '', async (page) => {
+  await page.html('<div>' + things('e6', '', THINGS, '<template data-row-detail><p class="mine">Kind <b data-field="kind"></b> of <i data-field="name"></i></p></template>') + '</div>');
+  await page.until(`${rowsOf('e6')} === '1,2,3'`);
+  await page.js("window.told = []; document.querySelector('#e6').addEventListener('wui:detail', (e) => told.push([e.detail.key, e.detail.place.textContent]))");
+  const toggle = '#e6 tr[data-key="2"] .wui-data-toggle button';
+  assert.notEqual(await page.js(`getComputedStyle(document.querySelector('${toggle}').parentElement).display`), 'none', 'also where there is room');
+  await page.js(`document.querySelector('${toggle}').focus()`);
+  await page.key('Enter');
+  await page.until("!!document.querySelector('#e6 .wui-data-detail .mine')");
+  assert.deepEqual(await page.js('told'), [['2', 'Kind a of Lamp']]);
+  assert.deepEqual(await page.js(`[document.querySelector('${toggle}').getAttribute('aria-expanded'), document.querySelector('${toggle}').getAttribute('aria-controls') === document.querySelector('#e6 .wui-data-detail').id]`), ['true', true]);
+  await page.key('Enter');
+  await page.until("!document.querySelector('#e6 .wui-data-detail')");
+});
+
+check('grid: groups with counts and sums, folded by keys, chosen in the bar', '', async (page) => {
+  await page.html('<div>' + things('g1', 'data-group="kind" data-grouping="kind name" data-sort="-n"') + '</div>');
+  await page.until("document.querySelectorAll('#g1 .wui-data-group').length === 2");
+  const groups = "[...document.querySelectorAll('#g1 .wui-data-group')].map((tr) => tr.textContent)";
+  assert.deepEqual(await page.js(groups), ['Kind: a1 rowsCount, sum: 9', 'Kind: b2 rowsCount, sum: 5']);
+  assert.equal(await page.js(`${rowsOf('g1')}`), '2,1,3', 'sorted inside the group');
+  await page.js("document.querySelectorAll('#g1 [data-go=group]')[1].focus()");
+  await page.key('Enter');
+  await page.until(`${rowsOf('g1')} === '2'`);
+  assert.deepEqual(await page.js("[document.activeElement.dataset.group, document.activeElement.getAttribute('aria-expanded')]"), ['b', 'false']);
+  assert.equal(await page.js(groups + '.length'), 2, 'the head of a folded group stays');
+  await page.js("(() => { const s = document.querySelector('.wui-data-groupby select'); s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+  await page.until(`!document.querySelector('#g1 .wui-data-group') && ${rowsOf('g1')} === '2,1,3'`);
+});
+
+check('grid from a server: group is asked for, and its own counts and sums are shown', '', async (page) => {
+  await page.js("window.asked = []; wui.answerFor('/t/groups', (url) => { asked.push(url.search); return Promise.resolve(new Response(JSON.stringify({ items: [{ id: 1, kind: 'a', n: 2 }], pagination: { page: 1, pageSize: 25, totalItems: 30 }, groups: url.searchParams.get('group') ? { a: { count: 12, totals: { n: 77 } } } : null }), { headers: { 'Content-Type': 'application/json' } })); })");
+  await page.html('<div><table class="wui-table" id="g2" data-wui="grid" data-src="/t/groups" data-mode="server" data-group="kind"><thead><tr><th data-field="kind" data-title>Kind</th><th data-field="n" data-type="number" data-total="sum">Count</th></tr></thead></table></div>');
+  await page.until("!!document.querySelector('#g2 .wui-data-group')");
+  assert.match(await page.js('asked[0]'), /group=kind/);
+  assert.equal(await page.js("document.querySelector('#g2 .wui-data-group').textContent"), 'Kind: a12 rowsCount, sum: 77');
+});
+
+const find_ = (text) => `(() => { const input = document.querySelector('.wui-data:has(#t1) .wui-data-search input'); input.value = '${text}'; input.dispatchEvent(new Event('input', { bubbles: true })); })()`;
+
+check('grid tree: levels, arrows open and close, search shows the way, delete guards children', '', async (page) => {
+  const tree = [{ id: 1, name: 'Shop', p: null }, { id: 2, name: 'Bench', p: 1 }, { id: 3, name: 'Chisel', p: 2 }, { id: 4, name: 'Store', p: null }];
+  await page.html('<div><table class="wui-table" id="t1" data-wui="grid" data-tree="p" data-delete data-add data-edit="window"><thead><tr><th data-field="name" data-title>Name</th></tr></thead>' + list(tree) + '</table></div>');
+  await page.until(`${rowsOf('t1')} === '1,4'`);
+  const state = (key) => `(() => { const tr = document.querySelector('#t1 tr[data-key="${key}"]'); return [tr.getAttribute('aria-level'), tr.getAttribute('aria-expanded'), tr.getAttribute('aria-posinset'), tr.getAttribute('aria-setsize')].join(); })()`;
+  assert.equal(await page.js("document.querySelector('#t1').getAttribute('role')"), 'treegrid');
+  assert.equal(await page.js(state(1)), '1,false,1,2');
+  await page.js(`${cellAt('t1', 1, 'name')}.focus()`);
+  await page.key('ArrowRight');
+  await page.until(`${rowsOf('t1')} === '1,2,4'`);
+  assert.equal(await page.js(state(2)), '2,false,1,1');
+  assert.ok(await page.js(`document.activeElement === ${cellAt('t1', 1, 'name')}`), 'focus stays on the row');
+  await page.key('ArrowLeft');
+  await page.until(`${rowsOf('t1')} === '1,4'`);
+  await page.js(find_('chis'));
+  await page.until(`${rowsOf('t1')} === '1,2,3'`);
+  assert.equal(await page.js(state(3)), '3,,1,1');
+  await page.js(find_(''));
+  await page.until(`${rowsOf('t1')} === '1,4'`);
+  await page.click('#t1 tr[data-key="1"] [data-go=delete]');
+  await page.until("document.querySelector('.wui-data-said').textContent === 'Delete or move the rows under it first.'");
+  await page.click('#t1 tr[data-key="4"] [data-go=addchild]');
+  await page.until("!!document.querySelector('dialog[open] input')");
+  await page.js("document.querySelector('dialog.wui-data-editor input').value = 'Shelf'");
+  await page.key('Enter');
+  await page.until("document.querySelectorAll('#t1 tbody tr[aria-level=\"2\"]').length === 1 && document.querySelector('#t1 tbody tr[aria-level=\"2\"]').textContent.includes('Shelf')");
+});
+
+check('grid reorder: by keys and by pointer, sent to the server, put back when refused, not while sorted', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('m1', 'data-reorder data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('m1')} === '1,2,3'`);
+  const handle = (key) => `#m1 tr[data-key="${key}"] .wui-data-handle`;
+  await page.js(`document.querySelector('${handle(1)}').focus()`);
+  await page.key(' ');
+  assert.equal(await page.js('document.activeElement.getAttribute("aria-pressed")'), 'true');
+  await page.key('ArrowDown');
+  await page.until("document.querySelector('.wui-data-said').textContent === 'Rope: place 2 of 3'");
+  await page.key('Escape');
+  await page.until(`${rowsOf('m1')} === '1,2,3'`);
+  await page.key(' ');
+  await page.key('ArrowDown');
+  await page.key(' ');
+  await page.until('sent.length === 1');
+  assert.deepEqual(await page.js('sent[0]'), { action: 'move', key: '1', before: '3', after: '2' });
+  await page.until(`${rowsOf('m1')} === '2,1,3' && document.activeElement.matches('${handle(1)}')`);
+  await page.click('[data-edit=undo]');
+  await page.until(`${rowsOf('m1')} === '1,2,3'`);
+  await page.js("window.reply = () => [400, { detail: 'Locked.' }]");
+  const middle = (selector) => page.js(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await page.js("document.querySelector('#m1').scrollIntoView({ block: 'center' })");
+  const from = await middle(handle(3));
+  const to = await middle(handle(1));
+  await page.call('Input.dispatchMouseEvent', { type: 'mousePressed', ...from, button: 'left', clickCount: 1 });
+  await page.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: to.x, y: to.y - 8, button: 'left', buttons: 1 });
+  await page.until(`${rowsOf('m1')} === '3,1,2'`);
+  await page.call('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y - 8, button: 'left', clickCount: 1 });
+  await page.until(`${rowsOf('m1')} === '1,2,3' && /Locked/.test(document.querySelector('.wui-data-said').textContent)`);
+  await page.js("[...document.querySelectorAll('#m1 thead button')].find((b) => b.textContent.startsWith('Name')).click()");
+  await page.until(`document.querySelector('${handle(1)}').getAttribute('aria-disabled') === 'true'`);
+}, { allow: /not saved|400/ });
+
+check('grid editing: taking data-wui away gives the table back', '', async (page) => {
+  await page.html('<div>' + things('x1', 'data-edit data-add data-delete data-reorder data-group="kind" data-grouping="kind"') + '</div>');
+  await page.until("!!document.querySelector('#x1 .wui-data-group')");
+  await page.js(`${cellAt('x1', 1, 'name')}.focus()`);
+  await page.key('Enter');
+  await page.until("!!document.querySelector('.wui-data-edit')");
+  await page.js("window.kept = document.querySelector('#x1'); kept.removeAttribute('data-wui')");
+  await page.until("!kept.closest('.wui-data')");
+  assert.equal(await page.js("document.querySelectorAll('.wui-data-edit, .wui-data-group, .wui-data-handle, .wui-data-changes, .wui-data-said, dialog.wui-data-editor, .wui-data-groupby').length"), 0);
+  assert.equal(await page.js("kept.querySelectorAll('thead th').length"), 3);
+});
+
+check('the gallery\'s stock: edit, refusal, add, delete and restore against the real server', 'data-edit', async (page) => {
+  await page.until("document.querySelectorAll('#edit-stock tbody tr[data-key]').length === 8 && !!document.querySelector('#edit-stock .wui-data-group')");
+  const key = await page.js("document.querySelector('#edit-stock tbody tr[data-key]').dataset.key");
+  await openCell(page, 'edit-stock', key, 'price');
+  await enter(page, '0');
+  await page.key('Enter');
+  await page.until("/between 1 and/.test(document.querySelector('#edit-stock .wui-data-error')?.textContent)");
+  await enter(page, '321');
+  await page.key('Enter');
+  await page.until("!document.querySelector('#edit-stock .wui-data-edit')");
+  await page.until(`fetch('/grid/stock?size=100').then((r) => r.json()).then((d) => d.items.find((i) => String(i.id) === '${key}').price === 321)`);
+  const count = "fetch('/grid/stock?size=100').then((r) => r.json()).then((d) => d.pagination.totalItems)";
+  const before = await page.js(count);
+  await page.click(`#edit-stock tr[data-key="${key}"] [data-go=delete]`);
+  await page.until(`${count}.then((n) => n === ${before - 1})`);
+  await page.click('.wui-data:has(#edit-stock) [data-edit=undo]');
+  await page.until(`${count}.then((n) => n === ${before})`);
+  const conflict = await page.js(`WebLogic.http.request('/grid/stock/save', { method: 'POST', json: { action: 'update', key: '${key}', values: { price: 5 }, was: { price: 1 } } }).then(() => 0, (e) => [e.status, e.data.item.price])`);
+  assert.deepEqual(conflict, [409, 321]);
+}, { allow: /not saved|400|409|Failed to load resource/ });
+
+check('grid editing on a phone, right to left, in all themes: it fits and the window too', 'data-edit', async (page) => {
+  await page.until("document.querySelectorAll('.wui-data tbody tr[data-key]').length > 10 && !document.querySelector('[aria-busy=true]')");
+  const wide = await page.js(`(() => { const r = []; for (const dir of ['ltr', 'rtl']) for (const t of ${JSON.stringify(THEMES)}) { document.documentElement.dir = dir; document.documentElement.dataset.wuiTheme = t; if (document.documentElement.scrollWidth > innerWidth) r.push(t + ' ' + dir); } return r; })()`);
+  assert.deepEqual(wide, []);
+  await page.js("document.querySelector('.wui-data:has(#edit-stock) [data-edit=add]').click()");
+  await page.until("!!document.querySelector('dialog[open]')");
+  assert.ok(await page.js("(() => { const r = document.querySelector('dialog[open]').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"));
+}, { width: 360, height: 800, touch: true });
+
+check('grid editing: each kind of field, read-only columns and rows, choices kept', '', async (page) => {
+  await listen(page);
+  const rows = [{ id: 1, name: 'Ada', on: false, team: 'a', day: '2026-01-05', fixed: 'x' }, { id: 2, name: 'Bo', on: true, team: 'b', day: '2026-02-01', fixed: 'y', _readonly: true }];
+  await page.html('<div><table class="wui-table" id="k1" data-wui="grid" data-edit data-delete data-save="/t/save"><thead><tr><th data-field="name" data-title>Name</th><th data-field="on" data-editor="checkbox">On</th><th data-field="team" data-editor="select" data-choices="a:Ants, b:Bees">Team</th><th data-field="day" data-type="date">Day</th><th data-field="fixed" data-edit="false">Fixed</th></tr></thead>' + list(rows) + '</table></div>');
+  await page.until(`${rowsOf('k1')} === '1,2'`);
+  assert.deepEqual(await page.js(`[${cellAt('k1', 1, 'fixed')}.getAttribute('aria-readonly'), ${cellAt('k1', 2, 'name')}.getAttribute('aria-readonly'), ${cellAt('k1', 1, 'name')}.getAttribute('aria-readonly'), !!document.querySelector('#k1 tr[data-key="2"] [data-go=delete]')]`), ['true', 'true', null, false]);
+  await page.js(`${cellAt('k1', 1, 'fixed')}.focus()`);
+  await page.key('Enter');
+  assert.equal(await page.js("document.querySelector('#k1 .wui-data-edit')"), null);
+  await openCell(page, 'k1', 1, 'on');
+  await page.key(' ');
+  await page.until('sent.length === 1');
+  await openCell(page, 'k1', 1, 'team');
+  await enter(page, 'b');
+  await page.key('Enter');
+  await page.until('sent.length === 2');
+  await page.until("!document.querySelector('#k1 .wui-data-edit')");
+  await openCell(page, 'k1', 1, 'day');
+  assert.equal(await page.js('document.activeElement.type'), 'date');
+  await enter(page, '2026-03-09');
+  await page.key('Enter');
+  await page.until('sent.length === 3');
+  assert.deepEqual(await page.js('sent.map((one) => one.values)'), [{ on: true }, { team: 'b' }, { day: '2026-03-09' }]);
+});
+
+check('grid tree: starts open when asked, and a row moves only among its own', '', async (page) => {
+  await listen(page);
+  const rows = [{ id: 1, name: 'A', p: null }, { id: 2, name: 'A1', p: 1 }, { id: 3, name: 'B', p: null }];
+  await page.html('<div><table class="wui-table" id="t2" data-wui="grid" data-tree="p" data-tree-open data-reorder data-save="/t/save"><thead><tr><th data-field="name" data-title>Name</th></tr></thead>' + list(rows) + '</table></div>');
+  await page.until(`${rowsOf('t2')} === '1,2,3'`);
+  await page.js("document.querySelector('#t2 tr[data-key=\"1\"] .wui-data-handle').focus()");
+  await page.key(' ');
+  await page.key('ArrowDown');
+  await page.key(' ');
+  await page.until(`${rowsOf('t2')} === '3,1,2' && sent.length === 1`);
+  assert.deepEqual(await page.js('sent[0]'), { action: 'move', key: '1', before: null, after: '3', parent: null });
+});
+
+// ── Data grid: what must not be lost ──
+const press = async (page, id, selector) => page.js(`document.querySelector('#${id}').closest('.wui-data').querySelector('${selector}').click()`);
+const leave = (page) => page.js("new Promise((done) => { document.activeElement.blur(); setTimeout(done, 80); })");
+const ODD = [{ id: 1, name: '  padded ', price: '12.50', when: '2026-03-01T14:30:00Z' }];
+const odd = (id, attributes) => `<table class="wui-table" id="${id}" data-wui="grid" ${attributes}><thead><tr><th data-field="name" data-title>Name</th><th data-field="price" data-type="number">Price</th><th data-field="when" data-type="date">When</th></tr></thead>${list(ODD)}</table>`;
+
+check('grid editing: a field left as it was changes nothing; another day keeps the time', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + odd('u1', 'data-edit data-save="/t/save"') + odd('u2', 'data-edit="window" data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('u1')} === '1' && ${rowsOf('u2')} === '1'`);
+  for (const field of ['name', 'price', 'when']) {
+    await openCell(page, 'u1', 1, field);
+    await page.key('Enter');
+    await page.until("!document.querySelector('#u1 .wui-data-edit')");
+    await openCell(page, 'u1', 1, field);
+    await leave(page);
+    await page.until("!document.querySelector('#u1 .wui-data-edit')");
+  }
+  await page.click('#u2 [data-go=edit]');
+  await page.until("!!document.querySelector('dialog.wui-data-editor[open]')");
+  await page.click('dialog.wui-data-editor [data-window=ok]');
+  await page.until("!document.querySelector('dialog.wui-data-editor')");
+  assert.equal(await page.js('sent.length'), 0);
+  await openCell(page, 'u1', 1, 'when');
+  await enter(page, '2026-03-09');
+  await page.key('Enter');
+  await page.until('sent.length === 1');
+  assert.deepEqual(await page.js('sent[0]'), { action: 'update', key: '1', values: { when: '2026-03-09T14:30:00Z' }, was: { when: '2026-03-01T14:30:00Z' } });
+});
+
+check('grid editing: a live change to the row being typed in neither saves nor takes the field', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('u3', 'data-edit data-save="/t/save" data-live="u3rows"') + '</div>');
+  await page.until(`${rowsOf('u3')} === '1,2,3'`);
+  await openCell(page, 'u3', 1, 'name');
+  await page.js("(() => { const i = document.activeElement; i.value = 'half-ty'; i.setSelectionRange(2, 4); })()");
+  await page.js("wui.live.set('u3rows', JSON.stringify({ id: 1, n: 40, name: 'Theirs' }))");
+  await page.until(`${cellAt('u3', 1, 'n')}.textContent === '40'`);
+  await sleep(100);
+  assert.deepEqual(await page.js('[sent.length, document.activeElement.value, document.activeElement.selectionStart, document.activeElement.selectionEnd]'), [0, 'half-ty', 2, 4]);
+  await page.key('Escape');
+  await page.until(`${cellAt('u3', 1, 'name')}.textContent === 'Theirs'`);
+});
+
+check('grid editing: a refused field keeps its words when another is wanted and when its row leaves the screen', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('u4', 'data-edit data-save="/t/save" data-page-size="2" data-sizes="2 10"') + '</div>');
+  await page.until(`${rowsOf('u4')} === '1,2'`);
+  await page.js("window.reply = () => [400, { detail: 'No.' }]");
+  await openCell(page, 'u4', 1, 'name');
+  await enter(page, 'Kept');
+  await page.key('Enter');
+  await page.until("document.querySelector('#u4 .wui-data-error')?.textContent === 'No.'");
+  await page.js(`${cellAt('u4', 2, 'name')}.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`);
+  await sleep(100);
+  assert.deepEqual(await page.js("[document.querySelectorAll('#u4 .wui-data-edit').length, document.querySelector('#u4 .wui-data-edit input').value, document.activeElement.value]"), [1, 'Kept', 'Kept']);
+  await press(page, 'u4', '[data-step="next"]');
+  await page.until(`${rowsOf('u4')} === '3'`);
+  assert.match(await page.js("document.querySelector('.wui-data-said').textContent"), /not saved\. Name, Rope/);
+  await press(page, 'u4', '[data-step="previous"]');
+  await page.until("document.querySelector('#u4 .wui-data-edit input')?.value === 'Kept'");
+}, { allow: /not saved|400/ });
+
+check('grid editing: a row window waits for the answer, and a refusal keeps what was typed', '', async (page) => {
+  await page.js("window.sent = 0; wui.answerFor('/t/slow', () => { sent++; return new Promise((go) => { window.answer = () => go(new Response(JSON.stringify({ detail: 'Refused.' }), { status: 400 })); }); })");
+  await page.html('<div>' + things('u5', 'data-edit="window" data-save="/t/slow"') + '</div>');
+  await page.until(`${rowsOf('u5')} === '1,2,3'`);
+  await page.click('#u5 tr[data-key="1"] [data-go=edit]');
+  await page.until("!!document.querySelector('dialog.wui-data-editor[open]')");
+  await page.js("document.querySelector('dialog.wui-data-editor input').value = 'Typed'");
+  await page.click('dialog.wui-data-editor [data-window=ok]');
+  await page.until('sent === 1');
+  await page.key('Escape');
+  await page.click('dialog.wui-data-editor .wui-dialog-foot [data-window=cancel]');
+  assert.ok(await page.js("!!document.querySelector('dialog.wui-data-editor[open]')"), 'still there while it saves');
+  // Closed behind the grid's back all the same: the refusal brings it back.
+  await page.js("document.querySelector('dialog.wui-data-editor').close()");
+  await page.until("!document.querySelector('dialog.wui-data-editor')");
+  await page.js('answer()');
+  await page.until("document.querySelector('dialog.wui-data-editor[open] p[role=alert]')?.textContent === 'Refused.'");
+  assert.equal(await page.js("document.querySelector('dialog.wui-data-editor input').value"), 'Typed');
+}, { allow: /not saved|400/ });
+
+check('grid editing: an undo the server refuses can be tried again', '', async (page) => {
+  await listen(page);
+  await page.html('<div>' + things('u6', 'data-delete data-select data-save="/t/save"') + '</div>');
+  await page.until(`${rowsOf('u6')} === '1,2,3'`);
+  await page.js("document.querySelectorAll('#u6 tbody input[type=checkbox]').forEach((box) => box.click())");
+  await press(page, 'u6', '[data-edit=delete]');
+  await page.until(`${rowsOf('u6')} === ''`);
+  await page.js("window.reply = () => [400, {}]");
+  await press(page, 'u6', '[data-edit=undo]');
+  await page.until('sent.length === 4 && /not saved/.test(document.querySelector(".wui-data-said").textContent)');
+  assert.equal(await page.js("document.querySelector('[data-edit=undo]').hidden"), false);
+  await page.js('window.reply = () => [204]');
+  await press(page, 'u6', '[data-edit=undo]');
+  await page.until(`${rowsOf('u6')} === '1,2,3'`);
+}, { allow: /not saved|400/ });
+
+check('grid editing: a deleted last row comes back last', '', async (page) => {
+  await page.html('<div>' + things('u7', 'data-delete') + '</div>');
+  await page.until(`${rowsOf('u7')} === '1,2,3'`);
+  await page.click('#u7 tr[data-key="3"] [data-go=delete]');
+  await page.until(`${rowsOf('u7')} === '1,2'`);
+  await press(page, 'u7', '[data-edit=undo]');
+  await page.until(`${rowsOf('u7')} !== '1,2'`);
+  assert.equal(await page.js(rowsOf('u7')), '1,2,3');
+});
+
+check('grid editing with a server: Delete takes the chosen rows of other pages too; a move undone names the row above', '', async (page) => {
+  await listen(page);
+  await page.js("window.rows = [1, 2, 3, 4].map((id) => ({ id, name: 'row ' + id })); wui.answerFor('/t/pages', (url) => { const page = +url.searchParams.get('page'); return Promise.resolve(new Response(JSON.stringify({ items: rows.slice((page - 1) * 2, page * 2), pagination: { page, pageSize: 2, totalItems: rows.length } }))); })");
+  const served = (id, attributes) => `<table class="wui-table" id="${id}" data-wui="grid" data-src="/t/pages" data-mode="server" data-save="/t/save" data-page-size="2" data-sizes="2 10" ${attributes}><thead><tr><th data-field="name" data-title>Name</th></tr></thead></table>`;
+  await page.html('<div>' + served('u8', 'data-delete data-select') + '</div>');
+  await page.until(`${rowsOf('u8')} === '1,2'`);
+  await page.click('#u8 tr[data-key="1"] input[type=checkbox]');
+  await press(page, 'u8', '[data-step="next"]');
+  await page.until(`${rowsOf('u8')} === '3,4'`);
+  await page.click('#u8 tr[data-key="3"] input[type=checkbox]');
+  await press(page, 'u8', '[data-edit=delete]');
+  await page.until('sent.length === 2');
+  assert.deepEqual(await page.js('sent.map((one) => [one.action, one.key])'), [['delete', '1'], ['delete', '3']]);
+  await page.until("document.querySelector('#u8').closest('.wui-data').querySelector('.wui-data-selection').hidden");
+  await press(page, 'u8', '[data-edit=undo]');
+  await page.until('sent.length === 4');
+  assert.deepEqual(await page.js("sent.slice(2).map((one) => [one.action, one.values.name]).sort()"), [['restore', 'row 1'], ['restore', 'row 3']]);
+  await page.js('sent.length = 0');
+  await page.html('<div>' + served('u9', 'data-reorder') + '</div>');
+  await page.until(`${rowsOf('u9')} === '1,2'`);
+  await page.js("document.querySelector('#u9 tr[data-key=\"2\"] .wui-data-handle').focus()");
+  for (const key of [' ', 'ArrowUp', ' ']) await page.key(key);
+  await page.until('sent.length === 1');
+  await press(page, 'u9', '[data-edit=undo]');
+  await page.until('sent.length === 2');
+  assert.deepEqual(await page.js('sent[1]'), { action: 'move', key: '2', before: null, after: '1' });
+});
+
+check('grid columns: a link or memory hides nothing where there is no Columns button; a tree keeps its title column', '', async (page) => {
+  await page.js("localStorage.setItem('wui-grid-u10', JSON.stringify({ cols: '-n,name,kind' })); history.replaceState(null, '', '?view=' + encodeURIComponent('cols=-name,n,-kind'))");
+  await page.html('<div>' + things('u10', 'data-url="replace" data-remember="u10"') + '</div>');
+  await page.until(`${rowsOf('u10')} === '1,2,3'`);
+  assert.equal(await page.js("document.querySelectorAll('#u10 .wui-data-off').length"), 0);
+  await page.js("history.replaceState(null, '', '?view=' + encodeURIComponent('cols=-name,-n,kind'))");
+  const tree = [{ id: 1, name: 'Shop', n: 1, p: null }, { id: 2, name: 'Bench', n: 2, p: 1 }];
+  await page.html('<div><table class="wui-table" id="u11" data-wui="grid" data-tree="p" data-columns data-url="replace"><thead><tr><th data-field="name" data-title>Name</th><th data-field="n">N</th></tr></thead>' + list(tree) + '</table></div>');
+  await page.until(`${rowsOf('u11')} === '1'`);
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#u11 thead th.wui-data-off')].map((th) => th.dataset.field)"), ['n']);
+  await press(page, 'u11', '[data-tool=columns]');
+  await page.until("!!document.querySelector('.wui-data-columnrow input')");
+  assert.equal(await page.js("document.querySelector('.wui-data-columnrow input[data-field=name]').disabled"), true);
+});
+
+check('grid on a phone: the cell under a row of a table that stays a table is as wide as the row', '', async (page) => {
+  await page.html('<div>' + things('u12', '', THINGS, '<template data-row-detail><p>Kind <b data-field="kind"></b>, a line of words long enough to need the whole width of the row</p></template>').replace('<th data-field="kind">', '<th data-field="kind" data-less>')
+    + '<table class="wui-table" id="u13" data-wui="grid"><thead><tr><th>Name</th><th data-less>Kind</th></tr></thead><tbody><tr><td>Rope</td><td>b</td></tr></tbody></table></div>');
+  await page.until(`${rowsOf('u12')} === '1,2,3' && !!document.querySelector('#u13 .wui-data-toggle button')`);
+  for (const id of ['u12', 'u13']) {
+    await page.js(`document.querySelector('#${id} .wui-data-toggle button').click()`);
+    await page.until(`!!document.querySelector('#${id} .wui-data-detail')`);
+    const [cell, row] = await page.js(`[document.querySelector('#${id} .wui-data-detail > td'), document.querySelector('#${id} tbody tr')].map((e) => e.getBoundingClientRect().width)`);
+    assert.ok(Math.abs(cell - row) < 2, `${id}: ${cell} of ${row}`);
+  }
+}, { width: 360, height: 800, touch: true });
+
+// ── Reported by a site that uses the kit ──
+
+const pointer = (page, type, [x, y], more = {}) => page.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...more });
+const middle = (page, selector) => page.js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+
+check('drag lists inside each other: the innermost takes the press; a list inside what moves is never a target', '', async (page) => {
+  await put(page, '<ul data-wui="drag" data-group="blocks" data-list="outer" aria-label="Outer"><li data-id="a"><span id="nest-a">Block A</span><ul data-wui="drag" data-group="blocks" data-list="in-a" aria-label="In A"><li data-id="a1" id="nest-a1">A one</li></ul></li><li data-id="b" id="nest-b">B</li></ul><ul data-wui="drag" data-group="blocks" data-list="other" aria-label="Other"><li data-id="c">C</li></ul>');
+  await page.js("window.pulled = []; document.addEventListener('wui:drag', (event) => pulled.push(event.detail.id)); document.querySelector('#t').scrollIntoView({ block: 'center' })");
+  // By pointer: one pull, of the inner item.
+  let [x, y] = await middle(page, '#nest-a1');
+  await pointer(page, 'mousePressed', [x, y]);
+  await pointer(page, 'mouseMoved', [x + 20, y]);
+  assert.deepEqual(await page.js("[pulled, document.querySelectorAll('[data-ghost]').length]"), [['a1'], 1]);
+  await page.key('Escape');
+  await pointer(page, 'mouseReleased', [x + 20, y]);
+  // The outer item over its own inner list: the list is not open to it, and nothing breaks.
+  await sleep(100);
+  [x, y] = await middle(page, '#nest-a');
+  await pointer(page, 'mousePressed', [x, y]);
+  await pointer(page, 'mouseMoved', [x + 20, y]);
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#t ul[data-open]')].map((list) => list.dataset.list)"), ['other']);
+  const inner = await middle(page, '#nest-a1');
+  await pointer(page, 'mouseMoved', inner);
+  await sleep(100);
+  assert.equal(await page.js("document.querySelector('[data-list=in-a] > [data-id=a]') === null"), true);
+  await page.key('Escape');
+  await pointer(page, 'mouseReleased', inner);
+  // By keys: Right goes to the other list, past the one inside.
+  await page.js("document.querySelector('[data-id=a]').focus()");
+  await page.key(' ');
+  await page.key('ArrowRight');
+  assert.equal(await page.js("document.querySelector('[data-id=a]').parentElement.dataset.list"), 'other');
+  await page.key('Escape');
+});
+
+check('a menu\'s closed lists stay closed', '', async (page) => {
+  for (const look of ['bar', 'mega', 'fly', 'rail']) {
+    await put(page, `<ul class="wui-nav" data-wui="nav" data-look="${look}"><li><a href="#x">One</a><ul><li><a href="#y">Two</a></li></ul></li></ul>`);
+    assert.equal(await page.js("[...document.querySelectorAll('#t [popover]:not(:popover-open)')].every((list) => getComputedStyle(list).display === 'none') && !!document.querySelector('#t [popover]')"), true, look);
+    await page.js("document.querySelector('#t').remove(); document.querySelector('#here')?.remove()");
+  }
+});
+
+check('a message of the bell has its own icon only, on the line of its title', '', async (page) => {
+  await put(page, '<div class="wui-bell-panel"><button type="button" class="wui-note"><i class="wui-icon-check" aria-hidden="true"></i><span><strong>Done</strong></span></button></div>');
+  const [before, icon, text] = await page.js("(() => { const row = document.querySelector('#t .wui-note'); return [getComputedStyle(row, '::before').content, ...[...row.children].map((one) => one.getBoundingClientRect()).map((r) => ({ x: r.x, top: r.top, bottom: r.bottom }))]; })()");
+  assert.equal(before, 'none');
+  assert.ok(icon.x < text.x && text.top < icon.bottom, JSON.stringify([icon, text]));
+});
+
+check('a change that got no answer says so in the kit\'s words', '', async (page) => {
+  await put(page, '<label><input type="checkbox" name="lamp" data-wui-send="/nowhere"> Lamp</label>');
+  await page.call('Network.enable');
+  await page.call('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await page.js("document.querySelector('#t input').click()");
+  await page.until("/Lamp: No answer/.test(document.querySelector('.wui-toasts')?.textContent)");
+  assert.equal(await page.js("/fetch/i.test(document.querySelector('.wui-toasts').textContent)"), false);
+}, { allow: /ERR_INTERNET_DISCONNECTED/ });
+
+check('netmap: every icon is in the middle of its square', 'network', async (page) => {
+  await mapReady(page);
+  const glyphs = [];
+  await page.call('DOM.getDocument', { depth: 0 });
+  const { result } = await page.call('Runtime.evaluate', { expression: `document.querySelector('#n-map-tree .wui-map-node > i[class*="wui-icon-"]')` });
+  const { node } = await page.call('DOM.describeNode', { objectId: result.objectId });
+  for (const one of [node, ...node.pseudoElements.filter((pseudo) => pseudo.pseudoType === 'before')]) {
+    const { model } = await page.call('DOM.getBoxModel', { backendNodeId: one.backendNodeId });
+    glyphs.push((model.border[0] + model.border[4]) / 2, (model.border[1] + model.border[5]) / 2);
+  }
+  assert.ok(Math.abs(glyphs[0] - glyphs[2]) < 1 && Math.abs(glyphs[1] - glyphs[3]) < 1, `square at ${glyphs.slice(0, 2)}, icon at ${glyphs.slice(2)}`);
+});
+
+check('tabs that are links: the current one is in view, and a cut edge fades', '', async (page) => {
+  const row = (more) => `<nav class="wui-tabs wui-tabs-line" aria-label="Parts" data-css="width: 300px" ${more}>${Array.from({ length: 8 }, (_, i) => `<a class="wui-tab" href="/?part=${i}"${i === 7 ? ' aria-current="page"' : ''}>Part number ${i}</a>`).join('')}</nav>`;
+  for (const dir of ['ltr', 'rtl']) {
+    await page.js(`document.documentElement.dir = '${dir}'; document.querySelector('#t')?.remove()`);
+    await put(page, row('data-wui="tabs"'));
+    const [start, end] = dir === 'ltr' ? ['left', 'right'] : ['right', 'left'];
+    const inView = "(() => { const list = document.querySelector('#t nav'); const [a, b] = [list.querySelector('[aria-current]'), list].map((one) => one.getBoundingClientRect()); return a.left >= b.left - 1 && a.right <= b.right + 1; })()";
+    await page.until(inView);
+    await page.until(`document.querySelector('#t nav').dataset.wuiMore === '${start}'`);
+    assert.notEqual(await page.js("getComputedStyle(document.querySelector('#t nav')).maskImage"), 'none');
+    assert.equal(await page.js('scrollY'), 0, 'the page stays where it is');
+    assert.equal(await page.js("document.querySelector('#t nav').getAttribute('role')"), null);
+    // The current one changes: the row follows.
+    await page.js("(() => { const all = document.querySelectorAll('#t a'); all[7].removeAttribute('aria-current'); all[0].setAttribute('aria-current', 'page'); })()");
+    await page.until(`${inView} && document.querySelector('#t nav').dataset.wuiMore === '${end}'`);
+  }
+  // Only where it is asked for.
+  await page.js("document.documentElement.dir = 'ltr'; document.querySelector('#t').remove()");
+  await put(page, row(''));
+  assert.deepEqual(await page.js("[document.querySelector('#t nav').scrollLeft, getComputedStyle(document.querySelector('#t nav')).maskImage]"), [0, 'none']);
+});
+
+check('a saved text or number field shows a tick and says so', '', async (page) => {
+  await page.js("wui.way('test', async () => ({}))");
+  await put(page, '<input class="wui-input" name="who" aria-label="Name" data-wui-send="test:"><input class="wui-input" type="number" name="many" aria-label="Many" data-wui-send="test:">');
+  for (const [name, label] of [['who', 'Name'], ['many', 'Many']]) {
+    await page.js(`(() => { const field = document.querySelector('#t [name=${name}]'); field.focus(); field.value = '3'; field.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    await page.until(`document.querySelector('[data-wui-said]')?.textContent === '${label}: Saved'`);
+    const looks = await page.js(`(() => { const field = document.querySelector('#t [name=${name}]'); const style = getComputedStyle(field); const probe = document.body.appendChild(document.createElement('i')); probe.style.color = 'var(--wui-success)'; const success = getComputedStyle(probe).color; probe.remove(); return [field.dataset.wuiState, style.backgroundImage.startsWith('linear-gradient'), style.outlineStyle, style.outlineColor === success, parseFloat(style.paddingRight) >= 30]; })()`);
+    assert.deepEqual(looks, ['done', true, 'solid', true, true], name);
+  }
+  // In every look the tick is there.
+  const bare = await page.js(`(() => { const field = document.querySelector('#t [name=who]'); field.dataset.wuiState = 'done'; const bad = []; for (const theme of ${JSON.stringify(THEMES)}) { field.parentElement.dataset.wuiTheme = theme; if (!getComputedStyle(field).backgroundImage.startsWith('linear-gradient')) bad.push(theme); } return bad; })()`);
+  assert.deepEqual(bare, []);
+});
+
+check('copy works where the browser gives no clipboard, as over plain HTTP', '', async (page) => {
+  await page.js("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }); window.addEventListener('copy', (event) => { window.copied = event.clipboardData.getData('text/plain'); })");
+  await put(page, '<button class="wui-button" type="button" data-wui="copy" data-text="Hello over HTTP">Copy</button>');
+  await page.click('#t button');
+  await page.until("window.copied === 'Hello over HTTP' && /Copied/.test(document.querySelector('.wui-toasts')?.textContent)");
+});
+
+check('search in a list: the count stays in the field\'s frame where asked', '', async (page) => {
+  await put(page, '<div data-css="display: grid; grid-template-columns: 1fr 1fr"><span class="wui-adorn"><input class="wui-input" type="search" aria-label="Find" data-wui="filter" data-of="found" data-count="inside"></span><select class="wui-input" aria-label="Kind"><option>All</option></select></div><ul id="found"><li>One</li><li>Two</li></ul>');
+  assert.equal(await page.js("document.querySelector('#t .wui-filter-count').parentElement.className"), 'wui-adorn');
+  const [field, select] = await page.js("['#t .wui-adorn', '#t select'].map((one) => document.querySelector(one).getBoundingClientRect().top)");
+  assert.ok(Math.abs(field - select) < 8, `${field} and ${select}`);
+});
+
+check('clock times: 24 or 12 hours where asked, else as the language says', '', async (page) => {
+  const rows = JSON.stringify([0, 1, 2, 3, 4, 5].map((i) => ({ time: `2026-12-26T${13 + i}:00`, load: i })));
+  const chart = (id, more = '') => `<figure data-wui="chart" data-animate="none" id="${id}"${more}><figcaption>Load</figcaption><script type="application/json">${rows}</script></figure>`;
+  await page.html(`<div>${chart('h-plain')}${chart('h-own', ' data-hours="24"')}<div data-wui-hours="24">${chart('h-around')}${chart('h-back', ' data-hours="12"')}<table data-wui="grid"><thead><tr><th data-type="date" data-format="datetime">When</th></tr></thead><tbody><tr><td>2026-12-26T15:30</td></tr></tbody></table><figure data-wui="uptime" data-per="hour" data-values="1,1">Shop</figure></div></div>`);
+  await page.until("document.querySelectorAll('#h-plain svg, #h-own svg, #h-around svg, #h-back svg').length >= 4 && !!document.querySelector('table[data-wui=grid][data-wui-ready]') && !!document.querySelector('.wui-uptime-row li')");
+  // The axis, and what is said of the picture: its first and last time.
+  const said = (id) => page.js(`[...document.querySelectorAll('#${id} svg text')].map((t) => t.textContent).join(' ') + ' | ' + [...document.querySelectorAll('#${id} [aria-label]')].map((e) => e.getAttribute('aria-label')).join(' ')`);
+  const half = /\b[AP]M\b/;
+  assert.match(await said('h-plain'), half, 'the language of the page is English: nothing changes unasked');
+  for (const id of ['h-own', 'h-around']) {
+    const text = await said(id);
+    assert.doesNotMatch(text, half, id);
+    assert.match(text, /13:00.*18:00/, id);
+  }
+  assert.match(await said('h-back'), half, 'the chart\'s own wish comes first');
+  assert.match(await page.js("document.querySelector('table[data-wui=grid] tbody td').textContent"), /15:30$/);
+  assert.doesNotMatch(await page.js("document.querySelector('.wui-uptime-row li').textContent"), half);
+  // The whole page at once.
+  await page.js("document.documentElement.dataset.wuiHours = '24'");
+  await page.html(`<div>${chart('h-page')}</div>`, '#h-plain');
+  await page.until("!!document.querySelector('#h-page svg text')");
+  assert.doesNotMatch(await said('h-page'), half);
+});
+
+check('netmap: values of the page\'s own have their words and a tone', 'network', async (page) => {
+  await page.until(netReady);
+  const states = 'data-states="asleep:Asleep:away:neutral; weak:Weak signal:warning:warning; busy:Busy::info"';
+  await page.html(`<div><ul data-wui="netmap" id="own" data-live="own." ${states} aria-label="Own"><li data-id="r" data-value="up">Router<ul><li data-id="a" data-value="asleep" data-note="10.0.0.2">Lamp</li><li data-id="w" data-value="weak">Plug</li><li data-id="s" data-value="slow">Camera</li></ul></li></ul>
+    <div data-wui="netmap" id="fed" ${states} aria-label="Fed"><script type="application/json">{"nodes":[{"id":"x","name":"X","state":"asleep"}],"links":[]}</script></div>
+    <ul data-wui="netmap" id="plain-map" aria-label="Plain"><li data-id="p" data-value="asleep">Lamp</li></ul></div>`);
+  await page.until("document.querySelectorAll('#own .wui-map-node, #fed .wui-map-node, #plain-map .wui-map-node').length === 6");
+  const node = (id) => page.js(`(() => { const card = document.querySelector('[data-id="${id}"] > .wui-map-node'); return [card.querySelector('small b').textContent, card.dataset.state, [...card.classList].find((c) => c !== 'wui-map-node') || '']; })()`);
+  assert.deepEqual(await node('a'), ['Asleep', 'unknown', 'wui-neutral']);
+  assert.deepEqual(await node('w'), ['Weak signal', 'slow', 'wui-warning']);
+  assert.deepEqual(await node('s'), ['Slow', 'slow', 'wui-warning']);
+  assert.deepEqual(await node('x'), ['Asleep', 'unknown', 'wui-neutral']);
+  assert.deepEqual(await node('p'), ['Unknown', 'unknown', 'wui-neutral'], 'without data-states as before');
+  const under = () => page.js("[...document.querySelector('#own').closest('.wui-map').querySelectorAll('.wui-map-said > *')].map((e) => e.textContent)");
+  assert.deepEqual(await under(), ['1 up', '1 Weak signal', '1 slow', '1 Asleep']);
+  await page.js("addEventListener('wui:choose', (e) => { window.chosen = [e.detail.state, e.detail.word]; })");
+  await page.js("document.querySelector('[data-id=a] > .wui-map-node').click()");
+  assert.deepEqual(await page.js('window.chosen'), ['unknown', 'Asleep']);
+  // Live, from one of its own to another that is drawn the same way.
+  await page.js("wui.live.set('own.a.state', 'busy')");
+  await page.until("document.querySelector('[data-id=a] > .wui-map-node small b').textContent === 'Busy'");
+  assert.deepEqual(await node('a'), ['Busy', 'unknown', 'wui-info']);
+  await page.js("wui.live.set('own.a.state', 'up')");
+  await page.until("document.querySelector('[data-id=a] > .wui-map-node small b').textContent === 'Up'");
+});
+
+check('a long bar menu with data-more: one line, the rest behind More, and back again', 'menus', async (page) => {
+  await page.until("!!document.querySelector('#nav-more[data-wui-ready]') && !!document.querySelector('#nav-bar[data-wui-ready]')");
+  const resize = (width) => page.call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+  const shape = () => page.js(`(() => { const list = document.querySelector('#nav-more'); const name = (li) => li.firstElementChild.textContent.trim(); return { top: [...list.children].map(name), more: [...list.querySelectorAll(':scope > .wui-menu-over > ul > li:not(.wui-menu-back)')].map(name), fits: list.scrollWidth <= list.clientWidth, lines: new Set([...list.children].map((li) => li.offsetTop)).size, levels: [...list.querySelectorAll('[data-level]')].map((one) => one.dataset.level).join('') }; })()`);
+  assert.equal(await page.js("document.querySelector('#nav-bar .wui-menu-over')"), null, 'only where asked');
+  await resize(2400);
+  await page.until("!document.querySelector('#nav-more .wui-menu-over')");
+  const whole = await shape();
+  assert.equal(whole.top.length, 10);
+  await resize(1100);
+  await page.until("!!document.querySelector('#nav-more .wui-menu-over')");
+  const short = await shape();
+  assert.ok(short.fits && short.lines === 1, JSON.stringify(short));
+  assert.deepEqual(short.top.slice(-2), ['Help', 'More'], 'data-wui-keep stays, More is last');
+  assert.equal(short.top[0], 'Home');
+  assert.deepEqual([...short.top.slice(0, -2), ...short.more, 'Help'], whole.top, 'in the order they were written');
+  // Keys: into More, and on into a list of an entry that moved there.
+  await page.js("document.querySelector('#nav-more > .wui-menu-over > button').focus()");
+  await page.key('ArrowDown');
+  await page.until(`!!${focus}.closest('.wui-menu-over > ul:popover-open')`);
+  await page.js("[...document.querySelectorAll('#nav-more .wui-menu-over > ul > li > :first-child')].find((e) => e.textContent.trim() === 'Customers').focus()");
+  await page.key('ArrowRight');
+  await page.until(`${focus}.textContent === 'Shops'`);
+  await page.key('Escape');
+  await page.key('Escape');
+  await page.until(`${focus}.textContent === 'More' && !document.querySelector('#nav-more :popover-open')`);
+  // Another theme has other letters and paddings in the same room: measured again.
+  for (const theme of THEMES) {
+    await page.js(`document.documentElement.dataset.wuiTheme = '${theme}'`);
+    await page.until("(() => { const list = document.querySelector('#nav-more'); return list.scrollWidth <= list.clientWidth; })()");
+  }
+  await resize(2400);
+  await page.until("!document.querySelector('#nav-more .wui-menu-over')");
+  await page.js("delete document.documentElement.dataset.wuiTheme");
+  assert.deepEqual(await shape(), whole);
+  // On a narrow screen it is the sliding menu, with everything in it.
+  await resize(600);
+  await page.until("document.querySelector('#nav-more').dataset.shown === 'drill'");
+  assert.deepEqual((await shape()).top, whole.top);
+});
+
+check('data-more in a parent as wide as its content: back again, and what the page adds stays in its place', 'menus', async (page) => {
+  const resize = (width) => page.call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+  const words = ['Home page', 'Products and services', 'Customer stories', 'Documentation', 'Company news', 'Settings'];
+  const list = (id) => `<ul data-wui="nav" data-look="bar" data-more id="${id}">${words.map((word) => `<li><a href="#">${word}</a></li>`).join('')}</ul>`;
+  await resize(1400);
+  // The list straight in the flex line, and one wrapper further down.
+  await page.html(`<div><header class="h-line"><b>Harbour</b>${list('wrap-a')}</header><header class="h-line"><b>Harbour</b><nav>${list('wrap-b')}</nav></header></div>`);
+  await page.until("document.querySelectorAll('#wrap-a[data-wui-ready], #wrap-b[data-wui-ready]').length === 2");
+  await page.js("document.querySelectorAll('.h-line').forEach((line) => Object.assign(line.style, { display: 'flex', justifyContent: 'space-between' }))");
+  // A wrapper of the page's own has to be allowed to shrink, as anything in a flex line.
+  await page.js("document.querySelector('#wrap-b').parentElement.style.minWidth = '0'");
+  const top = (id) => page.js(`[...document.querySelectorAll('#${id} > li')].map((li) => li.firstElementChild.textContent.trim())`);
+  for (const id of ['wrap-a', 'wrap-b']) assert.deepEqual(await top(id), words, id);
+  await resize(850);
+  await page.until("!!document.querySelector('#wrap-a .wui-menu-over') && !!document.querySelector('#wrap-b .wui-menu-over')");
+  await resize(1400);
+  await page.until("!document.querySelector('#wrap-a .wui-menu-over, #wrap-b .wui-menu-over')");
+  for (const id of ['wrap-a', 'wrap-b']) assert.deepEqual(await top(id), words, id);
+  await resize(850);
+  await page.until("!!document.querySelector('#wrap-a .wui-menu-over')");
+  await page.js("document.querySelector('#wrap-a').appendChild(document.createElement('li')).appendChild(document.createElement('span')).append('Added later')");
+  // Measured without a resize: it does not wait out of sight at the end of the line.
+  await page.until("(() => { const list = document.querySelector('#wrap-a'); return list.scrollWidth <= list.clientWidth && list.lastElementChild.matches('.wui-menu-over'); })()");
+  await resize(1600);
+  await page.until("!document.querySelector('#wrap-a .wui-menu-over')");
+  assert.deepEqual(await top('wrap-a'), [...words, 'Added later']);
+});
+
+check('a bar menu in a navbar on a phone: a line of its own once opened, with and without data-more', 'menus', async (page) => {
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 800, deviceScaleFactor: 1, mobile: false });
+  const bar = (id, more, open, close) => `<nav class="wui-navbar" id="${id}"><a class="wui-brand" href="#">Harbour</a>${open}<ul class="wui-nav" data-wui="nav" data-look="bar"${more}><li><a href="#">Home page</a></li><li><a href="#">Products and services</a></li><li><a href="#">Settings</a></li></ul>${close}<button type="button" class="wui-button">Sign in</button></nav>`;
+  await page.html(`<div>${bar('p-plain', '', '', '')}${bar('p-more', ' data-more', '', '')}${bar('p-wrapped', '', '<div>', '</div>')}</div>`);
+  await page.until("document.querySelectorAll('#p-plain ul[data-wui-ready], #p-more ul[data-wui-ready], #p-wrapped ul[data-wui-ready]').length === 3");
+  for (const id of ['p-plain', 'p-more', 'p-wrapped']) {
+    assert.equal(await page.js(`document.querySelector('#${id} ul').checkVisibility()`), false, `${id} is folded`);
+    await page.click(`#${id} .wui-menu-toggle`);
+    const [list, bare] = await page.js(`(() => { const list = document.querySelector('#${id} ul'); return [list.getBoundingClientRect().width, document.querySelector('#${id}').clientWidth]; })()`);
+    assert.ok(list > bare - 40, `${id}: the list is ${list} of ${bare} wide`);
+    assert.deepEqual(await page.js(`[...document.querySelectorAll('#${id} ul > li > a')].filter((a) => a.scrollWidth > a.clientWidth).length`), 0, id);
+    assert.equal(await page.js(`new Set([...document.querySelectorAll('#${id} ul > li')].map((li) => li.offsetTop)).size`), 3, `${id}: one entry under another`);
+  }
+});
+
+check('a filter form hears only of its own selects, and finds the select of a pick', '', async (page) => {
+  // What WebLogic's data-wl-filter does on a change: it looks at select.form and at what has the focus.
+  // A post form, so that WebLogic itself leaves it alone: only the kit's part is looked at, and the page stays.
+  await page.html('<form id="ff" method="post" action="/" data-wl-filter><div class="wui-pick" data-wui="pick"><select name="room" id="ff-room" aria-label="Room"><option value="">All</option><option>Hall</option></select></div><div class="wui-date" data-wui="calendar"><input class="wui-input" type="date" name="day" id="ff-day" aria-label="Day"></div></form>');
+  await page.until("!!document.querySelector('#ff .wui-pick[data-wui-ready] button') && !!document.querySelector('#ff .wui-date[data-wui-ready]')");
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#ff .wui-calendar select')].map((s) => s.form)"), [null, null]);
+  await page.js("addEventListener('change', (e) => { if (e.target.id === 'ff-room') window.had = document.activeElement.id; })");
+  await page.click('#ff .wui-pick button');
+  await page.click('#ff .wui-pick [data-value="Hall"]');
+  assert.equal(await page.js('window.had'), 'ff-room');
+  await page.until(`${focus}.matches('#ff .wui-pick button')`);
 });
 
 const last = ['500 controls start quickly', 'many', async (page) => {

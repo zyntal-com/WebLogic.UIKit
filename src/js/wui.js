@@ -8,6 +8,7 @@ import { api } from './shared/api.js';
 import './shared/weblogic.js';
 import { start as live } from './shared/live.js';
 import { markCurrent } from './shared/current.js';
+import { start as messages } from './shared/messages.js';
 import { start as colors } from './shared/colors.js';
 import { start as send } from './shared/send.js';
 
@@ -16,5 +17,6 @@ markCurrent(); // before the menus start: the way to where we are is open
 start(document);
 live();
 send();
+messages();
 colors();
 document.dispatchEvent(new CustomEvent('wui:ready', { detail: api }));

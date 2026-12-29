@@ -43,6 +43,7 @@
 @use "parts/folders";
 @use "parts/media";
 @use "parts/documents";
+@use "parts/richtext";
 @use "parts/codes";
 @use "parts/pages-dashboard";
 @use "parts/pages-reading";
@@ -117,6 +118,7 @@
   @include folders.rules;
   @include media.rules;
   @include documents.rules;
+  @include richtext.rules;
   @include codes.rules;
   @include pages-dashboard.rules;
   @include pages-reading.rules;

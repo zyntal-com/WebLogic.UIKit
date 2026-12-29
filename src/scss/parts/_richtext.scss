@@ -1,0 +1,244 @@
+@use "../core/mixins" as *;
+
+// The rich text editor (data-wui="richtext", textarea[data-wl-richtext]).
+@mixin rules {
+  .wui-rich {
+    @include box;
+
+    min-width: 0;
+    text-align: start;
+    container-type: inline-size;
+
+    &:focus-within {
+      border-color: var(--wui-tone);
+    }
+
+    &.is-invalid {
+      border-color: var(--wui-danger);
+      box-shadow: inset 0 0 0 1px var(--wui-danger);
+    }
+  }
+
+  .wui-rich-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    align-items: center;
+    padding: space(1.5) space(2);
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+
+    > .wui-tool {
+      flex: none;
+      font-size: 1.05rem;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--wui-tone);
+        color: var(--wui-on-tone);
+      }
+    }
+  }
+
+  // Where the lines begin on the right, so do the indents and bullets.
+  .wui-rich-bar > :is([data-do="ul"], [data-do="indent"], [data-do="outdent"]):dir(rtl)::before {
+    transform: scaleX(-1);
+  }
+
+  .wui-rich-block {
+    min-height: var(--wui-tool);
+    max-width: 100%;
+    margin-inline-end: space(1);
+    padding-inline: space(1);
+    border: max(1px, var(--wui-box-line)) solid var(--wui-field-line);
+    border-radius: var(--wui-round-small);
+    background: var(--wui-field);
+    color: var(--wui-ink);
+    font: inherit;
+    font-size: 0.875em;
+  }
+
+  .wui-rich-gap {
+    width: space(2);
+  }
+
+  // A finger needs more room than a pointer.
+  @media (pointer: coarse) {
+    .wui-rich-bar > .wui-tool {
+      width: max(2.5rem, var(--wui-tool));
+      height: max(2.5rem, var(--wui-tool));
+    }
+
+    .wui-rich-block {
+      min-height: 2.5rem;
+    }
+  }
+
+  .wui-rich-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(2);
+    align-items: center;
+    padding: space(2);
+    border-block-end: var(--wui-box-line) var(--wui-line-style) var(--wui-line);
+
+    &[hidden] {
+      display: none;
+    }
+
+    > .wui-input {
+      flex: 1 1 14em;
+      width: auto;
+    }
+  }
+
+  .wui-rich-tab {
+    display: inline-flex;
+    gap: space(1.5);
+    align-items: center;
+  }
+
+  .wui .wui-rich-note {
+    margin: 0;
+    padding: space(2) space(3);
+    background: var(--wui-tone-soft);
+    color: var(--wui-ink);
+    font-size: 0.875em;
+  }
+
+  .wui-rich-surface {
+    min-height: 10rem;
+    max-height: 32rem;
+    overflow: auto;
+    padding: space(3) var(--wui-pad);
+    line-height: var(--wui-leading);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+
+    &:focus-visible {
+      outline-offset: calc(var(--wui-focus) * -1);
+    }
+
+    &[aria-disabled="true"] {
+      opacity: 0.6;
+    }
+
+    > :first-child {
+      margin-block-start: 0;
+    }
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+
+    p,
+    ul,
+    ol,
+    blockquote,
+    pre,
+    table,
+    figure,
+    details {
+      margin-block: 0 space(3);
+    }
+
+    :where(h1, h2, h3, h4, h5, h6) {
+      margin-block: space(3) space(2);
+    }
+
+    ul,
+    ol {
+      padding-inline-start: 1.6em;
+
+      ul,
+      ol {
+        margin-block-end: 0;
+      }
+    }
+
+    blockquote {
+      margin-inline: 0;
+      padding-inline-start: space(3);
+      border-inline-start: 3px solid var(--wui-line);
+      color: var(--wui-muted);
+    }
+
+    pre {
+      padding: space(2) space(3);
+      border-radius: var(--wui-round-small);
+      background: color-mix(in oklab, var(--wui-ink) 7%, var(--wui-surface));
+      white-space: pre-wrap;
+    }
+
+    a {
+      color: var(--wui-tone-text);
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+    }
+
+    td,
+    th {
+      min-width: 3em;
+      padding: space(1) space(2);
+      border: 1px solid var(--wui-line);
+    }
+  }
+
+  // The textarea keeps the value and can still be told that it is wrong: out of sight, not gone.
+  .wui textarea.wui-rich-area {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    opacity: 0;
+    resize: none;
+    field-sizing: fixed;
+  }
+
+  // As source the textarea is the body of the box.
+  .wui-rich[data-view="source"] {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+
+    > .wui-rich-bar {
+      border-block-end: 0;
+    }
+
+    + textarea {
+      min-height: 10rem;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .wui-rich-bar > .wui-tool[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .wui-rich.is-invalid {
+      border-width: 3px;
+    }
+  }
+}

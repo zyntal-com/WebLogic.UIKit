@@ -29,8 +29,10 @@ export function classes(element, ...names) {
   return () => element.classList.remove(...added);
 }
 
+/** A label's words, without what is only for the eye (the * of a required field). */
+const words = (label) => label && [...label.childNodes].filter((one) => !(one.nodeType === 1 && one.getAttribute('aria-hidden') === 'true')).map((one) => one.textContent).join('').trim();
 /** What a control is called, for the parts the script adds. */
-export const nameOf = (control) => control.getAttribute('aria-label') || control.labels?.[0]?.textContent.trim() || control.name || '';
+export const nameOf = (control) => control.getAttribute('aria-label') || words(control.labels?.[0]) || control.name || '';
 
 /** While somebody holds a control, live values wait. */
 export function hold(element, on) {

@@ -1,0 +1,35 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Columns, filters and export</h1></div>
+<p class="wui-muted">Filter column by column, choose which columns to see and where they stand, export what you found, and save a view to send as a link. Each tool is one attribute.</p>
+<div class="wui-stack">
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Invoices</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="tool-invoices" data-wui="grid" data-filter data-columns data-export data-views="gallery-invoices" data-remember="gallery-invoices" data-page-size="6" data-sizes="6 12 all">
+      <caption class="wui-sr">Invoices</caption>
+      <thead><tr><th scope="col" data-field="id" data-title data-pin="start" data-total="count">Invoice</th><th scope="col" data-field="customer">Customer</th><th scope="col" data-field="status" data-type="badge" data-format="open:info:Open, paid:success:Paid, late:danger:Overdue">Status</th><th scope="col" data-field="city">City</th><th scope="col" data-field="amount" data-type="money" data-total="sum">Amount</th><th scope="col" data-field="hours" data-type="number" data-format="1" data-total="avg">Hours</th><th scope="col" data-field="date" data-type="date">Sent</th></tr></thead>
+      <script type="application/json">[
+        {"id":"F-101","customer":"Lund Møbler","status":"paid","city":"Aarhus","amount":12400,"hours":14,"date":"2026-11-02"},
+        {"id":"F-102","customer":"Fjord Outdoor","status":"open","city":"Odense","amount":3980.5,"hours":4.5,"date":"2026-11-09"},
+        {"id":"F-103","customer":"Café Nord","status":"late","city":"Aalborg","amount":860,"hours":1,"date":"2026-11-12"},
+        {"id":"F-104","customer":"Birk & Søn","status":"open","city":"Aarhus","amount":21150,"hours":26,"date":"2026-11-20"},
+        {"id":"F-105","customer":"=1+1 ApS","status":"paid","city":"Vejle","amount":540,"hours":0.5,"date":"2026-11-27"},
+        {"id":"F-106","customer":"Skovgaard","status":"open","city":"Kolding","amount":7320,"hours":8,"date":"2026-12-01"},
+        {"id":"F-107","customer":"Havnens Fisk","status":"paid","city":"Esbjerg","amount":1990,"hours":2,"date":"2026-12-04"},
+        {"id":"F-108","customer":"Nordlys Energi","status":"late","city":"Aalborg","amount":15600,"hours":18,"date":"2026-12-10"},
+        {"id":"F-109","customer":"Delta Print","status":"paid","city":"Randers","amount":-250,"hours":1.5,"date":"2026-12-15"},
+        {"id":"F-110","customer":"Vestkysten Brød","status":"open","city":"Esbjerg","amount":4310,"hours":5,"date":"2026-12-22"}
+      ]</script>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Orders, filtered by the server</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="tool-orders" data-wui="grid" data-src="/grid/orders" data-mode="server" data-url="replace" data-url-prefix="o." data-filter data-columns data-export data-views="gallery-orders" data-page-size="8">
+      <caption class="wui-sr">Orders</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Order</th><th scope="col" data-field="customer">Customer</th><th scope="col" data-field="city">City</th><th scope="col" data-field="status" data-type="badge" data-format="open:info:Open, paid:success:Paid, late:danger:Overdue, draft:warning:Draft">Status</th><th scope="col" data-field="amount" data-type="money" data-total="sum">Amount</th><th scope="col" data-field="date" data-type="date">Ordered</th></tr></thead>
+    </table>
+  </div>
+</section>
+</div>

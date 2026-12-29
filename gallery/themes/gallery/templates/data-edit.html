@@ -1,0 +1,81 @@
+{layout:layouts/main}
+<div class="wui-page-head"><h1>Editing, groups and trees</h1></div>
+<p class="wui-muted">Change a row in its cell or in a window, add, delete and undo, group with sums, open a tree, open a row for more, and drag rows into order. Everything also works with the keyboard: arrows move between cells, Enter opens one, Escape leaves it.</p>
+<div class="wui-stack">
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Stock, saved on the server</h2></div>
+  <div class="wui-card-body">
+    <p class="wui-muted">Double-click a cell, or press Enter on it. The server checks every value and says at the field what is wrong: try a price of 0, or a name another item has.</p>
+    <table class="wui-table" id="edit-stock" data-wui="grid" data-src="/grid/stock" data-mode="server" data-save="/grid/stock/save" data-edit data-add data-delete data-filter data-group="category" data-grouping="category" data-page-size="8" data-sizes="8 16 50">
+      <caption class="wui-sr">Stock</caption>
+      <thead><tr><th scope="col" data-field="name" data-title data-required data-maxlength="60">Item</th><th scope="col" data-field="category" data-type="badge" data-format="chairs:info:Chairs, lamps:warning:Lamps, rope:neutral:Rope, tables:success:Tables" data-required>Category</th><th scope="col" data-field="price" data-type="money" data-total="sum" data-required>Price</th><th scope="col" data-field="quantity" data-type="number" data-total="sum" data-required>In stock</th></tr></thead>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>In a window, with details that open</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="edit-people" data-wui="grid" data-edit="window" data-add data-delete data-select data-page-size="6">
+      <caption class="wui-sr">People</caption>
+      <template data-row-detail><dl class="wui-data-facts"><div><dt>Note</dt><dd data-field="note"></dd></div><div><dt>Since</dt><dd data-field="since"></dd></div></dl></template>
+      <thead><tr><th scope="col" data-field="name" data-title data-required>Name</th><th scope="col" data-field="team" data-type="badge" data-format="shop:info:Shop, yard:success:Yard, office:neutral:Office">Team</th><th scope="col" data-field="hours" data-type="number" data-total="sum">Hours</th><th scope="col" data-field="since" data-type="date">Since</th><th scope="col" data-field="note" data-editor="textarea" data-hidden>Note</th></tr></thead>
+      <script type="application/json">[
+        {"id":1,"name":"Anna Holm","team":"shop","hours":37,"since":"2019-03-01","note":"Opens on Mondays."},
+        {"id":2,"name":"Bo Kjær","team":"yard","hours":30,"since":"2021-08-15","note":"Has the key to the boat shed."},
+        {"id":3,"name":"Cecilie Friis","team":"office","hours":25,"since":"2024-01-08","note":"Does the accounts."},
+        {"id":4,"name":"David Lund","team":"yard","hours":37,"since":"2016-11-30","note":"Splices rope."}
+      ]</script>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Grouped, with sums</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="edit-grouped" data-wui="grid" data-group="city" data-grouping="city status" data-paging="none">
+      <caption class="wui-sr">Invoices by city</caption>
+      <thead><tr><th scope="col" data-field="id" data-title>Invoice</th><th scope="col" data-field="city">City</th><th scope="col" data-field="status" data-type="badge" data-format="open:info:Open, paid:success:Paid">Status</th><th scope="col" data-field="amount" data-type="money" data-total="sum">Amount</th></tr></thead>
+      <script type="application/json">[
+        {"id":"F-101","city":"Aarhus","status":"paid","amount":12400},
+        {"id":"F-102","city":"Odense","status":"open","amount":3980.5},
+        {"id":"F-103","city":"Aalborg","status":"open","amount":860},
+        {"id":"F-104","city":"Aarhus","status":"open","amount":21150},
+        {"id":"F-105","city":"Odense","status":"paid","amount":540},
+        {"id":"F-106","city":"Aalborg","status":"paid","amount":7320}
+      ]</script>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Tree rows</h2></div>
+  <div class="wui-card-body">
+    <table class="wui-table" id="edit-tree" data-wui="grid" data-tree="parent" data-edit data-add data-delete data-paging="none">
+      <caption class="wui-sr">Parts of the workshop</caption>
+      <thead><tr><th scope="col" data-field="name" data-title data-required>Place</th><th scope="col" data-field="items" data-type="number" data-total="sum">Items</th></tr></thead>
+      <script type="application/json">[
+        {"id":1,"parent":null,"name":"Workshop","items":2},
+        {"id":2,"parent":1,"name":"Bench","items":14},
+        {"id":3,"parent":1,"name":"Tool wall","items":32},
+        {"id":4,"parent":3,"name":"Chisels","items":9},
+        {"id":5,"parent":null,"name":"Store","items":5},
+        {"id":6,"parent":5,"name":"Top shelf","items":11}
+      ]</script>
+    </table>
+  </div>
+</section>
+<section class="wui-card">
+  <div class="wui-card-head"><h2>Drag into order</h2></div>
+  <div class="wui-card-body">
+    <p class="wui-muted">Pull the handle, or focus it, press Space, move with the arrows and press Space again.</p>
+    <table class="wui-table" id="edit-order" data-wui="grid" data-reorder data-delete data-paging="none">
+      <caption class="wui-sr">Jobs for today</caption>
+      <thead><tr><th scope="col" data-field="job" data-title>Job</th><th scope="col" data-field="who">Who</th></tr></thead>
+      <script type="application/json">[
+        {"id":1,"job":"Oil the oak table","who":"Anna"},
+        {"id":2,"job":"Splice the anchor line","who":"David"},
+        {"id":3,"job":"Send the invoices","who":"Cecilie"},
+        {"id":4,"job":"Paint the boat shed","who":"Bo"}
+      ]</script>
+    </table>
+  </div>
+</section>
+</div>

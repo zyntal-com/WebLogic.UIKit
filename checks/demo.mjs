@@ -193,7 +193,7 @@ try {
       await page.js("[...document.querySelectorAll('#ed-van .wui-editor button')].find((b) => b.textContent.trim() === 'Save').click()");
       await page.until("window.edited && /saved/i.test(document.querySelector('.wui-toasts')?.textContent)");
       await page.js("document.querySelector('[data-demo-fill=ed-photos]').click()");
-      await page.until("document.querySelectorAll('#ed-product .wui-dropzone-item').length === 3 && !document.querySelector('#ed-product [aria-busy]')");
+      await page.until("document.querySelectorAll('#ed-product .wui-dropzone-item').length === 3 && !document.querySelector('#ed-product [aria-busy]')", 30000); // three pictures are made here: slow without a graphics card
       assert.match(await page.js("document.querySelector('#ed-product .wui-dropzone-item').textContent"), /harbour-lantern/);
     }),
     check('galleries: more pictures arrive and the large view opens', async (page) => {
@@ -238,6 +238,19 @@ try {
         assert.match(code, /data-wui="grid"/, view);
         assert.equal(/data-wui-ready|wui-data-pages|aria-sort/.test(code), false, view + ': ' + code.slice(0, 300));
       }
+    }),
+    check('the editable grid saves without a server, and says at the field what is wrong', async (page) => {
+      await page.js("location.hash = 'data-edit'");
+      await page.until("document.querySelectorAll('#edit-stock tbody tr[data-key]').length === 8 && !!document.querySelector('#edit-stock .wui-data-group')");
+      const type = (value) => page.js(`(() => { const input = document.querySelector('#edit-stock .wui-data-edit input'); input.value = '${value}'; input.dispatchEvent(new Event('input', { bubbles: true })); input.focus(); })()`);
+      await page.js("document.querySelector('#edit-stock tbody td[data-label=Price]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))");
+      await page.until("!!document.querySelector('#edit-stock .wui-data-edit input')");
+      await type('0');
+      await page.key('Enter');
+      await page.until("/between 1 and/.test(document.querySelector('#edit-stock .wui-data-error')?.textContent)");
+      await type('333');
+      await page.key('Enter');
+      await page.until("!document.querySelector('#edit-stock .wui-data-edit') && [...document.querySelectorAll('#edit-stock tbody td[data-label=Price]')].some((td) => td.textContent === '333.00')");
     }),
     check('media, documents and codes answer without a server', async (page) => {
       await page.js("location.hash = 'media'");

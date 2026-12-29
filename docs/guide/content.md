@@ -5,6 +5,9 @@ Plain HTML inside `.wui` looks finished without a class: headings `h1` to `h6`, 
 without a class gets a look when it sits directly in a plain `fieldset`, `form` or `p`. Every class of the kit and every rule
 of your site wins over these.
 
+On narrow screens `h1` to `h4` (and `wui-h1` to `wui-h4`) are made smaller, so long words fit; `h5` and `h6` are already at
+the size of the text or below and stay so.
+
 ## Text
 
 <!-- ex:text -->

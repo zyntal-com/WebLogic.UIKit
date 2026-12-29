@@ -5,6 +5,7 @@
  *   bubble | heat | treemap | funnel", data-kinds="goal:line" for bars and lines together, data-stack, data-lying,
  *   data-curve="straight | round | steps", data-points="circle | square | … | each", data-gaps="bridge", data-scale="log",
  *   data-animate="grow | wave | drop | draw | fade | pulse | none", data-legend="top | bottom | side | none",
+ *   data-zoom (look closer along x: Ctrl and wheel, pinch, drag, keys), data-sync="name" (one crosshair for those charts),
  *   data-x="month", data-y="sales cost", data-names="sales:Sales; cost:Costs",
  *   data-unit=" kr.", data-height="280", data-goal="400:Goal; 250:Last year", data-bands="0-20:danger; 20-60:success"
  */
@@ -27,6 +28,8 @@ function read({ dataset: d }) {
   for (const name of ['curve', 'gaps', 'scale', 'animate', 'legend', 'group', 'size', 'label', 'middle']) if (d[name]) options[name] = d[name];
   for (const name of ['min', 'max', 'bins', 'duration']) if (d[name]) options[name] = Number(d[name]);
   if (d.wuiColors) options.colors = d.wuiColors;
+  options.zoom = 'zoom' in d;
+  options.sync = d.sync || undefined;
   if ('points' in d) options.points = d.points || true;
   if (d.dashed) options.dashed = list(d.dashed);
   if ('half' in d) options.half = true;
@@ -48,7 +51,7 @@ function nextPlace(chart, name = 'time') {
   const key = chart.data?.x.key;
   const before = chart.source?.rows.at(-1)?.[key];
   if (before === undefined || before === null || key === undefined) return { [name]: Date.now() };
-  return { [key]: isDate(before) ? Date.now() : typeof before === 'number' ? before + 1 : new Date().toLocaleTimeString(language()) };
+  return { [key]: isDate(before) ? Date.now() : typeof before === 'number' ? before + 1 : new Date().toLocaleTimeString(language(), chart.clock) };
 }
 
 async function fetchData(address, signal) {
@@ -113,7 +116,7 @@ export function start(element) {
     }));
     stop.signal.addEventListener('abort', () => offs.forEach((off) => off()));
   }
-  changed.observe(element, { attributes: true, attributeFilter: ['data-src', 'data-type', 'data-stack', 'data-lying', 'data-x', 'data-y', 'data-goal', 'data-bands', 'data-unit', 'data-wui-colors'] });
+  changed.observe(element, { attributes: true, attributeFilter: ['data-src', 'data-type', 'data-stack', 'data-lying', 'data-x', 'data-y', 'data-goal', 'data-bands', 'data-unit', 'data-wui-colors', 'data-zoom', 'data-sync'] });
   return () => {
     stop.abort();
     changed.disconnect();

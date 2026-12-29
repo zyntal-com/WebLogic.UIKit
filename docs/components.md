@@ -12,7 +12,7 @@ but is not yet finished in all 16 themes. **Next** is not built yet. The kit tak
 | Utilities, helpers, z-index | Classes in every group, spacing and colour from the theme ([Utilities](guide/utilities.md)); one z-index scale | Draft |
 | Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure`, `wui-thumbnail`, text and list classes ([guide](guide/content.md)) | Draft |
 | Tables | `wui-table`: tones, column stripes, plain, framed, groups, footer, stacked or scrolling by breakpoint ([guide](guide/content.md#tables)) | Draft |
-| Data tables | `data-wui="grid"`: sorting, search, pages, choosing, cell types, rows from JSON or a server ([guide](guide/data.md)) | Draft |
+| Data tables | `data-wui="grid"`: sorting, search, pages, choosing, cell types, column filters, columns shown, moved, pinned and widened, totals, export and print, saved views, editing in the cell or a window with add, delete and undo, row details, groups with sums, tree rows, rows dragged into order, rows from JSON or a server ([guide](guide/data.md)) | Draft |
 | Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, `wui-form-side`, valid and invalid, tips; errors from WebLogic ([guide](guide/forms.md#layout-valid-and-invalid)) | Draft |
 | Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `data-wui="range"` with value over the thumb and ticks | Draft |
 | Input group, floating labels, form adorn | `wui-group`, `wui-float`, `wui-adorn` | Draft |
@@ -35,8 +35,8 @@ Layout and utilities are built; these are not, or only in part:
 | Area | Missing, or in part |
 |---|---|
 | Forms | Only `h1` and `wui-display` grow with the screen; a select with search is typed in its list, not in the field; the strength meter has no weights (use a scorer or `wui:score`); a single date field gets the system's picker on touch screens and in Firefox unless `data-own`; no datalist caret; validation messages float (`wui-tips`) but have no arrow |
-| Cards, lists and navigation | No ready-made dividers beyond arrow, dot, pipe and dash; the accordion only moves in browsers that can animate to `auto`; no arrow keys over a toolbar; a looping carousel shows an empty edge for a moment when a neighbour peeks |
-| Menus, popovers, tooltips | No HTML-string option, sanitiser, fallback order, function for placement or offset, boundary, container, reference, static display or strategy; no delegation selector (elements added later start by themselves); page menus (`nav`) have no Back item of their own kind |
+| Cards, lists and navigation | No ready-made dividers beyond arrow, dot, pipe and dash; the accordion only moves in browsers that can animate to `auto`; a looping carousel shows an empty edge for a moment when a neighbour peeks |
+| Menus, popovers, tooltips | No HTML-string option, sanitiser, fallback order, function for placement or offset, boundary, container, reference, static display or strategy; no delegation selector (elements added later start by themselves) |
 | For developers | No utility generator or breakpoint mixins for a site's own CSS |
 
 Choices worth knowing:
@@ -52,7 +52,7 @@ Choices worth knowing:
 
 Everything here is in the gallery and works (draft).
 
-- **Forms:** select with search, own calendar, two-handle slider, stars, swatches, number with − and +, uploads with previews (in parts with progress and pause with CL.WebLogic 5.2.35-preview or newer), a guide that asks one question at a time (`data-wui="guide"`) with checks and lookups on the server, on the page or in a window over the blurred page, a booking calendar with free times.
+- **Forms:** select with search, own calendar, two-handle slider, stars, swatches, number with − and +, uploads with previews (in parts with progress and pause with CL.WebLogic 5.2.35-preview or newer, also from the dropzone and the picture editor), a guide that asks one question at a time (`data-wui="guide"`) with checks and lookups on the server, on the page or in a window over the blurred page, a booking calendar with free times.
 - **Controls:** round dial, dial with two limits, knob without an end, colour ring, colour mixer, faders, bars for a few steps, sliding choice, slide to unlock, keypad for a code, movers with open, stop and close in ten shapes (shutter, blind with slats, curtain, awning, window, door, garage, gate, screen, valve), button that knows single, double, triple and hold, hold-to-run, remote and player keys, painted hours, a week of hours, countdown, one switch for many, device tiles.
 - **Readings:** states in words with icon and colour (sixteen kinds, or your own), measured values with direction, lowest and highest, small line and a second unit, gauges, levels, scales with named parts, compass, counter with rolling digits, battery, signal, "3 minutes ago", energy flow, rolling numbers, a feed of what happened, pins on a plan or photo.
 - **Overviews:** a live console (`data-wui="log"`) with levels, search, pause and copy that keeps every line; a network's addresses as cells (`data-wui="addresses"`) with states, filter, first free one and choosing; Wi-Fi channels as hills (`data-wui="channels"`) with the least crowded channel per band and the table behind it.
@@ -73,7 +73,7 @@ Everything here is in the gallery and works (draft).
 - **Layout:** widgets that fold, widen, fill the screen, close and are sorted by hand; drag and drop with ids and data between lists; bottom sheet, tabs in four looks, standing, and at the start, middle, end or filling the row.
 - **Dividers:** `wui-divided` on a card, dialog, drawer, widget, guide, section or page draws lines under heads and over feet, on a menu, list, stack or row between its parts; `wui-undivided` takes them away; `<hr>` (standing in a row), and `wui-divider` with words, an icon, dashed, thick or fading.
 - **Sizes:** `data-wui-size="xs | s | m | l | xl"` for the page, a section or one element; every theme keeps its proportions, and nothing gets smaller than a finger can hit (24 px).
-- **Charts:** line, area, bar (standing, lying, stacked, floating), bars with lines, pie, doughnut, half and nested rings, polar, radar, scatter, bubble, heat, treemap, funnel, waterfall, size distribution, candles; six movements, live data, table view, keys; eight tested colours per theme and mode.
+- **Charts:** line, area, bar (standing, lying, stacked, floating), bars with lines, pie, doughnut, half and nested rings, polar, radar, scatter, bubble, heat, treemap, funnel, waterfall, size distribution, candles; six movements, live data, tens of thousands of points, zoom and pan, a crosshair shared between charts, table view, keys; eight tested colours per theme and mode.
 - **Small things:** celebration, copy button, tooltip, second press to delete, reading progress, before and after.
 
 ## Pictures, files and media
@@ -94,6 +94,7 @@ Each has a page of its own in the gallery and the demo, and a page in [the guide
 | `data-wui="player"` | [Video and sound](guide/media.md): chapters, subtitles, speed, waveform, playlist, picture in picture, full screen |
 | `data-wui="recorder"` | [Voice recorder](guide/media.md) that sends by itself or with a form |
 | `data-wui="pdf"`, `"markdown"`, `"signature"` | [PDF card with viewer, Markdown shown and written, signing by hand or by name](guide/documents.md) |
+| `data-wui="richtext"`, `textarea[data-wl-richtext]` | [Rich text editor for HTML fields](guide/documents.md#rich-text) |
 | `data-wui="qr"`, `"barcode"`, `"scanner"` | [QR codes, EAN-13 and Code 128, and a field that reads them](guide/codes.md) |
 
 Some need something from the site or the browser:
@@ -108,11 +109,11 @@ Some need something from the site or the browser:
 The CSP itself needs no change for files from the same site.
 
 **Next:**
-- **Charts:** zoom and pan, shared crosshair, notes at a point, saving as picture or CSV, canvas for very many points, boxes, Sankey, Gantt, a C# helper.
-- **Forms:** colour picker, rich text, phone and card formats, editing in place.
-- **Getting around:** guided tour over a page, notification centre, shortcut overview.
-- **Data:** column choice and resizing, fixed columns, opening rows, editing in the table, chat, resizable panes.
-- **Badges:** soft, solid, outline, ribbon, counter on an icon, live, removable, a set for statuses.
+- **Charts:** notes at a point, saving as picture or CSV, boxes, Sankey, Gantt, a C# helper.
+- **Forms:** a picker window of our own for `input type="color"` (there are swatches, the colour ring and the mixer), rich text, phone and card formats, editing in place.
+- **Getting around:** guided tour over a page, shortcut overview.
+- **Data:** column choice and resizing, fixed columns, chat, resizable panes.
+- **Badges:** a ribbon.
 - **Later than 1.0:** scheduler, spreadsheet-style grid, maps.
 
 ## Whole pages
@@ -126,7 +127,7 @@ Full-screen pages with no app menu (signing in, errors, other states): `wui-full
 
 Our own set, drawn for this kit: one 24 × 24 grid, 2 px round lines, no brand logos. There are 758, in 16 groups; the Icons page finds them, also by other words, and copies their class.
 
-- **Why not Font Awesome or Bootstrap Icons as the base:** both can be used (Bootstrap Icons is MIT; Font Awesome's free icons are CC BY 4.0, which asks for credit). But 2,000 icons drawn for another style do not follow our themes.
+- **Why our own set:** icons drawn for another style do not follow our themes.
 - **Icons follow the theme:** thin in Planroom, heavy in Linocut, square ends in Telex. This needs line weight and ends as theme values, so each icon is drawn as lines, not as finished shapes.
 - **Other sets still fit:** any SVG file can be used as an icon, and a site can swap ours one by one.
 - **No waiting:** icons are inside the stylesheet, so none appears late.

@@ -93,9 +93,10 @@ export function start(element) {
   const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + firstDay + i));
 
   const move = (icon, label, by) => h('button', { type: 'button', class: `wui-button wui-plain wui-square wui-small wui-icon-${icon}`, 'aria-label': label, on: { click: () => { cursor = within(shift(cursor, by)); view = first(cursor); draw(); } } });
-  const monthChoice = h('select', { class: 'wui-input wui-calendar-month', 'aria-label': t('month') },
+  // Ours, not the form's: a form that acts on a change of its selects (data-wl-filter) must not hear of them.
+  const monthChoice = h('select', { form: 'wui-none', class: 'wui-input wui-calendar-month', 'aria-label': t('month') },
     Array.from({ length: 12 }, (_, i) => h('option', { value: i }, new Date(2023, i, 1).toLocaleDateString(tongue, { month: 'long' }))));
-  const yearChoice = h('select', { class: 'wui-input wui-calendar-year', 'aria-label': t('year') });
+  const yearChoice = h('select', { form: 'wui-none', class: 'wui-input wui-calendar-year', 'aria-label': t('year') });
   const status = h('div', { class: 'wui-sr', role: 'status' });
   const grids = h('div', { class: 'wui-calendar-months' });
   const actions = 'actions' in element.dataset && h('div', { class: 'wui-calendar-actions' },

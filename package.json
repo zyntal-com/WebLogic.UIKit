@@ -1,6 +1,6 @@
 {
   "name": "weblogic-uikit",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "Build tools of WebLogic.UIKit. A site that uses the kit needs none of this.",
   "license": "MIT",

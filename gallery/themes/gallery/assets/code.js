@@ -23,9 +23,9 @@
   const INLINE = new Set(['a', 'b', 'br', 'code', 'i', 'kbd', 'small', 'span', 'strong', 'em']);
   const esc = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   /** What is only of this gallery, or of this one visit, is left out. */
-  const dropped = (name) => /^(data-demo|data-dash|data-wui-ready|data-gallery|nonce|data-wl-rules|data-wl-values)/.test(name);
+  const dropped = (name) => /^(data-demo|data-dash|data-wui-ready|data-wui-rove|data-gallery|nonce|data-wl-rules|data-wl-values)/.test(name);
   function open(node) {
-    const parts = [...node.attributes].filter(({ name }) => !dropped(name)).map(({ name, value }) => {
+    const parts = [...node.attributes].filter(({ name }) => !dropped(name) && !(name === 'tabindex' && node.hasAttribute('data-wui-rove'))).map(({ name, value }) => {
       // The gallery's own pictures and files; the demo writes them as "asset:name".
       const mine = /^(data:(image|audio|video|text|application)\/|\/assets\/|asset:)/.test(value);
       const short = mine ? value.split(' ').map((one) => '/your-' + (/\.(webm|mp4)$|^data:video/.test(one) ? 'film.webm' : /\.pdf$|^data:application\/pdf/.test(one) ? 'file.pdf' : /^data:audio/.test(one) ? 'sound.mp3' : /^data:text/.test(one) ? 'subtitles.vtt' : 'picture.jpg')).join(' ') : value;

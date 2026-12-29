@@ -6,6 +6,7 @@ import { FULL } from './full.js';
 import '../../src/js/wui.js';
 import './notes.js';
 import '../../gallery/themes/gallery/assets/data.js';
+import '../../gallery/themes/gallery/assets/crowds.js';
 import './grid-server.js';
 import '../../gallery/themes/gallery/assets/instruments.js';
 import '../../gallery/themes/gallery/assets/dashboard.js';
@@ -87,13 +88,13 @@ function play(on) {
 }
 
 // ── Pages ──
-const PAGES = { content: 'Text, images and tables', fields: 'Form controls', variants: 'Cards, lists and navigation', windows: 'Windows and panels', themes: 'Themes', dashboard: 'Order desk', home: 'Smart home', order: 'Order form', components: 'Components', layout: 'Layout', utilities: 'Utilities', common: 'Common', network: 'Network', icons: 'Icons', arrange: 'Arrange', examples: 'Examples', menus: 'Menus', charts: 'Charts', editor: 'Editor', viewing: 'Galleries', pictures: 'Picture widgets', albums: 'Albums', folders: 'Files', media: 'Media', documents: 'Documents', codes: 'Codes', data: 'Table from HTML', 'data-json': 'From JSON', 'data-server': 'From the server', 'data-partial': 'Partial pages', 'data-cells': 'Cell types' };
+const PAGES = { content: 'Text, images and tables', fields: 'Form controls', variants: 'Cards, lists and navigation', windows: 'Windows and panels', themes: 'Themes', dashboard: 'Order desk', home: 'Smart home', order: 'Order form', components: 'Components', layout: 'Layout', utilities: 'Utilities', common: 'Common', network: 'Network', icons: 'Icons', arrange: 'Arrange', examples: 'Examples', menus: 'Menus', charts: 'Charts', editor: 'Editor', viewing: 'Galleries', pictures: 'Picture widgets', albums: 'Albums', folders: 'Files', media: 'Media', documents: 'Documents', codes: 'Codes', data: 'Table from HTML', 'data-json': 'From JSON', 'data-server': 'From the server', 'data-partial': 'Partial pages', 'data-cells': 'Cell types', 'data-tools': 'Columns and filters', 'data-edit': 'Editing, groups and trees' };
 // The dashboards and the example pages.
 const EXAMPLES = { dashboards: 'Dashboards', 'dash-shop': 'Shop overview', 'dash-wall': 'Operations wall', 'dash-day': 'My day', 'dash-home': 'Home', 'dash-sales': 'Sales and marketing', 'dash-network': 'Network and servers', 'dash-support': 'Support desk', 'dash-finance': 'Finance', 'dash-warehouse': 'Warehouse', 'dash-project': 'Project and team', articles: 'Journal', article: 'Article', help: 'Help centre', faq: 'Questions', changelog: 'What is new', profile: 'Profile', team: 'Team', messages: 'Messages', notifications: 'Notifications', contact: 'Contact', 'sign-in': 'Sign in', register: 'Create account', forgot: 'Forgot password', shop: 'Landing page', 'shop-pricing': 'Pricing', 'shop-products': 'Products', 'shop-product': 'Product', 'shop-checkout': 'Checkout', 'shop-order': 'Confirmation', 'shop-invoice': 'Invoice', 'shop-search': 'Search', 'shop-404': 'Not found', 'shop-500': 'Server error', 'shop-offline': 'Offline', 'shop-maintenance': 'Maintenance' };
 Object.assign(EXAMPLES, FULL); // the full-screen pages
 Object.assign(PAGES, EXAMPLES);
 // These pages work by themselves: the dashboard's stand-ins below keep their hands off them.
-const SELF = ['content', 'fields', 'variants', 'windows', 'layout', 'utilities', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'data', 'data-json', 'data-server', 'data-partial', 'data-cells'];
+const SELF = ['content', 'fields', 'variants', 'windows', 'layout', 'utilities', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'data', 'data-json', 'data-server', 'data-partial', 'data-cells', 'data-tools', 'data-edit'];
 // A link to a place on a page changes the address too, so the page that is seen says it.
 const onOwnPage = () => { const view = $('#main > [data-view]:not([hidden])')?.dataset.view; return SELF.includes(view) || Object.hasOwn(EXAMPLES, view); };
 function page() {
@@ -270,6 +271,27 @@ document.addEventListener('wui:drop', ({ detail }) => {
     document.querySelectorAll('#moves figure').forEach(async (figure) => (await wui.chart(figure)).animate(true));
   });
 }
+
+// Zoom in the pair of charts: both show the same part, and a narrow one is filled with finer readings.
+document.addEventListener('wui:range', ({ target, detail }) => {
+  if (!target.closest?.('#zoom-pair')) return;
+  for (const figure of document.querySelectorAll('#zoom-pair figure')) {
+    wui.chart(figure).then((chart) => {
+      if (figure !== target) detail.zoomed ? chart.zoom(detail.from, detail.to) : chart.zoom();
+      if (!detail.zoomed || detail.to - detail.from > 2 * 864e5) return chart.detail(null);
+      // A server would be asked here; these are made up, one every ten minutes.
+      const [name, base, sway, slow] = figure.id === 'z-temp' ? ['temperature', 8, 4, 1.5 / 37] : ['humidity', 70, -14, 6 / 29];
+      const begin = new Date(2026, 11, 1).getTime();
+      const rows = [];
+      for (let at = Math.floor((detail.from - begin) / 6e5); at <= Math.ceil((detail.to - begin) / 6e5); at++) {
+        const hour = at / 6;
+        const value = base + sway * Math.sin(((hour - 9) / 24) * 2 * Math.PI) + slow * (figure.id === 'z-temp' ? 37 * Math.sin(hour / 37) : 29 * Math.sin(hour / 29));
+        rows.push({ time: begin + at * 6e5, [name]: Number((value + Math.sin(hour * Math.PI) * 0.6).toFixed(1)) });
+      }
+      chart.detail(rows.filter((row) => row.time >= begin && row.time <= begin + 14 * 864e5));
+    });
+  }
+});
 
 // ── Start ──
 if (names.includes(keep.get('theme'))) root.dataset.wuiTheme = keep.get('theme');

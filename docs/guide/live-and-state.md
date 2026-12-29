@@ -146,9 +146,16 @@ On a control or a button. The page shows what was asked for, with a spinner, and
 | `data-wui-done="Saved"` | A message when done; `{value}` is the new value. Without it a success is quiet |
 | `data-wui-failed="keep"` | On failure keep what was asked for, marked as failed |
 
+A field that is written in (text, number, `textarea` and the like) shows that it is saved with a tick at its end and an
+outline, and a screen reader hears its label and "Saved". With `data-wui-done` or a `message` in the answer, that message is
+shown and read instead. When there was no answer at all (the network is down, the server dropped the connection) the message
+says so in the kit's words.
+
 One change of a name is on its way at a time. A newer one is sent when the one before it has been answered, so answers
 cannot cross and a refusal goes back to what the server has; of those still waiting only the newest is sent. After a
 timeout or a lost connection nothing is known: the server may have done it, so report real states as live values too.
+When one that was already sent is refused after a newer one has replaced it, the refusal is still shown, and nothing is put
+back over the newer one; its `wui:failed` has `replaced: true`.
 
 WebLogic's own instant save (`data-wl-save`) works with `data-wui-live` as well: after a refusal everything of that name
 shows what was last said from outside or saved, and a question (`data-wl-confirm`) answered "no" changes nothing.

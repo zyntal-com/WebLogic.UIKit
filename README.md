@@ -1,16 +1,16 @@
 # WebLogic.UIKit
 
 Our own UI kit for [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2): one stylesheet and one script, 16 themes that
-really look different, each in light and dark, in five sizes, and 758 icons of its own.
+really look different, each in light and dark, in five sizes, and 764 icons of its own.
 
-**Status: 0.3.1, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
+**Status: 0.3.2, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
 
 - **Whole pages** to copy from: ten dashboards, and 25 pages for reading, people and a shop.
 - **Full-screen pages:** signing in in several layouts, error pages with their own drawings, offline, maintenance and more.
 - **Forms** with WebLogic's own validation, a guided one-question-at-a-time view, booking, uploads.
-- **Data tables:** sorting, search, pages, choosing rows and cell types, for rows written as HTML, read from JSON or answered by a server.
+- **Data tables:** sorting, search, pages, column filters and column tools, totals, export, saved views, choosing rows and cell types, editing with undo, groups with sums, tree rows and rows dragged into order, for rows written as HTML, read from JSON or answered by a server.
 - **Pictures:** an editor and drop zone, galleries with a large view, sliders, photo frame, camera wall, numbered points, loupe, 360°, collage, shared albums with comments.
-- **Files and media:** a file browser, video and sound players, a voice recorder, PDF, Markdown, signature, QR and bar codes.
+- **Files and media:** a file browser, video and sound players, a voice recorder, PDF, Markdown, rich text, signature, QR and bar codes.
 - **Menus** in six looks, up to five levels, groups, panels with content from the server, partial pages.
 - **Charts** of about twenty kinds, live; **maps, switch fronts, logs, traffic and uptime** for networks.
 - **Account:** user menus, a settings window with tabs, profile picture, notifications.
@@ -39,7 +39,7 @@ Download `demo/index.html` and open it in a browser: everything is in that one f
 ## Use it in a site
 
 Needs CL.WebLogic 5.2.35-preview or newer. It is a preview, so name the version
-(`dotnet add package CodeLogic.WebLogic --version 5.2.37-preview`); without it NuGet installs 5.1. Copy the kit into the site,
+(`dotnet add package CodeLogic.WebLogic --version 5.2.38-preview`); without it NuGet installs 5.1. Copy the kit into the site,
 then turn it on:
 
 ```

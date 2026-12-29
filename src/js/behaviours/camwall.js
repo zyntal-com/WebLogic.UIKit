@@ -14,7 +14,7 @@
  */
 import { h } from '../shared/dom.js';
 import { safeSrc, watchSeen } from '../shared/pictures.js';
-import { language, t } from '../shared/text.js';
+import { clock, language, t } from '../shared/text.js';
 import { classes } from '../shared/wrap.js';
 
 export function start(wall) {
@@ -22,7 +22,7 @@ export function start(wall) {
   const stop = new AbortController();
   const { signal } = stop;
   const on = (target, type, handler) => target.addEventListener(type, handler, { signal });
-  const clock = () => new Intl.DateTimeFormat(language(), { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date());
+  const stamp = () => new Intl.DateTimeFormat(language(), { hour: '2-digit', minute: '2-digit', second: '2-digit', ...clock(wall) }).format(new Date());
   let seen = false;
 
   const cameras = [...wall.querySelectorAll(':scope > img')].map((img) => {
@@ -43,7 +43,7 @@ export function start(wall) {
   });
 
   function set(camera, state) {
-    if (state === 'first' || state === 'live') camera.last = clock();
+    if (state === 'first' || state === 'live') camera.last = stamp();
     const shown = state === 'first' ? (camera.every ? 'live' : 'still') : state;
     const changed = shown !== camera.state;
     camera.state = shown;

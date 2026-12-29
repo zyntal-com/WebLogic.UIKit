@@ -87,7 +87,7 @@ that fails is replaced by WebLogic's built-in page.
 |---|---|
 | 401 | A page that needs a signed-in person redirects to the sign-in page instead; this is seen when credentials that were sent are not valid |
 | 403 | Also what a form posted without a valid CSRF token gets |
-| 429 | WebLogic sends `Retry-After`, but the template is not told the number. `{model:wait}` is only the gallery's: without it the page shows no countdown and says to wait a few minutes |
+| 429 | WebLogic sends `Retry-After`. From CL.WebLogic 5.2.38 the template gets the seconds as `{model:wait}`; with an older version the page shows no countdown and says to wait a few minutes |
 | 503 | `{model:back_at}` and `{model:done}` are only the gallery's too. WebLogic has no maintenance switch: answer `WebResult.Status(503)` from your own routes, or render the page with your own model |
 | 502, 504 | These usually come from a proxy in front of the site, which cannot render a template: give it a saved copy of the page |
 | Suspended | `errors/suspended.html` (model `reason`, `until`, `indefinite`) is shown by `WebResult.AccountSuspended(result.Suspension)` |

@@ -56,6 +56,8 @@ const parts = {
   dataserver: template('data-server').replace(' data-url="history"', ''),
   datapartial: template('data-partial'),
   datacells: template('data-cells'),
+  datatools: template('data-tools').replace(' data-url="replace"', ''),
+  dataedit: template('data-edit'),
   js: js.outputFiles[0].text.replaceAll('</script', '<\\/script'),
   logo: read('gallery/themes/gallery/assets/wui.svg').trim().replace('<svg ', '<svg width="26" height="26" aria-hidden="true" '),
   wall: Object.entries(THEMES).map(tile).join('\n'),

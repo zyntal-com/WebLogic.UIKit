@@ -139,6 +139,36 @@
     }
   }
 
+  // Zoom: its buttons beside the table button, and a picture that can be pulled.
+  .wui-zoomable .wui-chart-head {
+    flex-wrap: wrap;
+  }
+
+  .wui-chart-zoom {
+    display: flex;
+
+    &[hidden] {
+      display: none;
+    }
+
+    [aria-disabled="true"] {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  .wui-zoomable .wui-chart-plot {
+    user-select: none;
+  }
+
+  .wui-zoomed .wui-chart-plot {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
   // Behind the data in every theme, also where the theme's own lines are black.
   .wui-chart-grid :is(line, path, circle) {
     fill: none;
@@ -175,6 +205,24 @@
         + .line {
           stroke-width: 0;
         }
+      }
+    }
+
+    // Very many points: a dot of the line shows also where the theme ends lines square, and no edge eats a thin area.
+    .dense {
+      .line {
+        stroke-linecap: round;
+      }
+
+      .fill.solid {
+        stroke: none;
+      }
+
+      .dots {
+        fill: none;
+        stroke: var(--c);
+        stroke-linecap: round;
+        stroke-width: 4;
       }
     }
 

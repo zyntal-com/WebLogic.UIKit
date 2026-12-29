@@ -72,6 +72,8 @@ document.querySelector('#files').addEventListener('wui:open', (event) => {
 | Upload | Upload button, or drop files from the computer | Upload button | Upload button |
 | Let go | Click beside the files | The cross | Escape |
 
+The bar that appears for what is selected is a toolbar: one stop for Tab, then the arrow keys, Home and End.
+
 Delete always asks first. A move can be undone from its message.
 
 ## What the server does

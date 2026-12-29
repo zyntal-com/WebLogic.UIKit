@@ -10,5 +10,9 @@ export function report(element, type, what, detail = {}) {
   const name = element.dataset.name || element.getAttribute('name') || element.id || type;
   const event = new CustomEvent(`wui:${type}`, { bubbles: true, cancelable: true, detail: { name, what, ...detail } });
   if (!element.dispatchEvent(event) || !element.dataset.to) return;
-  send(name, what, { to: element.dataset.to, each: true }).catch((error) => error?.name !== 'AbortError' && notify(error?.reason || t('notDone'), { tone: 'danger' }));
+  send(name, what, { to: element.dataset.to, each: true, refused: tell }).catch((error) => error?.name !== 'AbortError' && tell(error?.reason || t('notDone')));
+}
+/** Many presses can be refused for one reason: it is said once while it is still shown. */
+function tell(message) {
+  if (![...document.querySelectorAll('.wui-toast.wui-danger > div')].some((one) => one.textContent === message)) notify(message, { tone: 'danger' });
 }

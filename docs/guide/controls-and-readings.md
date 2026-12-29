@@ -311,7 +311,7 @@ A wheel without an end, on a number field.
 |---|---|
 | `data-unit` | Unit |
 
-`min`, `max` and `step` work as on any number field. **Events:** `input`, `change`, and `wui:turn` with `{ name, what: "right" | "left", value }` for each notch (15 degrees) turned by dragging or with the mouse wheel. With `data-to`, `{ "level": "right" }` is posted. **Live:** a number. **Keyboard:** arrows up and down, or type. The mouse wheel works once the knob has focus. **Without script:** a number field.
+`min`, `max` and `step` work as on any number field. **Events:** `input`, `change`, and `wui:turn` with `{ name, what: "right" | "left", value }` for each notch (15 degrees) turned by dragging or with the mouse wheel, and for each change by the arrow keys or typing. With `data-to`, `{ "level": "right" }` is posted. **Live:** a number. **Keyboard:** arrows up and down, or type. The mouse wheel works once the knob has focus. **Without script:** a number field.
 
 ### bars
 

@@ -81,6 +81,8 @@ original; zoom and pan.
 | See the original | hold `O`, or Space on the eye | hold the eye |
 | Reset one slider | | tap it twice |
 
+The bar over the picture (undo, zoom, save) is a toolbar: one stop for Tab, then the arrow keys, Home and End.
+
 ### Events
 
 `wui:editor` fires on the element when the visitor saves, with `{ blob, file, width, height, state }`. Call `preventDefault()` to handle it
@@ -141,8 +143,23 @@ public sealed class ProductSetup : IWebFormConfigurator<ProductForm>
 ```
 
 Register it with `web.ConfigureForm<ProductForm, ProductSetup>()`. The pictures go with the form and WebLogic checks them by the
-field's `[WebFile]` rules. Such a field does not send in parts, even with `InParts = true`, so the whole form has to fit the
-route's body limit. Set `data-max-files` to the field's `MaxFiles`.
+field's `[WebFile]` rules.
+
+With `[WebFile(InParts = true)]` (CL.WebLogic 5.2.35-preview or newer) each picture is sent in parts as soon as it is ready,
+exactly as for [other file fields](forms.md#large-files-in-parts): progress, pause, going on after a lost connection, the
+field's limits, and the form waits for what is on its way. A dropzone shows this on each picture; the pictures arrive in the
+order shown, and one that is edited is sent again. An editor lists the used picture under the field; with `data-open="dialog"`
+a window closed without "Use picture" sends what was chosen.
+If a picture is replaced by another while the form is waiting, the form is not sent by itself: the visitor is told to send it
+again, so it never leaves without the new picture. A field with `data-save` posts to that address instead.
+
+```csharp
+[WebFile(Extensions = ".jpg,.png", MaxFiles = 4, MaxBytes = 5_000_000, InParts = true)]
+public List<WebUploadedFile> Photos { get; set; } = [];
+```
+
+Without parts, the whole form has to fit the route's body limit, and `data-max-files` should be the field's `MaxFiles` (in
+parts WebLogic says it itself). The gallery's page "WebLogic forms" has both.
 
 ## The server
 

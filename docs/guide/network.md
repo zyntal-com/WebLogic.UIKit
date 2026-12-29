@@ -33,6 +33,9 @@ On the list:
 | `data-live` | Put in front of every live name |
 | `data-chosen` | `id` of the chosen entry |
 | `data-src` | Load the network from this address |
+| `data-states` | Values of your own, see [your own states](#your-own-states) |
+
+The icon of an entry stands in the middle of its square.
 
 On an entry:
 
@@ -53,6 +56,22 @@ A link inside an entry is offered under the map when the entry is chosen.
 **Live:** `ID.state` and `ID.load`, after the `data-live` prefix: `wui.live.set('shop.router.load', 80)`.
 **Keyboard:** Tab to the map, then arrows move between entries, Home and End, Enter or Space chooses, Escape lets go, `+` `-` `0` zoom and fit. In the list view, left and right close and open a branch.
 **Without script:** the nested list.
+
+### Your own states
+
+`up`, `slow` and `down` are known (`weak` and `warning` mean `slow`, and are said as "Slow"); anything else is "Unknown". Words
+of your own are written as for [`data-wui="state"`](controls-and-readings.md), `value:word:icon:tone`, with `;` between them:
+
+```html
+<ul data-wui="netmap" data-states="asleep:Asleep:away:neutral; weak:Weak signal:warning:warning" aria-label="Home">
+  <li data-id="hub" data-value="up">Hub<ul><li data-id="lamp" data-value="asleep">Lamp</li></ul></li>
+</ul>
+```
+
+The tone decides how the entry and its cable are drawn: `success` as up, `warning` as slow, `danger` as down, `neutral` or
+`info` as unknown. Word, icon and tone may be left out. The word is said on the entry, under the map (counted by word), and
+to screen readers; a value of your own is also taken live and from data (`"state": "asleep"`). In `wui:choose`, `state` stays
+one of `up`, `slow`, `down` and `unknown`, and `word` is added for a value of your own.
 
 ### From data
 

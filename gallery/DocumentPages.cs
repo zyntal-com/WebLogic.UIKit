@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using CL.WebLogic.Results;
@@ -64,6 +65,17 @@ public static partial class DocumentPages
 
         builder.MapPage("/documents/handbook.md", (_, _) => ValueTask.FromResult<WebResult>(
             WebResult.Bytes(Encoding.UTF8.GetBytes(Handbook), "text/markdown; charset=utf-8"))).AllowAnonymous();
+
+        // The binder has already run WebLogic's sanitiser over the HTML: what comes back is safe to show as it is, and
+        // once more as text so that one can see what was kept.
+        builder.MapPage("/documents/story", async (r, ct) =>
+        {
+            var sent = await r.Forms.BindAsync<StoryForm>(ct);
+            if (!sent.IsValid) return sent.Invalid("Please check the text.", "templates/documents", model(r));
+            var story = sent.Model.Story ?? "";
+            return FormResult.Success("Saved.", commands: WebCommand.Replace("#story-result",
+                $"<div id=\"story-result\" class=\"wui-stack\"><h3>What the server keeps</h3><div>{story}</div><pre><code>{WebUtility.HtmlEncode(story)}</code></pre></div>"));
+        }, "POST").AllowAnonymous().WithBodyLimit(32_768);
 
         builder.MapPage("/documents/sign", async (r, ct) =>
         {

@@ -42,7 +42,17 @@ Each tab is a link to the `id` of its section.
 
 **Without the script** they are ordinary links and all sections are shown.
 
-For tabs that load other pages, leave out `data-wui` and write `aria-current="page"` on the current link.
+For tabs that load other pages, write `aria-current="page"` on the current link:
+
+```html
+<nav class="wui-tabs wui-tabs-line" data-wui="tabs" aria-label="Order">
+  <a class="wui-tab" href="/order/details">Details</a>
+  <a class="wui-tab" href="/order/history" aria-current="page">History</a>
+</nav>
+```
+
+They stay ordinary links. With `data-wui="tabs"`, a row too long for its place brings the current tab into view (the row
+moves, the page does not), and an edge where it goes on fades. Without `data-wui` the row only scrolls.
 
 ## Navbar
 
@@ -73,6 +83,8 @@ To hide the links behind a button on narrow screens (below 48rem), put the list 
 ```
 
 On wide screens the links are always shown and the button is hidden.
+
+A [page menu](menus.md#long-bars) (`data-wui="nav"`) with lists has its own "More": `data-more`.
 
 ## Links that fit
 

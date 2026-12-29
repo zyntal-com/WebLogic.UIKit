@@ -101,6 +101,8 @@ The look is chosen with `data-look`:
 | `data-look` | the top `<ul>` | The look, see above |
 | `data-narrow` | the top `<ul>` | What to do below 48rem wide. By default `bar`, `mega`, `fly`, `rail` and `drill` become `drill` behind one "menu" button, and `side` stays `side`. Set another look name, or `off` to keep the wide look |
 | `aria-current="page"` | a link | The current page. In `side` the way to it opens by itself |
+| `data-more` | the top `<ul>` | `bar` and `mega` only: keep one line, see [long bars](#long-bars) |
+| `data-wui-keep` | a top `<li>` | With `data-more`: this entry never moves |
 | `data-src`, `data-panel` | an entry | See below |
 | `aria-label` | the top `<ul>` | Names the button shown on a narrow screen |
 
@@ -108,9 +110,32 @@ The look is chosen with `data-look`:
 
 **Keyboard.** Tab reaches the entries. In `bar` and `mega` the top row moves with Left and Right, and Down opens. In the standing looks Up and Down move, Right opens and Left goes back. Escape closes one level, Home and End jump, and a letter jumps to an entry.
 
+**Closed lists.** A list that is not open stays hidden, in every look and also in a `wui-navbar`.
+
 **Mouse.** Pointing at an entry opens it after a short moment, except in `side` and `drill`, where you click.
 
 **Without the script** all the lists are simply there, one inside the other.
+
+## Long bars
+
+A bar with more entries than there is room for wraps onto more lines. With `data-more` it stays on one, and what has no room
+moves into a last entry, "More", with its lists, and comes back when there is room:
+
+```html
+<nav class="wui-navbar" aria-label="Main">
+  <a class="wui-brand" href="/">Harbour</a>
+  <ul class="wui-nav" data-wui="nav" data-look="bar" data-more>
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a><ul><li><a href="/shop/tables">Tables</a></li></ul></li>
+    <li><a href="/orders">Orders</a></li>
+    <li data-wui-keep><a href="/help">Help</a></li>
+  </ul>
+</nav>
+```
+
+Entries go from the end; the first one stays, and so does every `<li data-wui-keep>`. If even those do not fit, the bar takes a
+second line. An element of your own around the list, inside a flex line, needs `min-width: 0` to be allowed to shrink.
+`data-more="Other"` changes the word. On a narrow screen the menu slides as usual, with everything in it.
 
 ## Groups
 
@@ -359,7 +384,7 @@ As a menu, on a button. The list is fetched when it is opened:
 | `data-toast` | Also shows what arrives as a message |
 | `data-all` | A link at the bottom to all of them |
 
-An item is `{ "id", "title", "text", "icon", "tone", "href", "at", "read" }`. Tones are `success`, `info`, `warning` and `danger`.
+An item is `{ "id", "title", "text", "icon", "tone", "href", "at", "read" }`. Tones are `success`, `info`, `warning` and `danger`. A message shows one icon, its `icon` (`info` when it has none).
 
 ```csharp
 builder.MapApi("/notes", (_, _) => ValueTask.FromResult<WebResult>(WebResult.Json(new

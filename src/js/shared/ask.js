@@ -16,9 +16,22 @@ export async function askServer(address, values, { signal, keep = 0, html = fals
   return data;
 }
 
-/** For pages without a server, such as a demo: answer(url) gives a Response for this path. */
+/** For pages without a server, such as a demo: answer(url, request) gives a Response for this path. */
 const ways = new Map();
 export const answerFor = (path, answer) => void ways.set(new URL(path, document.baseURI).pathname, answer);
+
+/** A change, POSTed as JSON to this site: through WebLogic's client, which carries its token, when the page has it. A refusal throws with `status` and `data`. */
+export async function sendChange(address, body, { signal } = {}) {
+  const url = new URL(address, document.baseURI);
+  if (url.origin !== location.origin && location.origin !== 'null') throw new Error('wui: changes go to this site only.');
+  const own = ways.get(url.pathname);
+  const http = !own && globalThis.WebLogic?.http;
+  if (http) return (await http.request(url.href, { method: 'POST', json: body, signal })).data;
+  const answer = await (own || fetch)(url, { method: 'POST', body: JSON.stringify(body), signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'WebLogic' } });
+  const data = await answer.json().catch(() => null);
+  if (!answer.ok) throw Object.assign(new Error(String(answer.status)), { status: answer.status, data });
+  return data;
+}
 
 /** Waits until nobody has typed for a moment; a newer call cancels the older one. */
 export function calm(run, ms = 350) {

@@ -8,7 +8,10 @@
  * On an entry: data-id, data-kind (internet, router, switch, wifi, server, disk, desktop, laptop, phone, printer, till, camera, tv …),
  *   data-icon, data-note (a second line, such as the address), data-value="up | slow | down", data-load="0…100",
  *   data-also="id id" (a second cable), data-folded. A link inside an entry is offered under the map when the entry is chosen.
- * Live: "ID.state" and "ID.load" (percent, null for unknown). Events: "wui:choose" { id, name, state, load, path }, id null for none.
+ * data-states="asleep:Asleep:away:neutral; weak:Weak:warning:warning" (value:word:icon:tone, as data-wui="state") gives values of
+ *   your own: the tone decides how it is drawn (success as up, warning as slow, danger as down, neutral or info as unknown).
+ * Live: "ID.state" and "ID.load" (percent, null for unknown). Events: "wui:choose" { id, name, state, load, path }, id null for none;
+ *   with a value of your own, its word as well.
  * From data: <div data-wui="netmap" data-src="/network.json">, a <script type="application/json"> inside, or a "wui:data" event
  *   with detail { nodes: [{ id, name, kind, icon, note, state, load, root }], links: [{ from, to, load, state }] }.
  */
@@ -23,6 +26,10 @@ const KINDS = { internet: 'globe', router: 'router', switch: 'switch', wifi: 'wi
 const STATES = { up: ['netUp', 'check', 'success'], slow: ['netSlow', 'warning', 'warning'], down: ['netDown', 'close', 'danger'], unknown: ['unknown', 'info', 'neutral'] };
 const SAME = { up: 'up', true: 'up', on: 'up', online: 'up', ok: 'up', 1: 'up', slow: 'slow', warning: 'slow', weak: 'slow', down: 'down', false: 'down', off: 'down', offline: 'down', 0: 'down' };
 const stateOf = (value) => (value === undefined || value === '' ? '' : SAME[String(value).toLowerCase()] || 'unknown');
+const TONES = { success: 'up', warning: 'slow', danger: 'down', neutral: 'unknown', info: 'unknown' };
+/** The page's own values: "value:word:icon:tone; ...". Word, icon and tone may be left out. */
+const ownStates = (text) => new Map(String(text || '').split(';').map((one) => one.split(':').map((part) => part.trim())).filter(([value]) => value)
+  .map(([value, word = value, icon = '', tone = '']) => [value.toLowerCase(), { word: word || value, icon, tone: Object.hasOwn(TONES, tone) ? tone : '' }]));
 const loadOf = (value) => (value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? null : Math.min(100, Math.max(0, Number(value))));
 const DOTS = 22.1; // one dot and the space after it, as in _map.scss
 const LEAST = 0.76; // smaller than this, names are no longer comfortable: then it becomes a list
@@ -140,7 +147,7 @@ export function start(element) {
       node.trunk = wire();
       node.trunk.box.classList.add('trunk');
     }
-    node.state = stateOf(live.get(`${name}${id}.state`) ?? item.dataset.value);
+    ({ state: node.state, own: node.custom } = valueOf(live.get(`${name}${id}.state`) ?? item.dataset.value));
     node.load = loadOf(live.get(`${name}${id}.load`) ?? item.dataset.load);
     return node;
   }
@@ -191,15 +198,29 @@ export function start(element) {
   }
 
   // ── One node's state and load ──
+  /** What a value means: one of the four states the map draws, and the page's own words for it when it has them. */
+  function valueOf(value) {
+    const own = (value !== undefined && value !== '' && ownStates(settings.states).get(String(value).toLowerCase())) || null;
+    const state = own?.tone ? TONES[own.tone] : stateOf(value);
+    return { state, own };
+  }
+  /** Word, icon, tone and state of a node, or null when it says nothing. */
+  function shownAs(node) {
+    if (!node.state) return null;
+    const [word, icon, tone] = STATES[node.state];
+    const own = node.custom;
+    return { state: node.state, word: own ? own.word : t(word), icon: own?.icon || icon, tone: own?.tone || tone, own: Boolean(own) };
+  }
   function paint(node) {
-    const [word, icon, tone] = STATES[node.state] || [];
-    node.card.classList.remove(...Object.values(STATES).map((one) => `wui-${one[2]}`));
+    const shown = shownAs(node);
+    const tone = shown?.tone;
+    node.card.classList.remove(...Object.keys(TONES).map((one) => `wui-${one}`));
     if (tone && node.state !== 'up') node.card.classList.add(`wui-${tone}`);
     if (node.state) node.card.dataset.state = node.state;
     else delete node.card.dataset.state;
     // A quiet network stays quiet: "up" is only written where there is no second line, the others always.
-    node.word.className = word ? (node.state !== 'up' || !node.note.textContent ? `wui-icon-${icon}` : 'wui-sr') : '';
-    node.word.textContent = word ? t(word) : '';
+    node.word.className = shown ? (node.state !== 'up' || shown.own || !node.note.textContent ? `wui-icon-${shown.icon}` : 'wui-sr') : '';
+    node.word.textContent = shown?.word || '';
     if (node.wire) {
       const { box: g } = node.wire;
       g.dataset.state = node.state;
@@ -237,29 +258,38 @@ export function start(element) {
   // ── Words under the map ──
   const rate = h('span', { class: 'wui-map-rate' });
   const below = (node) => node.all.reduce((sum, kid) => [...sum, kid, ...below(kid)], []);
+  /** By word, up first and unknown last: [{ state, word, icon, tone, own, sum }]. */
   function count(list_) {
-    const sums = { up: 0, slow: 0, down: 0, unknown: 0 };
-    for (const node of list_) if (node.state) sums[node.state]++;
-    return Object.entries(sums).filter(([, sum]) => sum > 0);
+    const sums = new Map();
+    for (const node of list_) {
+      const shown = shownAs(node);
+      if (!shown) continue;
+      const key = JSON.stringify([shown.state, shown.word]);
+      if (!sums.has(key)) sums.set(key, { ...shown, sum: 0 });
+      sums.get(key).sum++;
+    }
+    const order = Object.keys(STATES);
+    return [...sums.values()].sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
   }
-  const toned = (state, words) => h('span', { class: `wui-map-count wui-${STATES[state][2]} wui-icon-${STATES[state][1]}` }, words);
+  const toned = (shown, words) => h('span', { class: `wui-map-count wui-${shown.tone} wui-icon-${shown.icon}` }, words);
   function summary() {
     for (const node of nodes.values()) {
       if (!node.fold) continue;
-      const bad = node.folded ? count(below(node)).filter(([state]) => state === 'down' || state === 'slow') : [];
-      const [worst] = bad.at(-1) || [];
-      node.fold.className = `wui-map-fold${worst ? ` wui-${STATES[worst][2]} wui-icon-${STATES[worst][1]}` : ''}${node.folded ? '' : ' wui-icon-minus'}`;
+      const bad = node.folded ? count(below(node)).filter(({ state }) => state === 'down' || state === 'slow') : [];
+      const worst = bad.at(-1);
+      node.fold.className = `wui-map-fold${worst ? ` wui-${worst.tone} wui-icon-${worst.icon}` : ''}${node.folded ? '' : ' wui-icon-minus'}`;
       node.fold.textContent = node.folded ? `+${below(node).length}` : '';
       node.fold.setAttribute('aria-expanded', String(!node.folded));
-      node.fold.setAttribute('aria-label', [`${t(node.folded ? 'unfold' : 'fold')}: ${node.name}`, `${below(node).length} ${t('netDevices')}`, ...bad.map(([state, sum]) => `${sum} ${t(STATES[state][0])}`)].join(', '));
+      node.fold.setAttribute('aria-label', [`${t(node.folded ? 'unfold' : 'fold')}: ${node.name}`, `${below(node).length} ${t('netDevices')}`, ...bad.map(({ sum, word }) => `${sum} ${word}`)].join(', '));
     }
     if (!chosen) {
-      said.replaceChildren(...count([...nodes.values()]).map(([state, sum]) => toned(state, `${sum} ${t(STATES[state][0]).toLocaleLowerCase()}`)));
+      // The page's own words are written as the page wrote them.
+      said.replaceChildren(...count([...nodes.values()]).map((one) => toned(one, `${one.sum} ${one.own ? one.word : one.word.toLocaleLowerCase()}`)));
       return;
     }
     said.replaceChildren(
       h('span', { class: 'wui-map-path' }, way(chosen).map((node, i, all) => h(i === all.length - 1 ? 'strong' : 'span', {}, node.name))),
-      chosen.state && toned(chosen.state, t(STATES[chosen.state][0])), ...[chosen.item.dataset.note && h('span', {}, chosen.item.dataset.note), rate, chosen.link?.href && h('a', { href: chosen.link.href, target: chosen.link.target || null, rel: chosen.link.rel || null }, t('openIt'))].filter(Boolean));
+      chosen.state && toned(shownAs(chosen), shownAs(chosen).word), ...[chosen.item.dataset.note && h('span', {}, chosen.item.dataset.note), rate, chosen.link?.href && h('a', { href: chosen.link.href, target: chosen.link.target || null, rel: chosen.link.rel || null }, t('openIt'))].filter(Boolean));
     said.querySelectorAll(':scope > :empty:not(.wui-map-rate)').forEach((one) => one.remove());
     sayRate();
   }
@@ -271,12 +301,12 @@ export function start(element) {
   let news = new Map();
   let newsTimer = 0;
   function tell(node) {
-    news.set(node, node.state);
+    news.set(node, shownAs(node)?.word || t('unknown'));
     newsTimer ||= setTimeout(() => {
       newsTimer = 0;
       const list_ = [...news].filter(([one]) => nodes.get(one.id) === one);
       news = new Map();
-      told.textContent = list_.length > 3 ? count(nodes.values()).map(([state, sum]) => `${sum} ${t(STATES[state][0])}`).join(', ') : list_.map(([one]) => `${one.name}: ${t(STATES[one.state]?.[0] || 'unknown')}`).join(', ');
+      told.textContent = list_.length > 3 ? count(nodes.values()).map(({ sum, word }) => `${sum} ${word}`).join(', ') : list_.map(([one, word]) => `${one.name}: ${word}`).join(', ');
     }, 2500);
   }
 
@@ -313,7 +343,7 @@ export function start(element) {
     if (node) reveal(node);
     if (before === node) return;
     if (node) told.textContent = way(node).map((one) => one.name).join(', ');
-    element.dispatchEvent(new CustomEvent('wui:choose', { bubbles: true, detail: node ? { id: node.id, name: node.name, state: node.state, load: node.load, path: way(node).map((one) => one.id) } : { id: null, path: [] } }));
+    element.dispatchEvent(new CustomEvent('wui:choose', { bubbles: true, detail: node ? { id: node.id, name: node.name, state: node.state, ...(node.custom && { word: node.custom.word }), load: node.load, path: way(node).map((one) => one.id) } : { id: null, path: [] } }));
   }
   const drawWay = () => halo.setAttribute('d', way(chosen).filter((node) => node.now?.length > 2).map((node) => path(node.now.slice(2))).join(''));
 
@@ -667,9 +697,10 @@ export function start(element) {
       if (node === chosen) sayRate();
       return;
     }
-    const state = stateOf(value ?? 'unknown');
-    if (state === node.state) return;
+    const { state, own } = valueOf(value ?? 'unknown');
+    if (state === node.state && own?.word === node.custom?.word && own?.icon === node.custom?.icon && own?.tone === node.custom?.tone) return;
     node.state = state;
+    node.custom = own;
     paint(node);
     tell(node);
     counting ||= requestAnimationFrame(() => {
@@ -727,12 +758,13 @@ export function start(element) {
   const asked = new MutationObserver((changes) => {
     if (changes.some((one) => one.attributeName === 'data-src')) load();
     if (changes.some((one) => one.attributeName === 'data-chosen')) choose(nodes.get(settings.chosen) || null);
+    if (changes.some((one) => one.attributeName === 'data-states')) build();
     if (changes.some((one) => ['data-way', 'data-look'].includes(one.attributeName))) {
       choice = null;
       arrange(true);
     }
   });
-  asked.observe(element, { attributes: true, attributeFilter: ['data-src', 'data-way', 'data-look', 'data-chosen'] });
+  asked.observe(element, { attributes: true, attributeFilter: ['data-src', 'data-way', 'data-look', 'data-chosen', 'data-states'] });
 
   // Another width, a tab that opens, or a theme with other sizes: laid out again, once.
   let last = '';

@@ -10,10 +10,14 @@
  * data-max-files="8" sets how many; data-type and data-quality as for data-wui="editor". "Edit" opens that editor, and
  * editing again goes on from the chosen original. The first picture is marked as the main one (data-main="off" for none).
  *
+ * A WebLogic field with [WebFile(InParts = true)] sends each picture in parts as soon as it is ready, as data-wui="files"
+ * does: progress, pausing, going on after a lost connection, and the field's limits.
+ *
  * Events: "wui:dropzone" { files } after every change, "wui:sent" { files } when data-save has taken them.
  */
 import { h } from '../shared/dom.js';
 import { notify } from '../shared/notify.js';
+import { inParts, partsUploads } from '../shared/parts.js';
 import { encode, loadPicture, renamed, resized, seeThrough, square } from '../shared/photo.js';
 import { t } from '../shared/text.js';
 import { classes } from '../shared/wrap.js';
@@ -28,7 +32,8 @@ export function start(input) {
   const on = (target, type, handler, more = {}) => target.addEventListener(type, handler, { signal: stop.signal, ...more });
   const { save } = input.dataset;
   const name = input.name || 'pictures';
-  const most = input.multiple || input.dataset.maxFiles ? Number(input.dataset.maxFiles) || Infinity : 1;
+  // data-wl-max-files is the field's own limit, written by WebLogic with uploads in parts.
+  const most = Math.min(input.multiple || input.dataset.maxFiles ? Number(input.dataset.maxFiles) || Infinity : 1, Number(input.dataset.wlMaxFiles) || Infinity);
   const side = Math.min(4096, Math.max(64, Number(input.dataset.max) || 2400));
   const forced = /^image\/(jpeg|png|webp)$/.test(input.dataset.type) ? input.dataset.type : '';
   const quality = Math.min(1, Math.max(0.3, Number(input.dataset.quality) || 0.86));
@@ -57,9 +62,40 @@ export function start(input) {
   const tabindex = input.getAttribute('tabindex');
   input.tabIndex = -1; // the button beside it does the same
   const say = (value) => { status.textContent = value; };
+  // A field WebLogic wants in parts sends each picture as soon as it is ready; data-save has its own request.
+  const parts = !save && inParts(input) ? partsUploads(input, {
+    say,
+    removed: (upload) => {
+      items = items.filter((item) => item.upload !== upload);
+      changed();
+    },
+    reset: () => clearAll()
+  }) : null;
+
+  /** Sends what the picture now is; what was sent of it before is forgotten. */
+  function upload(item) {
+    item.upload?.cancel({ quiet: true });
+    item.upload = parts.add(item.file, ({ note, pauseButton, bar }) => {
+      const line = h('div', { class: 'wui-dropzone-sending' }, note, pauseButton, bar);
+      item.row.append(line);
+      return line;
+    });
+  }
+  /** Taken out: its upload goes with it, and a form that was waiting for it may go. */
+  function forget(gone) {
+    for (const item of gone) item.upload?.cancel({ quiet: true });
+    parts?.ready();
+  }
+  function clearAll() {
+    const gone = items;
+    items = [];
+    changed();
+    forget(gone);
+  }
 
   /** The field itself holds what will be sent, in order. */
   function hold() {
+    if (parts) return void (input.value = ''); // the pictures are on the server, or on their way: tickets go with the form
     const holder = new DataTransfer();
     for (const item of items) holder.items.add(item.file);
     input.files = holder.files;
@@ -129,7 +165,11 @@ export function start(input) {
   async function add(files) {
     const found = pictures(files);
     if (found.length < [...files].length) notify(t('fileType'), { tone: 'warning' });
-    if (most === 1 && found.length) items = [];
+    if (most === 1 && found.length && items.length) {
+      parts?.replacing(); // the new one is not ready yet, so a waiting form must not go
+      for (const item of items) item.upload?.cancel({ quiet: true });
+      items = [];
+    }
     const room = most - items.length;
     if (found.length > room) notify(`${t('fileCount')} ${most}`, { tone: 'warning' });
     const fresh = found.slice(0, Math.max(0, room)).map(row);
@@ -147,7 +187,7 @@ export function start(input) {
         const scale = item.original.type === 'image/gif' ? 1 : Math.min(1, side / Math.max(canvas.width, canvas.height));
         facts(item, Math.round(canvas.width * scale), Math.round(canvas.height * scale));
         const limit = Number(input.dataset.wlMaxBytes);
-        if (limit && item.file.size > limit) throw new Error(`${t('fileSize')} ${bytes(limit)}`);
+        if (!parts && limit && item.file.size > limit) throw new Error(`${t('fileSize')} ${bytes(limit)}`);
       } catch (error) {
         items = items.filter((one) => one !== item);
         notify(`${item.original.name}: ${error.message.startsWith(t('fileSize')) ? error.message : word('unreadable')}`, { tone: 'danger' });
@@ -155,6 +195,7 @@ export function start(input) {
       item.row.removeAttribute('aria-busy');
       adding--;
       if (stop.signal.aborted) return;
+      if (parts && items.includes(item)) upload(item);
       changed();
     }
     say(`${fresh.length} ${word('added')}`);
@@ -174,12 +215,12 @@ export function start(input) {
     const at = items.indexOf(item);
     items = items.filter((one) => one !== item);
     changed();
+    forget([item]);
     (items[Math.min(at, items.length - 1)]?.row ?? choose).focus();
     say(`${t('remove')}: ${item.original.name}`);
   }
   function empty() {
-    items = [];
-    changed();
+    clearAll();
     choose.focus();
   }
   async function edit(item) {
@@ -188,6 +229,7 @@ export function start(input) {
     if (!result || !items.includes(item)) return;
     item.file = result.file;
     item.state = result.state;
+    if (parts) upload(item);
     facts(item, result.width, result.height);
     createImageBitmap(result.blob).then((picture) => {
       thumb(item, picture);
@@ -328,11 +370,13 @@ export function start(input) {
     }, 100);
     stop.signal.addEventListener('abort', () => clearInterval(wait));
   }, { capture: true });
-  if (input.form) on(input.form, 'reset', () => setTimeout(() => { items = []; changed(); }));
+  // In parts the uploads hear the reset, and know one that follows a save from somebody's own.
+  if (input.form && !parts) on(input.form, 'reset', () => setTimeout(clearAll));
   draw();
 
   return () => {
     stop.abort();
+    parts?.destroy();
     undo();
     if (tabindex === null) input.removeAttribute('tabindex');
     else input.setAttribute('tabindex', tabindex);

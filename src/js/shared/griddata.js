@@ -11,6 +11,18 @@ export function get(record, path) {
   return path.split('.').reduce((at, part) => (at !== null && typeof at === 'object' && Object.hasOwn(at, part) ? at[part] : undefined), record);
 }
 
+/** A copy of the record with "a.b" set; the parts on the way are copied too. */
+export function put(record, path, value) {
+  const parts = Object.hasOwn(record, path) ? [path] : path.split('.');
+  if (parts.some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))) return record;
+  const copy = (one) => (Array.isArray(one) ? [...one] : { ...one });
+  const made = copy(record);
+  let at = made;
+  for (const part of parts.slice(0, -1)) at = at[part] = copy(at[part] ?? {});
+  at[parts.at(-1)] = value;
+  return made;
+}
+
 /** A value as words, whatever it is: an object in a cell must not stop the whole table. */
 export const plain = (value) => (value !== null && typeof value === 'object' ? JSON.stringify(value) : String(value ?? ''));
 
@@ -117,14 +129,24 @@ export function store(read, words) {
       return true;
     },
     forget,
-    /** The items that match, in order. sort is [{ column, desc }]. */
-    view(query, sort) {
+    /** Puts an item before the one with this key, or last; one that is there already moves. */
+    place(item, before) {
+      const list = items.filter((one) => one !== item && one.key !== item.key);
+      const at = before === null || before === undefined ? -1 : list.findIndex((one) => one.key === before);
+      list.splice(at < 0 ? list.length : at, 0, item);
+      items = list;
+      number_();
+      forget();
+    },
+    /** The items that match, in order. sort is [{ column, desc }]; every test must say yes. */
+    view(query, sort, tests = []) {
       const words_ = query.toLocaleLowerCase(language()).split(/\s+/).filter(Boolean);
       let list = items;
       if (words_.length) {
         const text = searchText();
         list = items.filter((item) => words_.every((word) => text[item.at].includes(word)));
       }
+      if (tests.length) list = list.filter((item) => tests.every((passes) => passes(item)));
       if (!sort.length) return list;
       const keys = sort.map(({ column, desc }) => [rank(column), desc ? -1 : 1]);
       return (list === items ? [...list] : list).sort((a, b) => {

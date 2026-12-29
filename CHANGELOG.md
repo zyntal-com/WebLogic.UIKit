@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.3.2 (preview)
+
+- **Drag lists inside each other:** only the innermost list takes a press, and lists inside the moving item are never
+  a target.
+- **Menus:** closed lists of a bar menu stay hidden; `data-more` puts entries that do not fit a navbar under "More"; a
+  bar menu in a navbar on a narrow screen opens on a line of its own.
+- **Link tabs** (`data-wui="tabs"`): the current tab is brought into view and a cut edge fades.
+- **Saved fields:** text and number fields show and say that they saved. A send that got no answer says so in the
+  kit's own words.
+- **Copy** works over plain HTTP too.
+- **Fixed:** one icon on a bell message, centred network map icons, and `data-count="inside"` keeps a filter's count
+  within its field.
+- **New, opt-in:** 24-hour clock times in charts and elsewhere, and a map's own words and tones for its states.
+- **Drag:** `wui:dropfailed` tells the page that a refused item has gone back.
+- **Guide:** after a form is sent, its answers are no longer written back into the browser.
+- **Data grid, columns:** a filter per column (`data-filter`: text, number range, date range, choices), columns that
+  can be shown, hidden, moved, pinned and widened, totals in the foot, CSV and JSON export, copy, print, and saved views
+  shared by link (`data-views`). A server grid gets filters as `f.<column>`.
+- **Data grid, rows:** editing in the cell or in a window with add, delete and undo (`data-edit`), server validation
+  shown at the field, row details, grouping with sums, tree rows, and dragging rows into order.
+- **Gallery:** two new pages for the grid, with their own server code.
+- **Charts, zoom and pan** (`data-zoom`): Ctrl or Cmd and the wheel, pinch, drag, keys and buttons; `range()`, `zoom()`,
+  `wui:range` and `detail()` let a site fetch finer rows. A wheel alone still scrolls the page.
+- **Charts, shared crosshair:** charts with one `data-sync` name point at the same place.
+- **Charts, very many points:** 100,000 points draw in a fraction of a second, keeping every peak; the data table stops
+  at 1,000 rows and says so.
+- **Rich text editor** (`data-wui="richtext"`): WebLogic's HTML fields get it by themselves. It keeps to what WebLogic's
+  sanitiser keeps, runs under strict CSP with Trusted Types, and leaves text it cannot keep as HTML source.
+- **Uploads in parts:** the drop zone and the image editor send `InParts` fields in parts too.
+- **Toolbars:** one stop for Tab, then arrow keys, Home and End.
+- **Forms:** `wui-ok` and `wui-bad` are read with their field, floating tips have an arrow, and the guide says which
+  controls a WebLogic field can use.
+- **Headings:** `h2` to `h4` get smaller on narrow screens.
+- **Gallery:** WebLogic forms with kit controls, and a booking with its own endpoints.
+- **Knob:** the arrow keys and typing send `wui:turn` and the `data-to` value, as dragging and the wheel do.
+- **Rolling number:** it rolls when a script changes its text; text that is not one number stays as written.
+- **Uploads:** choosing a file again while it waits to retry keeps what has already arrived.
+- **Instant save:** a refusal of a press that a newer one replaced is shown, without putting the control back.
+- **Docs:** the component list no longer names built features as missing.
+
 ## 0.3.1 (preview)
 
 Needs CL.WebLogic 5.2.35-preview or newer. With 5.2.37-preview the stylesheet and script also go out compressed and the

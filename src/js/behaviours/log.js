@@ -8,6 +8,7 @@
  * No line is lost however many come between two frames. Levels: debug, info, warning, error, and the names and numbers other
  * systems use for them. data-rows="14" is its height in lines. Fast lines are not read out; the list is there to be read.
  */
+import { copyText } from '../shared/clipboard.js';
 import { h } from '../shared/dom.js';
 import * as live from '../shared/live.js';
 import { notify } from '../shared/notify.js';
@@ -242,7 +243,7 @@ export function start(element) {
   on(copy, 'click', async () => {
     const text = lines.filter((line) => !line.row.hidden).map((line) => [line.time.toISOString(), line.level.toUpperCase(), line.from, line.text].filter(Boolean).join('  ')).join('\n');
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       notify(t('copied'), { tone: 'success', duration: 2500 });
     } catch {
       notify(t('notCopied'), { tone: 'warning' });

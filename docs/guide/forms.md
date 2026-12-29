@@ -182,9 +182,51 @@ A row of choices, stars and colours. All are radio buttons, so arrow keys work a
 | `wui-warning`, `wui-info` on a field, with `<p class="wui-note wui-warning">` | A state of your own |
 | `wui-input-plain`, `wui-input-ghost`, `wui-float-up` | Read-only as plain text, no frame, a floating label that stays up |
 
-Valid in the browser is not valid on the server: the server's `wui-error` and `aria-invalid` always win. The `wui-ok` and
-`wui-bad` texts are not tied to the field with `aria-describedby`; the browser's own invalid state is what a screen reader
-hears at the field. For several columns use the [grid](layout.md).
+Valid in the browser is not valid on the server: the server's `wui-error` and `aria-invalid` always win. While a `wui-ok` or
+`wui-bad` text is shown, the script adds it to the field's `aria-describedby`, so a screen reader says it with the field; when it
+is hidden it is taken out again. With `wui-tips` the message has an arrow to its field. For several columns use the
+[grid](layout.md).
+
+## Filters applied by the server
+
+A search field and selects whose choice belongs in the address need nothing from the kit: CL.WebLogic's `data-wl-filter` on a
+`method="get"` form (in a CL.WebLogic newer than 5.2.37-preview) loads the page again on submit and when a select changes. See
+"Filters applied by the server" in CL.WebLogic's client guide. A `data-wui="pick"` around such a select works, and keeps the
+focus; with `multiple`, each tick loads at once, so give several choices checkboxes and a button instead. For a list filtered in
+the browser, without the server, see [`data-wui="filter"`](small-things.md).
+
+```html
+<form method="get" action="/devices" data-wl-filter>
+  <input class="wui-input" type="search" name="q" aria-label="Search">
+  <div class="wui-pick" data-wui="pick"><select name="room" aria-label="Room"><option value="">All rooms</option></select></div>
+  <button class="wui-button" type="submit">Show</button>
+</form>
+```
+
+## The kit's controls on WebLogic form fields
+
+A form field gets a control of the kit by an attribute, set where the form is configured:
+
+```csharp
+public sealed class AccountSetup : IWebFormConfigurator<AccountForm>
+{
+    public void Configure(WebFormBuilder<AccountForm> form)
+    {
+        form.Field(x => x.Boxes).Attribute("data-wui", "counter");
+        form.Field(x => x.Password).Attribute("data-wui", "password").Attribute("data-strength", "").Attribute("data-min", "10");
+        form.Field(x => x.DoorCode).Attribute("data-wui", "keypad").Attribute("data-length", "4");
+    }
+}
+```
+
+Register it with `web.ConfigureForm<AccountForm, AccountSetup>()`. The field stays a real field, so WebLogic's checks, error
+messages and binding work as before. The gallery's page "WebLogic forms" has all three.
+
+| Control | Field | Note |
+|---|---|---|
+| `counter` | a number | Set the limits with `[Range]`. Also works with a prefix or suffix |
+| `password` | `[DataType(DataType.Password)]` | `data-strength`, `data-rules` and `data-min` work. The meter is a hint; check the length on the server |
+| `keypad` | a password or text field | Give `data-length`. **Not with a prefix or suffix** (`Affix`): the keys would stand in the field's row |
 
 ## Slider with its value: `range`
 
@@ -493,6 +535,8 @@ WebLogic writes these attributes on the field. You do not write them.
 | `data-wl-max-bytes`, `data-wl-max-total`, `data-wl-max-files` | Limits checked before sending |
 | `data-wl-max-width`, `data-wl-max-height` | Picture size limit |
 
+A `[WebFile]` field made a [dropzone or a picture editor](editor.md#in-a-weblogic-form) sends in parts in the same way.
+
 The browser asks WebLogic itself; you write no endpoint:
 
 ```
@@ -553,6 +597,9 @@ public sealed record Hold(string Day, string Time);
 
 This example only shows the shapes. Your code must find the real free times, and must check again when the form is sent.
 Without WebLogic's client on the page, the hold is a `GET /slots/hold?day=…&time=…` that must answer with JSON.
+
+The gallery's page "WebLogic forms" has a booking with endpoints of its own (`gallery/Bookings.cs`): month, day, hold, and a
+form post that checks the time again.
 
 Events: `input` and `change` on the date and time fields. Keyboard: arrows move between days, Enter or Space chooses; arrows
 move between the times, Enter or Space takes one. Without the script: the two fields.

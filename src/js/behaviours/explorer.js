@@ -17,12 +17,14 @@
  * #key=/…; the id when not given), data-accept=".png,.pdf", data-max-bytes="2000000", data-preview="off".
  * Events: wui:open (cancelable, { path, file }), wui:folder ({ path }), wui:changed ({ action, … }).
  */
+import { copyText } from '../shared/clipboard.js';
 import { h, id } from '../shared/dom.js';
 import { askServer } from '../shared/ask.js';
 import { fromDisk } from '../shared/url.js';
 import * as live from '../shared/live.js';
 import { notify } from '../shared/notify.js';
 import { language, t } from '../shared/text.js';
+import { toolbar } from '../shared/toolbar.js';
 import { classes, svg } from '../shared/wrap.js';
 import { folderTree, goodName, join, lastOf, parentOf, tidy } from '../shared/foldertree.js';
 
@@ -179,6 +181,7 @@ export function start(element) {
   const parts = [bar, tools, selection, body, uploads, foot, status, menu, dialog, viewer];
   for (const part of parts) part.classList.add('wui-explorer-part');
   element.append(...parts);
+  const unrove = toolbar(selection);
 
   const announce = (text) => { status.textContent = ''; status.textContent = text; };
 
@@ -767,6 +770,8 @@ export function start(element) {
     xhr.onload = () => {
       let data = null;
       try { data = JSON.parse(xhr.responseText); } catch { /* no content */ }
+      // Not sent through WebLogic's client: it is told, so that a sign-in too old raises auth:reauthenticate here too.
+      if (xhr.status === 401) globalThis.WebLogic?.http?.refused?.({ status: xhr.status, header: (name) => xhr.getResponseHeader(name), url: url.href });
       if (xhr.status >= 200 && xhr.status < 300 && data?.ok !== false) resolve(data);
       else reject(Object.assign(new Error(data?.detail || data?.message || data?.title || t('notSent')), { status: xhr.status }));
     };
@@ -873,7 +878,7 @@ export function start(element) {
   on(menu, 'toggle', (event) => { if (event.newState === 'closed' && (menu.contains(document.activeElement) || document.activeElement === document.body) && !dialog.open && !viewer.open) focusActive(); });
   async function copy(text) {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       notify(t('copied'), { tone: 'success', duration: 2500 });
     } catch {
       notify(t('notCopied'), { tone: 'danger' });
@@ -1088,6 +1093,7 @@ export function start(element) {
 
   return () => {
     stop.abort();
+    unrove();
     asking?.abort();
     paneAbort?.abort();
     viewAbort?.abort();

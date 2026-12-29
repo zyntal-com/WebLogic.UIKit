@@ -1,5 +1,6 @@
 /** Charts with a way of their own: scatter and bubbles, heat, treemap, funnel. */
 import { svg } from '../shared/wrap.js';
+import { dotPath, MANY_DOTS } from './dense.js';
 import { numbers, numberText, valueText } from './scale.js';
 import { px, reduce, symbol } from './shapes.js';
 
@@ -7,8 +8,12 @@ import { px, reduce, symbol } from './shapes.js';
 export function scatter(chart, layers) {
   const { width, height, options, look } = chart;
   const all = chart.points.filter((point) => !chart.off.has(point.key));
-  const xs = numbers(...edges(all.map((point) => point.x)), Math.floor(width / 90));
-  const ys = numbers(...edges(all.map((point) => point.y)), Math.floor(height / 52));
+  // Zoomed in, x runs from one end of what is shown to the other, and y fits the points that are there.
+  const view = chart.window();
+  const inside = view?.zoomed ? all.filter((point) => point.x >= view.low && point.x <= view.high) : all;
+  const nice = numbers(...(view?.zoomed ? [view.low, view.high] : edges(all.map((point) => point.x))), Math.floor(width / 90));
+  const xs = view?.zoomed ? { ...nice, low: view.low, high: view.high, marks: nice.marks.filter((mark) => mark >= view.low && mark <= view.high) } : nice;
+  const ys = numbers(...edges((inside.length ? inside : all).map((point) => point.y)), Math.floor(height / 52));
   const [sayX, sayY] = [numberText(xs, options.unitX), numberText(ys, options.unit)];
   const left = Math.ceil(Math.max(...ys.marks.map((mark) => chart.measure(sayY(mark))))) + 10;
   const box = { left: look.rtl ? 18 : left, right: width - (look.rtl ? left : 18), top: 14, bottom: height - 26 };
@@ -26,33 +31,45 @@ export function scatter(chart, layers) {
   const largest = reduce(all.map((point) => point.size || 0), Math.max)[0] || 1;
   const radius = (point) => (bubbles ? Math.max(3, Math.sqrt((point.size || 0) / largest) * Math.min(34, width / 16)) : 5);
   // The large ones first, so that small ones lie on top and can be reached.
-  const order = [...all].sort((a, b) => (b.size || 0) - (a.size || 0));
-  order.forEach((point, i) => {
+  const order = bubbles ? [...inside].sort((a, b) => (b.size || 0) - (a.size || 0)) : inside;
+  const dense = !bubbles && order.length > MANY_DOTS;
+  const [atX, atY] = [new Float64Array(order.length), new Float64Array(order.length)];
+  order.forEach((point, i) => { atX[i] = X(point.x); atY[i] = Y(point.y); });
+  if (dense) {
+    const groups = new Map();
+    order.forEach((point, i) => (groups.get(point.slot) || groups.set(point.slot, []).get(point.slot)).push(i));
+    // The group with the fewest last, on top: it would be the first to disappear under the others.
+    for (const [slot, list] of [...groups].sort((a, b) => b[1].length - a[1].length)) layers.marks.append(svg('g', { class: `wui-c${slot} dense` }, svg('path', { d: dotPath(atX, atY, list), class: 'dots' })));
+  } else order.forEach((point, i) => {
     const grown = chart.progress(i / Math.max(1, order.length));
     const group = svg('g', { class: `wui-c${point.slot}${bubbles ? ' bubble' : ''}`, 'data-i': i });
     group.append(bubbles ? svg('circle', { cx: X(point.x), cy: Y(point.y), r: px(radius(point) * grown), class: 'dot' }) : symbol(options.points === 'each' ? point.slot - 1 : options.points || 'circle', X(point.x), Y(point.y), radius(point) * grown));
     layers.marks.append(group);
   });
-  const [wordX, wordY, wordS] = [valueText(all.map((p) => p.x), options.unitX), valueText(all.map((p) => p.y), options.unit), valueText(all.map((p) => p.size))];
+  let words; // made when somebody reads a point: it looks at every value
+  const say = () => (words ||= [valueText(all.map((p) => p.x), options.unitX), valueText(all.map((p) => p.y), options.unit), valueText(all.map((p) => p.size))]);
   const { x, y, size } = chart.columns;
   return {
     n: order.length, box,
+    unit: (part) => xs.low + part * (xs.high - xs.low),
     nearest: (px_, py) => {
       let [best, least] = [null, 34];
-      order.forEach((point, i) => {
-        const far = Math.hypot(X(point.x) - px_, Y(point.y) - py) - (bubbles ? radius(point) : 0);
+      for (let i = 0; i < order.length; i++) {
+        const [dx, dy] = [atX[i] - px_, atY[i] - py];
+        if (!bubbles && (dx > least || dx < -least || dy > least || dy < -least)) continue;
+        const far = Math.sqrt(dx * dx + dy * dy) - (bubbles ? radius(order[i]) : 0);
         if (far < least) [best, least] = [i, far];
-      });
+      }
       return best;
     },
     anchor: (i) => ({ x: X(order[i].x) + radius(order[i]), y: Y(order[i].y) }),
     hover: (i) => [svg('circle', { cx: X(order[i].x), cy: Y(order[i].y), r: radius(order[i]) + 3, class: 'ring' })],
     head: (i) => order[i].label || order[i].name || '',
-    rows: (i) => [{ slot: order[i].slot, name: x, text: wordX(order[i].x) }, { name: y, text: wordY(order[i].y) }, ...(size ? [{ name: size, text: wordS(order[i].size) }] : [])]
+    rows: (i) => [{ slot: order[i].slot, name: x, text: say()[0](order[i].x) }, { name: y, text: say()[1](order[i].y) }, ...(size ? [{ name: size, text: say()[2](order[i].size) }] : [])]
   };
 }
 /** Around the data with a little air; not forced to zero, as places have no length. */
-function edges(values) {
+export function edges(values) {
   const [low, high] = [reduce(values, Math.min)[0], reduce(values, Math.max)[0]];
   const air = (high - low) * 0.04 || 1;
   return [low >= 0 && low < (high - low) * 0.5 ? 0 : low - air, high + air];

@@ -1,0 +1,25 @@
+{layout:layouts/main}
+<div class="wui-stack">
+<div class="wui-page-head"><h1>WebLogic forms</h1></div>
+<p class="wui-muted">The kit's controls on the fields of a WebLogic form, pictures that are sent in parts, and a booking with endpoints of its own. These need a running site, so they are not in the one-file demo.</p>
+
+<h2>Controls on form fields</h2>
+<p class="wui-muted">Each field says which control it gets: <code>Attribute("data-wui", "counter")</code>.</p>
+<section class="wui-card" id="kf-fields"><div class="wui-card-body">{form:kit-fields action="/forms/fields"}</div></section>
+
+<h2>Pictures in parts</h2>
+<p class="wui-muted">Both fields are <code>[WebFile(InParts = true)]</code>: each picture is on its way as soon as it is ready, and the form sends its ticket.</p>
+<section class="wui-card" id="kf-pictures"><div class="wui-card-body">{form:kit-pictures action="/forms/pictures"}</div></section>
+
+<h2 id="kf-book-title">Booking</h2>
+<p class="wui-muted">The hours are made up, and 11:00 is always taken by somebody faster, to show what a refusal looks like.</p>
+<section class="wui-card"><div class="wui-card-body">
+  <form class="wui-stack" id="kf-book" method="post" action="/forms/book" data-wl-form="booking" data-wl-reset aria-labelledby="kf-book-title">{csrf}
+    <div data-wui="booking" data-src="/forms/slots" data-hold="/forms/slots/hold">
+      <div class="wui-field"><label class="wui-label" for="kf-day">Day</label><input class="wui-input" type="date" id="kf-day" name="day"></div>
+      <div class="wui-field"><label class="wui-label" for="kf-time">Time</label><input class="wui-input" type="time" id="kf-time" name="time"></div>
+    </div>
+    <div class="wui-actions"><button class="wui-button" type="submit">Book</button></div>
+  </form>
+</div></section>
+</div>

@@ -1,5 +1,5 @@
 /** "3 minutes ago" that stays true. One clock for all of them. */
-import { language } from './text.js';
+import { clock, language } from './text.js';
 
 const all = new Map();
 let timer = 0;
@@ -25,7 +25,7 @@ export function ago(node) {
         return;
       }
       node.dateTime = new Date(at).toISOString();
-      node.title = new Date(at).toLocaleString(language());
+      node.title = new Date(at).toLocaleString(language(), clock(node));
       all.set(node, at);
       node.textContent = words(at);
       timer ||= setInterval(tick, 5000);

@@ -27,8 +27,7 @@ const sizeOf = ([unit, n]) => (unit === 'month' ? 30.4 * DAY : unit === 'year' ?
 const hasClock = (values) => values.some((value) => { const d = new Date(value); return d.getHours() || d.getMinutes() || d.getSeconds(); });
 
 /** Marks on whole hours, days, months of the reader's own time; no hours when the data are whole days. */
-export function dates(values, count) {
-  const [low, high] = [values[0], values.at(-1)];
+export function dates(values, count, [low, high] = [values[0], values.at(-1)], clock = {}) {
   const steps = hasClock(values) ? STEPS : STEPS.filter((one) => sizeOf(one) >= DAY);
   const step = steps.find((one) => (high - low) / sizeOf(one) <= count) || STEPS.at(-1);
   const [unit, n] = step;
@@ -53,12 +52,12 @@ export function dates(values, count) {
     else at.setTime(at.getTime() + unit * n);
   }
   const format = unit === 'year' ? { year: 'numeric' } : unit === 'month' ? { month: 'short', ...(high - low > 330 * DAY && { year: '2-digit' }) } : unit === DAY ? { day: 'numeric', month: 'short' } : unit === SECOND ? { hour: '2-digit', minute: '2-digit', second: '2-digit' } : high - low >= DAY ? { weekday: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' };
-  const words = new Intl.DateTimeFormat(language(), format);
+  const words = new Intl.DateTimeFormat(language(), { ...format, ...clock });
   return { marks, text: (value) => words.format(value) };
 }
 
 /** Under bars and other places of their own: what tells these very dates apart, however far they lie from each other. */
-export function slotDates(values) {
+export function slotDates(values, clock = {}) {
   const all = values.map((value) => new Date(value));
   const same = (part) => all.every((one) => one[part]() === all[0][part]());
   const year = !same('getFullYear') && { year: '2-digit' };
@@ -69,15 +68,16 @@ export function slotDates(values) {
     format = { ...(!oneDay && { day: 'numeric', month: 'short', ...year }), hour: '2-digit', minute: '2-digit', ...(close && { second: '2-digit' }) };
   } else if (all.some((one) => one.getDate() !== 1)) format = { day: 'numeric', month: 'short', ...year };
   else format = year && all.every((one) => one.getMonth() === 0) ? { year: 'numeric' } : { month: 'short', ...year };
-  const words = new Intl.DateTimeFormat(language(), format);
+  const words = new Intl.DateTimeFormat(language(), { ...format, ...clock });
   return (value) => words.format(value);
 }
 
 /** A date as it is said in the tooltip: with a time only when the data has times. */
-export function wholeDate(values) {
+export function wholeDate(values, clock = {}) {
   const timed = hasClock(values);
   const quick = timed && values.length > 1 && values.at(-1) - values[0] < 6 * HOUR;
-  const words = new Intl.DateTimeFormat(language(), quick ? { hour: '2-digit', minute: '2-digit', second: '2-digit' } : timed ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' });
+  const format = quick ? { hour: '2-digit', minute: '2-digit', second: '2-digit' } : timed ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' };
+  const words = new Intl.DateTimeFormat(language(), { ...format, ...clock });
   return (value) => words.format(value);
 }
 
@@ -137,7 +137,7 @@ export function valueText(values, unit = '', { years = false } = {}) {
 }
 
 /** The values along x as people read them. */
-export const xWords = ({ kind, values }) => (kind === 'date' ? wholeDate(values) : kind === 'number' ? valueText(values, '', { years: likeYears(values) }) : String);
+export const xWords = ({ kind, values }, clock) => (kind === 'date' ? wholeDate(values, clock) : kind === 'number' ? valueText(values, '', { years: likeYears(values) }) : String);
 
 /** Tens, hundreds, thousands: every step is ten times the one before. Only for values above zero. */
 export function logs(values, { feet = false } = {}) {

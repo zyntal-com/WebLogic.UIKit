@@ -11,6 +11,8 @@
  * another, data-narrow="off" none. The current page (aria-current="page") opens the way to itself.
  * <li><strong>Shop</strong><ul>…</ul></li> is a group: a name over entries that are always there, at any level. data-fold on the
  * <strong> lets people fold it (data-fold="closed": from the start), kept in this browser when the menu has an id.
+ * data-more (or data-more="Other") on a bar or mega menu: what has no room on one line moves into a last entry, "More",
+ * from the end. The first entry stays, and every one with data-wui-keep on its <li>.
  * A <div> in an entry instead of a list is a panel with content of any kind, such as news with pictures; data-panel="/menu/news"
  * on the entry fetches it the first time it is opened. It is as wide as the menu, or data-size="small" as its button needs.
  * Without a script the lists are simply all there.
@@ -195,6 +197,74 @@ export function start(list) {
     opener(inner).focus({ preventScroll: true });
   }
 
+  // ── data-more: a bar on one line, the rest behind "More" ──
+  let over = null;
+  if (list.dataset.more !== undefined) {
+    const inner = h('ul', { id: id('submenu'), 'data-level': '2' });
+    const word = list.dataset.more || t('more');
+    const button = h('button', { type: 'button', class: 'wui-menu-entry wui-menu-opens', 'aria-controls': inner.id }, word);
+    const back = h('li', { class: 'wui-menu-back' }, h('button', { type: 'button', class: 'wui-menu-entry wui-icon-left', on: { click: () => out(inner) } }, word));
+    inner.append(back);
+    over = { item: h('li', { class: 'wui-menu-over' }, button, inner), inner, button, back, order: [] };
+  }
+  /** An entry that goes a level down takes its own lists with it. */
+  const deeper = (item, by) => item.querySelectorAll('[data-level]').forEach((one) => { one.dataset.level = Number(one.dataset.level) + by; });
+  function unspill() {
+    if (!over?.item.isConnected) return;
+    for (const item of [...over.inner.children]) if (item !== over.back) deeper(item, -1);
+    // Every one back where it was, also those around one that stayed; what the page has added since is not moved.
+    let next = over.item;
+    for (const item of over.order.toReversed()) {
+      if (item.parentNode === over.inner) list.insertBefore(item, next);
+      if (item.parentNode === list) next = item;
+    }
+    over.item.remove();
+  }
+  function spill() {
+    unspill();
+    list.classList.remove('wui-menubar-wraps');
+    if (over && (look === 'bar' || look === 'mega') && list.scrollWidth > list.clientWidth) {
+      over.order = [...list.children];
+      list.append(over.item);
+      dressLevel(over.inner); // closed, so that it takes no room while the rest is measured
+      const goes = [...list.children].filter((item, i) => i > 0 && item !== over.item && !item.hasAttribute('data-wui-keep')).reverse();
+      for (const item of goes) {
+        if (list.scrollWidth <= list.clientWidth) break;
+        over.back.after(item);
+        deeper(item, 1);
+      }
+      if (over.inner.children.length === 1) over.item.remove();
+      // What must stay does not fit in one line: it takes a second one instead of running off the screen.
+      if (list.scrollWidth > list.clientWidth) list.classList.add('wui-menubar-wraps');
+    }
+    list.querySelectorAll(LEVEL).forEach(dressLevel);
+  }
+  // The first entry never moves: its size tells of a theme or a size with other letters and paddings.
+  const sample = over && label(list.querySelector(':scope > li') ?? list);
+  // A parent that is only as wide as its content does not grow with the window, nor then does the list: all around it count.
+  const around = [];
+  for (let up = over && list.parentElement; up; up = up.parentElement) around.push(up);
+  const room = () => {
+    const style = getComputedStyle(list);
+    return [list, ...around].map((one) => one.clientWidth).concat(sample?.offsetWidth, sample?.offsetHeight, style.fontSize, style.fontFamily, look).join('|');
+  };
+  // Entries the page adds or takes away.
+  const changed = over && new MutationObserver(() => list.dataset.level && (look === 'bar' || look === 'mega') && refit(true));
+  /** Only when the room or the size of the entries changed. */
+  let measured = '';
+  function refit(anyway) {
+    if (room() === measured && !anyway) return;
+    const here = document.activeElement;
+    const had = list.contains(here);
+    closeAll();
+    spill();
+    measured = room(); // as it is now: what spilling itself made narrower is no news
+    changed.takeRecords(); // nor is what it moved
+    if (!had) return;
+    if (here.checkVisibility()) here.focus({ preventScroll: true });
+    else if (over.item.isConnected) over.button.focus({ preventScroll: true });
+  }
+
   // ── A narrow screen: one button in front of it all ──
   const toggle = h('button', { type: 'button', class: 'wui-button wui-line wui-icon-menu wui-menu-toggle', 'aria-expanded': 'false', on: { click: () => fold(list.dataset.folded === undefined) } }, name);
   list.before(toggle);
@@ -217,6 +287,7 @@ export function start(list) {
 
   function dress() {
     closeAll();
+    unspill();
     stop.abort();
     stop = new AbortController();
     const small = query.matches && narrow !== 'off';
@@ -226,6 +297,7 @@ export function start(list) {
     toggle.hidden = !small || wide === 'side' && narrow === 'side';
     fold(!toggle.hidden);
     list.querySelectorAll(LEVEL).forEach(dressLevel);
+    if (over) refit(true);
     if (look === 'rail') for (const item of list.querySelectorAll(':scope > li, :scope > li > .wui-menu-group > li')) if (!groupOf(item)) label(item)?.setAttribute('title', label(item).textContent.trim());
     listen();
     // Where we are now is open from the start, in the looks that stay open.
@@ -337,10 +409,18 @@ export function start(list) {
   // Another page without a reload may move aria-current.
   const moved = new MutationObserver(() => look === 'side' && dress());
   moved.observe(list, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+  const sized = over && new ResizeObserver(() => requestAnimationFrame(() => list.dataset.level && refit()));
+  if (sized) for (const one of [list, ...around]) sized.observe(one);
+  if (sample) sized.observe(sample);
+  changed?.observe(list, { childList: true });
+  if (over) document.fonts?.ready.then(() => list.isConnected && list.dataset.level && refit(true));
   return () => {
     query.removeEventListener('change', dress);
     moved.disconnect();
+    sized?.disconnect();
+    changed?.disconnect();
     closeAll();
+    unspill();
     stop.abort();
     list.querySelectorAll(LEVEL).forEach((inner) => {
       inner.removeAttribute('popover');

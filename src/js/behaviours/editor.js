@@ -14,15 +14,19 @@
  * saved (2400), data-type="image/webp | image/png | image/jpeg", data-quality (0.86), data-name the field name when posting.
  *
  * "wui:editor" { blob, file, width, height } fires on save and can be cancelled: then nothing is posted or put in the field.
+ * A WebLogic field with [WebFile(InParts = true)] sends the used picture in parts, as data-wui="files" does.
+ *
  * From script: const result = await wui.editor(file) resolves with { blob, file, width, height, state } or null.
  *
  * Keys, with the focus in the editor: Ctrl+Z and Ctrl+Y undo and redo, + - 0 zoom, hold O to see the original.
  * On the picture: arrows move the view, and with a drawing tool they move a point: Enter starts and ends a mark.
  */
 import { h, id, rove } from '../shared/dom.js';
+import { inParts, partsUploads } from '../shared/parts.js';
 import { encode, loadPicture, renamed, resized, safePicture, seeThrough, square } from '../shared/photo.js';
 import { LOOKS, fresh, frameSize, largest, mirrored, moved, overlay, pulled, render, round, tune, turned } from '../shared/retouch.js';
 import { notify } from '../shared/notify.js';
+import { toolbar } from '../shared/toolbar.js';
 import { language, t } from '../shared/text.js';
 import { classes } from '../shared/wrap.js';
 
@@ -638,6 +642,7 @@ function build(host) {
   on(root, 'keyup', (event) => event.key.toLowerCase() === 'o' && hold(false));
   on(rail, 'keydown', (event) => rove(event, tabs, { horizontal: true }) && choose(document.activeElement.dataset.tool));
 
+  const unrove = toolbar(bar);
   const resize = new ResizeObserver(() => { if (ready()) draw(); });
   resize.observe(stage);
 
@@ -686,6 +691,7 @@ function build(host) {
     destroy() {
       alive = false;
       stop.abort();
+      unrove();
       resize.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(sizeTimer);
@@ -764,6 +770,35 @@ export function start(element) {
   let kept = null; // the state of the last edit
   let fileName = String(address || '').split(/[?#]/)[0].split('/').pop();
 
+  // A field WebLogic wants in parts sends the picture as soon as it is used; data-save has its own request.
+  const list = h('ul', { class: 'wui-files', 'aria-label': element.labels?.[0]?.textContent.trim() });
+  const status = h('p', { class: 'wui-sr', role: 'status' });
+  let sent = null; // its upload
+  const parts = field && !save && inParts(element) ? partsUploads(element, {
+    say: (words) => { status.textContent = words; },
+    removed: (upload, how) => {
+      if (upload !== sent) return;
+      sent = null;
+      clear();
+      if (how === 'cancelled') element.focus();
+    },
+    reset: () => parts.empty()
+  }) : null;
+  /** Sends this picture in place of what was sent before. */
+  function send(file) {
+    sent?.cancel({ quiet: true });
+    sent = parts.add(file);
+    list.append(sent.row);
+    element.value = ''; // it goes in parts, not once more with the form
+  }
+  function clear() {
+    editor?.destroy();
+    editor = null;
+    chosen = kept = null;
+    element.value = '';
+    card.hidden = true;
+  }
+
   /** Tells the page, then sends or keeps the result. False: somebody said no. */
   async function take(result) {
     if (!element.dispatchEvent(new CustomEvent('wui:editor', { bubbles: true, cancelable: true, detail: result }))) return false;
@@ -771,7 +806,8 @@ export function start(element) {
       await post(save, name, result.file);
       notify(word('saved'), { tone: 'success' });
     }
-    if (field) {
+    if (parts) send(result.file);
+    else if (field) {
       const holder = new DataTransfer();
       if (!save) holder.items.add(result.file);
       element.files = holder.files; // without data-save the edited picture goes with the form
@@ -810,7 +846,11 @@ export function start(element) {
     const source = chosen || address;
     const { label } = options();
     const result = await openEditor(source, { ...options(), title: label, near: element, name: fileName, state: kept, signal: stop.signal, saveLabel: save ? t('layoutSave') : word('use') });
-    if (!result) return;
+    if (!result) {
+      // Closed without using it: what was chosen goes along as it is, as it would without parts.
+      if (parts && chosen && !kept && !sent && !stop.signal.aborted) send(chosen);
+      return;
+    }
     take(result).catch((error) => notify(error?.problem?.detail || t('notDone'), { tone: 'danger' }));
   }
 
@@ -859,9 +899,16 @@ export function start(element) {
     undo.push(classes(element, 'wui-input', 'wui-file', 'wui-editor-field'));
     element.after(card);
     made.push(card);
+    if (parts) {
+      card.after(list, status);
+      made.push(list, status);
+    }
     element.addEventListener('change', () => {
       const [file] = element.files;
       if (!file) return;
+      parts?.replacing(); // the new one is not here yet, so a waiting form must not go
+      sent?.cancel({ quiet: true });
+      sent = null;
       chosen = file;
       kept = null;
       fileName = file.name;
@@ -916,6 +963,7 @@ export function start(element) {
 
   return () => {
     stop.abort();
+    parts?.destroy();
     editor?.destroy();
     made.forEach((node) => node.remove());
     undo.forEach((run) => run());

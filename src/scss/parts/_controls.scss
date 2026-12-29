@@ -673,6 +673,35 @@
     mask: url("icons/check.svg") center / contain no-repeat;
   }
 
+  // A field that is written in cannot wear that tick: it is drawn in its background, two strokes at its end.
+  :is(textarea, input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="tel"], [type="url"], [type="search"], [type="password"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]))[data-wui-state="done"] {
+    --wui-tick-in: 0rem;
+
+    outline: 2px solid var(--wui-success);
+    outline-offset: 1px;
+    padding-inline-end: calc(2rem + var(--wui-tick-in));
+    background-image:
+      linear-gradient(45deg, transparent 38%, var(--wui-success) 38% 62%, transparent 62%),
+      linear-gradient(-45deg, transparent 42%, var(--wui-success) 42% 58%, transparent 58%);
+    background-repeat: no-repeat;
+    background-position:
+      right calc(1.15rem + var(--wui-tick-in)) top calc(50% + 0.175rem),
+      right calc(0.5rem + var(--wui-tick-in)) top 50%;
+    background-size: 0.35rem 0.35rem, 0.7rem 0.7rem;
+
+    // Clear of the number field's arrows.
+    &[type="number"] {
+      --wui-tick-in: 1.25rem;
+    }
+
+    // The same shape from the left: the short stroke still comes first.
+    &:dir(rtl) {
+      background-position:
+        left calc(0.5rem + var(--wui-tick-in)) top calc(50% + 0.175rem),
+        left calc(0.8rem + var(--wui-tick-in)) top 50%;
+    }
+  }
+
   [data-wui-state="failed"]:not(.wui-button) {
     outline: 2px solid var(--wui-danger);
     outline-offset: 1px;

@@ -84,7 +84,8 @@ export function start(element) {
     const target = element.dataset.target && document.querySelector(element.dataset.target);
     if (target) target.append(meter);
     else if (apart) element.append(meter);
-    else holder.after(meter);
+    // In a group with a unit beside the field the meter goes under the group, not into its row.
+    else (holder.parentElement.classList.contains('wui-group') ? holder.parentElement : holder).after(meter);
     input.addEventListener('input', draw, { signal: stop.signal });
   }
   let checklist = null;

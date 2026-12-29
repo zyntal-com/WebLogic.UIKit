@@ -130,12 +130,26 @@
       inset-block-start: 100%;
       inset-inline-start: 0;
       max-width: 100%;
-      margin: 2px 0 0;
+      margin: 7px 0 0;
       padding: space(1) space(2);
       border: 1px solid currentcolor;
       border-radius: var(--wui-round-small);
       background: var(--wui-raised);
       box-shadow: var(--wui-pop);
+
+      // The arrow to its field: a corner of the box's own edge. Drawn with real sides, so it points up in any direction.
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block-end: calc(100% - 4px);
+        inset-inline-start: space(3);
+        width: 7px;
+        height: 7px;
+        border-top: 1px solid currentcolor;
+        border-left: 1px solid currentcolor;
+        background: var(--wui-raised);
+        rotate: 45deg;
+      }
     }
   }
 

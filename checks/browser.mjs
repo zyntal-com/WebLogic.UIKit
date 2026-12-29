@@ -5,13 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((path) => path && existsSync(path));
+// A desktop with a mouse, said out loud: headless Chrome takes the pointer from the machine, and a Linux
+// server has none. (A page opened with touch: true is still a touch screen.)
+const MOUSE = '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2';
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** apart: pages that are open at the same time get profiles of their own (for checks that run side by side). */
 export async function launch({ apart = false } = {}) {
   if (!CHROME) throw new Error('No Chrome or Edge found; set CHROME_PATH.'); // a missing browser is a failure, not a pass
   const profile = mkdtempSync(join(tmpdir(), 'wui-'));
-  const process_ = spawn(CHROME, ['--headless=new', '--mute-audio', '--hide-scrollbars', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
+  const process_ = spawn(CHROME, ['--headless=new', '--mute-audio', '--hide-scrollbars', '--disable-gpu', MOUSE, '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(50);
   await sleep(100);
@@ -69,7 +72,8 @@ export async function launch({ apart = false } = {}) {
         complaints, js, call,
         async open(url) {
           await call('Page.navigate', { url });
-          if (script) await page.until("location.href !== 'about:blank' && document.readyState === 'complete' && !!window.wui");
+          // Loading is not what is checked here: the large pages take many seconds on a small machine without a graphics card.
+          if (script) await page.until("location.href !== 'about:blank' && document.readyState === 'complete' && !!window.wui", 60000);
           await sleep(script ? 150 : 700);
         },
         /** Is the browser's own calendar icon drawn? It sits in the field's closed inner tree, which a page can't see. */

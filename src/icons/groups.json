@@ -26,7 +26,13 @@
   "home": "house start",
   "login": "sign in enter",
   "logout": "sign out leave",
-  "link": ""
+  "link": "",
+  "unlink": "remove link break",
+  "indent": "push in nest",
+  "outdent": "pull out",
+  "subscript": "lower index",
+  "superscript": "raised exponent",
+  "unformat": "clear formatting plain"
  },
  "Doing things": {
   "plus": "",

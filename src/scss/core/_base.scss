@@ -49,9 +49,16 @@
     }
   }
 
-  // On a narrow screen the largest heading gives way, so that its longest word still has a line to itself.
+  // On a narrow screen the large headings give way, so that their longest words still have a line to themselves.
   .wui :where(h1, .wui-h1) {
     font-size: min(calc(1em * pow(var(--wui-ratio), 3.5)), 10.5vw);
+  }
+
+  // The same for the levels below, each a step smaller than the one above at any width.
+  @each $level, $more in (2: 2.2vw, 3: 1.2vw, 4: 0.3vw) {
+    .wui :where(h#{$level}, .wui-h#{$level}) {
+      font-size: min(calc(1em * pow(var(--wui-ratio), #{4.5 - $level})), calc(1em + #{$more}));
+    }
   }
 
   .wui :where(p, ul, ol, dl, pre, blockquote) {

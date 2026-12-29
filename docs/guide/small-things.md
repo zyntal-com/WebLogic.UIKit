@@ -27,7 +27,8 @@ A handle that has to be pushed to the other end. With the keyboard or a screen r
 ```
 
 `data-from` takes the value of a field, or the text of any other element. Put `data-wui="copy"` around several elements with
-`data-text` and a press on one copies that one.
+`data-text` and a press on one copies that one. It works over plain HTTP too, such as a device on the home network, where
+browsers give no clipboard: the kit then uses the browser's older copy command.
 
 ## Tooltip
 
@@ -43,7 +44,8 @@ Our own tooltip in place of the browser's, also for the keyboard; Escape closes 
 <strong data-wui="tally" data-decimals="1" data-unit=" kW" data-wui-live="solar">1.8 kW</strong>
 ```
 
-Rolls to the new value whenever the text changes.
+Rolls to the new value whenever the text changes. Text a script writes counts when it is one number, written as the page's
+language writes it (`lang` on `<html>`), with nothing beside it but the `data-unit`; anything else stays as written.
 
 ## Carousel
 
@@ -92,4 +94,12 @@ Press one box and pull over the others to do the same to them. Each changed box 
 
 Shows the entries that have every typed word in their text or `data-words`. `data-items="selector"` when the entries are not the
 direct children; an element with `data-filter-group` is hidden when none of its entries is left. Escape empties the field.
-It searches what is on the page; for long lists search on the server.
+It searches what is on the page; for long lists search on the server, see
+[filters applied by the server](forms.md#filters-applied-by-the-server).
+
+How many entries are left stands after the field, or after its `wui-adorn` or `wui-group`, and is read out. In a grid that is a
+cell of its own; `data-count="inside"` on a field in a `wui-adorn` puts the count inside the frame of the field instead:
+
+```html
+<span class="wui-adorn"><input class="wui-input" type="search" aria-label="Search" data-wui="filter" data-of="list" data-count="inside"></span>
+```

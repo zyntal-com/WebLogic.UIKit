@@ -10,6 +10,7 @@
  * Until the server has answered, the item cannot be pulled again: only then is it known where it is.
  * Choices: data-accepts="order file" (kinds), data-max="5", data-copy (the first list keeps its item), data-zone (takes the
  * item without keeping it, such as a bin), data-handle=".grip" (only this part pulls), data-locked (nothing leaves).
+ * Lists may stand in the items of other lists: a press is taken by the innermost one, and an item never goes into a list inside itself.
  * Keyboard: Space picks up, arrows move, Space or Enter lets go, Escape puts back.
  */
 import { h } from '../shared/dom.js';
@@ -30,6 +31,7 @@ const say = (text) => {
 const nameOf = (item) => item.getAttribute('aria-label') || item.textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
 
 function takes(list, item, from) {
+  if (item.contains(list)) return false;
   if (list === from) return true;
   if ((list.dataset.group || '') !== (from.dataset.group || '')) return false;
   const kinds = list.dataset.accepts?.split(' ');
@@ -142,6 +144,8 @@ class Pull {
     } catch (error) {
       if (error?.name === 'AbortError') return;
       this.back();
+      // The item is back where it was: whatever the page worked out from 'wui:drop' can be worked out again.
+      to.dispatchEvent(new CustomEvent('wui:dropfailed', { bubbles: true, detail: { ...detail, item, error } }));
       notify(error?.problem?.detail || error?.problem?.title || error?.data?.message || t('notMoved'), { tone: 'danger' });
     } finally {
       delete item.dataset.saving;
@@ -194,7 +198,7 @@ function byPointer(list, item, event) {
   /** Puts the item where the hand is now. */
   function settle() {
     ghost.style.setProperty('transform', `translate(${x - ghost.offset[0]}px, ${y - ghost.offset[1]}px) rotate(1.5deg)`);
-    const over = document.elementsFromPoint(x, y).map((one) => one.closest?.('[data-wui="drag"]')).find((one) => one && lists.has(one) && !ghost.contains(one));
+    const over = document.elementsFromPoint(x, y).map((one) => one.closest?.('[data-wui="drag"]')).find((one) => one && lists.has(one) && !ghost.contains(one) && !item.contains(one));
     lists.forEach((one) => { if (one !== over) delete one.dataset.over; });
     if (over && takes(over, item, list)) {
       over.dataset.over = '';
@@ -300,10 +304,12 @@ export function start(list) {
   const itemOf = (target) => items(list).find((item) => item.contains(target));
   on('pointerdown', (event) => {
     const item = itemOf(event.target);
-    if (!item || event.button !== 0 || keys || item.dataset.saving !== undefined || list.dataset.locked !== undefined) return;
+    // A list around the one that has already taken this press leaves it be.
+    if (event.wuiDrag || !item || event.button !== 0 || keys || item.dataset.saving !== undefined || list.dataset.locked !== undefined) return;
     const { handle } = list.dataset;
     if (handle ? !event.target.closest(handle) : event.target.closest('button, input, select, textarea, [contenteditable]')) return;
     if (event.pointerType === 'mouse' && !handle && event.target.closest('a')) event.preventDefault();
+    event.wuiDrag = true;
     byPointer(list, item, event);
   });
   on('dragstart', (event) => event.preventDefault()); // the browser's own pulling of links and pictures

@@ -26,7 +26,7 @@ _disableAffix: true
 | `<input type="range" data-wui="dial">` | Dials, faders, shutters, keypads and other controls that follow live values |
 | `<figure data-wui="editor">`, a list of pictures, `data-wui="explorer"` | A picture editor, galleries, sliders and albums; a file browser, players, a recorder, signature, QR and bar codes |
 | Data, or a table | About twenty kinds of live charts, network maps, switch fronts, logs |
-| One class or attribute | 16 themes, five sizes, 758 icons, colour by value, window animations |
+| One class or attribute | 16 themes, five sizes, 764 icons, colour by value, window animations |
 
 ## Start here
 
@@ -36,5 +36,5 @@ _disableAffix: true
 - [Whole pages](guide/README.md#whole-pages): ten dashboards and 25 pages for reading, people and a shop.
 - [Live demo](https://zyntal-com.github.io/WebLogic.UIKit/demo/index.html): point at an example and press **Copy code**.
 
-It is an early preview (0.3.1): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
+It is an early preview (0.3.2): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
 Needs [CL.WebLogic](https://zyntal-com.github.io/CL.WebLogic2/) 5.2.35-preview or newer.

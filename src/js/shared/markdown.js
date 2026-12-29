@@ -5,6 +5,7 @@
  * rules, links, images, bold, italic and struck text. Footnotes, reference links and HTML are not read.
  * prefix starts the ids of headings, top is the level "#" becomes (1), images "any" also loads pictures from other sites.
  */
+import { copyText } from './clipboard.js';
 import { h } from './dom.js';
 import { t } from './text.js';
 
@@ -230,7 +231,7 @@ function copyButton(code) {
   const button = h('button', { type: 'button', class: 'wui-md-copy wui-tool wui-icon-copy', 'aria-label': t('mdCopy') });
   button.addEventListener('click', async () => {
     let done = true;
-    await navigator.clipboard.writeText(code).catch(() => { done = false; });
+    await copyText(code).catch(() => { done = false; });
     button.classList.toggle('wui-icon-check', done);
     button.classList.toggle('wui-icon-copy', !done);
     button.setAttribute('aria-label', t(done ? 'copied' : 'notCopied'));
@@ -313,7 +314,7 @@ const fits = (head, under, options) => head === under && head <= COLUMNS && head
 
 function codeBlock(code, kind, options) {
   const pre = h('pre', { tabindex: '0' }, h('code', { 'data-language': /^[\w+#-]{1,20}$/.test(kind) ? kind : null }, code));
-  return h('div', { class: 'wui-md-code' }, pre, navigator.clipboard && options.copy !== false ? copyButton(code) : null);
+  return h('div', { class: 'wui-md-code' }, pre, options.copy !== false ? copyButton(code) : null);
 }
 
 function list(lines, i, out, options, depth) {

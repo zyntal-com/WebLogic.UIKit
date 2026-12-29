@@ -8,19 +8,85 @@ const orders = Array.from({ length: 1248 }, (_, n) => ({
 }));
 const sortable = ['id', 'customer', 'city', 'status', 'amount', 'date'];
 
+// The column filters: words, "from..to", or choices with commas.
+function passes(value, filter, name) {
+  if (!filter) return true;
+  if (name === 'status') return filter.split(',').includes(value);
+  if (name === 'customer' || name === 'city') return value.toLocaleLowerCase().includes(filter.toLocaleLowerCase());
+  const [from, to] = filter.split('..');
+  const read = name === 'date' ? String : Number;
+  return (!from || read(value) >= read(from)) && (!to || read(value) <= read(to));
+}
+
 function find(query) {
   const words = (query.get('q') || '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const sort = (query.get('sort') || '').split(',').map((part) => [part.replace(/^-/, ''), part.startsWith('-') ? -1 : 1]).filter(([name]) => sortable.includes(name));
-  const list = orders.filter((o) => words.every((word) => `${o.id} ${o.customer} ${o.city} ${o.status}`.toLocaleLowerCase().includes(word)))
+  const list = orders.filter((o) => words.every((word) => `${o.id} ${o.customer} ${o.city} ${o.status}`.toLocaleLowerCase().includes(word)) && sortable.every((name) => passes(o[name], query.get(`f.${name}`), name)))
     .sort((a, b) => sort.reduce((found, [name, way]) => found || way * (typeof a[name] === 'number' ? a[name] - b[name] : a[name].localeCompare(b[name])), 0) || b.id - a.id);
   const pageSize = Math.min(100, Math.max(1, Number(query.get('size')) || 25));
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
   const page = Math.min(totalPages, Math.max(1, Number(query.get('page')) || 1));
-  return { items: list.slice((page - 1) * pageSize, page * pageSize), pagination: { page, pageSize, totalItems: list.length, totalPages } };
+  return { items: list.slice((page - 1) * pageSize, page * pageSize), pagination: { page, pageSize, totalItems: list.length, totalPages }, totals: { amount: list.reduce((sum, o) => sum + o.amount, 0) } };
 }
 
 const later = (body, type) => new Promise((resolve) => setTimeout(() => resolve(new Response(body, { headers: { 'Content-Type': type } })), 250));
 wui.answerFor('/grid/orders', (url) => later(JSON.stringify(find(url.searchParams)), 'application/json'));
+
+// The editable stock of "Editing, groups and trees": the same questions and answers as the gallery's Stock.cs.
+const stock = ['Oak stool', 'Signal lamp', 'Manila rope', 'Long table', 'Deck chair', 'Lantern', 'Sisal rope', 'Side table', 'Rocking chair', 'Desk lamp', 'Anchor line', 'Work bench']
+  .map((name, n) => ({ id: n + 1, name, category: ['chairs', 'lamps', 'rope', 'tables'][n % 4], price: 120 + ((n * 137) % 900) + 0.5, quantity: 3 + ((n * 7) % 40) }));
+const deleted = new Map();
+let next = 100;
+const json = (body, status = 200) => Promise.resolve(new Response(body === null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
+const sums = (list) => ({ price: list.reduce((sum, i) => sum + i.price, 0), quantity: list.reduce((sum, i) => sum + i.quantity, 0) });
+wui.answerFor('/grid/stock', (url) => {
+  const query = url.searchParams;
+  const words = (query.get('q') || '').toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const group = query.get('group') === 'category' ? 'category' : '';
+  const sort = (query.get('sort') || '').split(',').filter(Boolean).map((part) => [part.replace(/^-/, ''), part.startsWith('-') ? -1 : 1]);
+  if (group) sort.unshift(sort.find(([name]) => name === group) ?? [group, 1]);
+  const found = stock.filter((i) => words.every((word) => `${i.name} ${i.category}`.toLocaleLowerCase().includes(word)) && ['name', 'category', 'price', 'quantity'].every((name) => {
+    const filter = query.get(`f.${name}`);
+    if (!filter) return true;
+    if (name === 'name') return i.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase());
+    if (name === 'category') return filter.split(',').includes(i.category);
+    const [from, to] = filter.split('..');
+    return (!from || i[name] >= Number(from)) && (!to || i[name] <= Number(to));
+  })).sort((a, b) => sort.reduce((way, [name, turn]) => way || turn * (typeof a[name] === 'number' ? a[name] - b[name] : String(a[name]).localeCompare(String(b[name]))), 0) || b.id - a.id);
+  const pageSize = Math.min(100, Math.max(1, Number(query.get('size')) || 25));
+  const page = Math.min(Math.max(1, Math.ceil(found.length / pageSize)), Math.max(1, Number(query.get('page')) || 1));
+  const groups = group ? Object.fromEntries(['chairs', 'lamps', 'rope', 'tables'].map((name) => [name, found.filter((i) => i.category === name)]).map(([name, list]) => [name, { count: list.length, totals: sums(list) }])) : null;
+  return json({ items: found.slice((page - 1) * pageSize, page * pageSize), pagination: { page, pageSize, totalItems: found.length }, totals: sums(found), groups });
+});
+wui.answerFor('/grid/stock/save', (url, request) => {
+  const { action, key, values = {}, was } = JSON.parse(request.body);
+  const at = stock.findIndex((i) => String(i.id) === key);
+  if (action === 'delete' && at >= 0) {
+    deleted.set(key, stock.splice(at, 1)[0]);
+    return json(null, 204);
+  }
+  if (action === 'restore' && deleted.has(key)) {
+    const item = deleted.get(key);
+    deleted.delete(key);
+    stock.push(item);
+    return json({ item });
+  }
+  if (action !== 'create' && !(action === 'update' && at >= 0)) return json({ detail: 'The row is not there any more.' }, 404);
+  if (action === 'update' && was && Object.entries(was).some(([field, value]) => stock[at][field] !== value)) return json({ detail: 'Somebody else changed this row first.', item: stock[at] }, 409);
+  const item = { ...(action === 'create' ? { id: next + 1, name: '', category: '', price: 0, quantity: 0 } : stock[at]), ...values };
+  const errors = {};
+  if (typeof item.name !== 'string' || !item.name || item.name.length > 60) errors.name = ['A name of 1 to 60 characters is needed.'];
+  else if (stock.some((i) => i.id !== item.id && i.name.toLocaleLowerCase() === item.name.toLocaleLowerCase())) errors.name = ['There is already an item with this name.'];
+  if (!['chairs', 'lamps', 'rope', 'tables'].includes(item.category)) errors.category = ['Choose a category.'];
+  if (!(item.price >= 1 && item.price <= 100000)) errors.price = ['The price is between 1 and 100,000.'];
+  if (!(Number.isInteger(item.quantity) && item.quantity >= 0 && item.quantity <= 9999)) errors.quantity = ['A whole number from 0 to 9999.'];
+  if (Object.keys(errors).length) return json({ errors }, 400);
+  if (action === 'create') {
+    next++;
+    stock.push(item);
+  } else stock[at] = item;
+  return json({ item });
+});
 
 // Rows as HTML, as the server's template writes them.
 const safe = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');

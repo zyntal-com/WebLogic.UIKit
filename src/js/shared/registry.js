@@ -48,6 +48,7 @@ const LOAD = {
   tally: () => import('../behaviours/tally.js'),
   tile: () => import('../behaviours/tile.js'),
   tip: () => import('../behaviours/tip.js'),
+  toolbar: () => import('../behaviours/toolbar.js'),
   unlock: () => import('../behaviours/unlock.js'),
   widget: () => import('../behaviours/widget.js'),
   hue: () => import('../behaviours/dial.js'),
@@ -111,8 +112,13 @@ const LOAD = {
   signature: () => import('../behaviours/signature.js'),
   player: () => import('../behaviours/player.js'),
   recorder: () => import('../behaviours/recorder.js'),
-  grid: () => import('../behaviours/grid.js')
+  grid: () => import('../behaviours/grid.js'),
+  richtext: () => import('../behaviours/richtext.js')
 };
+/** Elements that get a behaviour without asking for it with data-wui; data-wui="none" (or another name) says otherwise. */
+const RICH = 'textarea[data-wl-richtext]';
+const BAR = '.wui-toolbar';
+const nameFor = (element) => element.dataset.wui ?? (element.matches(RICH) ? 'richtext' : element.matches(BAR) ? 'toolbar' : undefined);
 const own = new Map();
 /** element -> { name, stop } ; stop is null while its file is loading. */
 const live = new Map();
@@ -128,7 +134,7 @@ export async function load(name) {
 }
 
 async function begin(element) {
-  const name = element.dataset.wui;
+  const name = nameFor(element);
   if (!name || name === 'none' || live.has(element)) return;
   const entry = { name, stop: null };
   live.set(element, entry);
@@ -162,8 +168,8 @@ function end(element) {
 }
 
 export function scan(root) {
-  if (root.dataset?.wui) begin(root);
-  root.querySelectorAll?.('[data-wui]').forEach(begin);
+  if (root.dataset) begin(root);
+  root.querySelectorAll?.(`[data-wui], ${RICH}, ${BAR}`).forEach(begin);
 }
 
 /** After code has changed values or attributes itself: every behaviour in root draws again. */
@@ -186,7 +192,7 @@ export function start(root) {
     for (const change of changes) {
       // An updater that changes elements in place: the element is the same, its behaviour is not.
       if (change.type === 'attributes') {
-        if (live.get(change.target)?.name !== change.target.dataset.wui) {
+        if (live.get(change.target)?.name !== nameFor(change.target)) {
           end(change.target);
           added.add(change.target);
         }
@@ -199,6 +205,6 @@ export function start(root) {
     if (removed) for (const element of [...live.keys()]) if (!element.isConnected) end(element);
     added.forEach((node) => node.isConnected && scan(node));
   });
-  observer.observe(root.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-wui'] });
+  observer.observe(root.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-wui', 'data-wl-richtext'] });
   scan(root);
 }

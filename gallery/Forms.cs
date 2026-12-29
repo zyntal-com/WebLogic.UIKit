@@ -70,6 +70,14 @@ public sealed class OrderLine
     public int Quantity { get; set; } = 5;
 }
 
+/// <summary>Rich text: [DataType(DataType.Html)] writes a textarea with data-wl-richtext, which the kit makes an editor.</summary>
+[WebForm(Id = "story", SubmitLabel = "Save the text")]
+public sealed class StoryForm
+{
+    [Required, DataType(DataType.Html), StringLength(4000), WebField(Label = "Product story", Help = "Shown on the product's page")]
+    public string? Story { get; set; }
+}
+
 /// <summary>Three steps.</summary>
 [WebForm(Id = "setup", SubmitLabel = "Finish")]
 public sealed class SetupForm

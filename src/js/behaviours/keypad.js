@@ -62,7 +62,8 @@ export function start(element) {
   const on = (type, handler) => input.addEventListener(type, handler, { signal: stop.signal });
   on('input', draw);
   on('wui:done', () => setTimeout(empty, 600));
-  on('wui:failed', () => {
+  on('wui:failed', (event) => {
+    if (event.detail.replaced) return; // an earlier code: what is typed since stays
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) dots.animate([0, -8, 8, -5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 300 });
     empty();
   });

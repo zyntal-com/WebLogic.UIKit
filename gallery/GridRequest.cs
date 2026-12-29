@@ -7,7 +7,7 @@ namespace Gallery;
 public sealed record GridSort(string Column, bool Descending);
 
 /// <summary>
-/// What a data grid (data-mode="server" or "html") asks for: ?page=2&amp;size=25&amp;sort=amount,-date&amp;q=lund.
+/// What a data grid (data-mode="server" or "html") asks for: ?page=2&amp;size=25&amp;sort=amount,-date&amp;q=lund&amp;f.amount=100..500.
 /// Everything in it comes from the browser, so nothing is trusted: a sort name that is not on the list is left out, and the
 /// numbers are kept inside their limits. Copy this file into your own site.
 /// </summary>
@@ -20,9 +20,11 @@ public sealed class GridRequest
     public const int MaxSort = 4;
 
     private readonly int _maxSize;
+    private readonly Func<string, string?> _query;
 
-    private GridRequest(int page, int size, int maxSize, IReadOnlyList<GridSort> sort, string search)
+    private GridRequest(Func<string, string?> query, int page, int size, int maxSize, IReadOnlyList<GridSort> sort, string search)
     {
+        _query = query;
         Page = page;
         Size = size;
         _maxSize = maxSize;
@@ -62,7 +64,43 @@ public sealed class GridRequest
         }
         // A database may refuse a zero byte or another control character; nobody searches for one.
         var search = string.Concat((request.GetQuery("q") ?? "").Select(c => char.IsControl(c) ? ' ' : c)).Trim();
-        return new GridRequest(WebPagination.ParsePage(request), size, maxSize, sort, Cut(search));
+        return new GridRequest(request.GetQuery, WebPagination.ParsePage(request), size, maxSize, sort, Cut(search));
+    }
+
+    /// <summary>The column the rows are grouped by (&amp;group=name), if it is one of <paramref name="allowed"/>; the server sorts by it first.</summary>
+    public string? Group(IReadOnlyList<string> allowed) => allowed.FirstOrDefault(column => column == _query("group"));
+
+    // A column filter is f.name=... . Ask only for names you list yourself; what cannot be read is no filter.
+
+    /// <summary>The words the column must contain, or null.</summary>
+    public string? Text(string column) =>
+        Cut(string.Concat(Filter(column).Select(c => char.IsControl(c) ? ' ' : c)).Trim()) is { Length: > 0 } text ? text : null;
+
+    /// <summary>The asked choices that are among <paramref name="allowed"/>, or null.</summary>
+    public IReadOnlySet<string>? Choices(string column, IReadOnlyList<string> allowed)
+    {
+        var chosen = Filter(column).Split(',').Where(allowed.Contains).ToHashSet(StringComparer.Ordinal);
+        return chosen.Count > 0 ? chosen : null;
+    }
+
+    /// <summary>A range "100..500", "100.." or "..500", ends included, or null.</summary>
+    public (decimal? From, decimal? To)? Numbers(string column) => Range<decimal>(column, text =>
+        decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : null);
+
+    /// <summary>A range of days "2026-01-01..2026-12-31", either end may be left out, or null.</summary>
+    public (DateOnly? From, DateOnly? To)? Dates(string column) => Range<DateOnly>(column, text =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) ? day : null);
+
+    private string Filter(string column) => _query("f." + column) ?? "";
+
+    private (T? From, T? To)? Range<T>(string column, Func<string, T?> read) where T : struct
+    {
+        var ends = Filter(column).Split("..");
+        if (ends.Length != 2 || (ends[0].Length == 0 && ends[1].Length == 0)) return null;
+        T? from = null, to = null;
+        if (ends[0].Length > 0 && (from = read(ends[0])) is null) return null;
+        if (ends[1].Length > 0 && (to = read(ends[1])) is null) return null;
+        return (from, to);
     }
 
     // Never through the middle of a character made of two halves, such as an emoji.

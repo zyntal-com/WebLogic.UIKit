@@ -828,6 +828,29 @@
     }
   }
 
+  // Uploads in parts: how far this picture has come.
+  .wui-dropzone-sending {
+    display: flex;
+    flex-wrap: wrap;
+    gap: space(1);
+    align-items: center;
+    justify-content: space-between;
+
+    > small {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    > progress {
+      flex: 1 0 100%;
+    }
+
+    &:is(.wui-danger, .wui-warning, .wui-success) > small {
+      color: var(--wui-tone-text);
+    }
+  }
+
   .wui-dropzone-foot {
     display: flex;
     flex-wrap: wrap;

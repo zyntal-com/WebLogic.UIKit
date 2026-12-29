@@ -71,9 +71,21 @@ export function start(element) {
   }
 
   const values = () => [...select.selectedOptions].map((option) => option.value).filter((value) => value !== '');
+  let handing = false;
   function tell() {
+    // A filter form of WebLogic (data-wl-filter) loads the page again on this change and gives the focus back to what
+    // had it, found by name: that has to be the select, not our button.
+    const hand = holder.contains(document.activeElement) && select.form?.hasAttribute('data-wl-filter');
+    if (hand) {
+      handing = true;
+      select.focus({ preventScroll: true });
+    }
     select.dispatchEvent(new Event('input', { bubbles: true }));
     select.dispatchEvent(new Event('change', { bubbles: true }));
+    if (hand) {
+      handing = false;
+      button.focus({ preventScroll: true });
+    }
     fire(element, 'change', { kind: 'pick', value: values() });
   }
   /** Chosen or not, asked first. False when it was refused or nothing changed. */
@@ -298,7 +310,8 @@ export function start(element) {
   });
   if (chips) on(chips, 'keydown', chipKey);
   on(select, 'change', label);
-  on(select, 'focus', () => button.focus()); // the label, and WebLogic when the field is wrong
+  on(select, 'focus', () => handing || button.focus()); // the label, and WebLogic when the field is wrong
+  if (document.activeElement === select) button.focus({ preventScroll: true }); // focused before we were here
   closeOnLeave(panel, button, stop.signal);
   watchState(select, label, stop.signal);
   const options = new MutationObserver(() => (panel.matches(':popover-open') ? draw() : undefined, label()));

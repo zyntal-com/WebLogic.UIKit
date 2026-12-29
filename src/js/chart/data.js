@@ -75,6 +75,9 @@ const date = (value) => {
   return new Date(text.replace(' ', 'T')).getTime();
 };
 
+/** A value of x as a number: a time in milliseconds (also from a Date or '2026-01-31'), or the number itself. */
+export const momentOf = (value) => (value instanceof Date ? value.getTime() : typeof value === 'number' ? value : DATE.test(String(value)) ? date(value) : Number(value));
+
 const separatorOf = (text) => [';', '\t', ','].map((one) => [one, text.split('\n', 1)[0].split(one).length]).sort((a, b) => b[1] - a[1])[0][0];
 
 function csv(text) {
@@ -259,7 +262,7 @@ export function special(source, options) {
       return value === null ? null : sum;
     });
     // The total stands among the names, so they all have to be text: it is no date and no number.
-    data.x = { ...data.x, kind: 'name', values: [...data.x.values.map(xWords(data.x)), t('total')] };
+    data.x = { ...data.x, kind: 'name', values: [...data.x.values.map(xWords(data.x, options.clock)), t('total')] };
     const steps = [...one.values, sum];
     data.series = [{
       ...one, from: [...from, 0], values: [...values, sum], steps, slots: [...one.values.map((value) => (value < 0 ? 2 : 1)), 0],

@@ -205,6 +205,10 @@ A list whose items can be pulled to another place, or to another list of the sam
 
 Only children with `data-id` can be moved. `aria-label` is read out to people who use a screen reader.
 
+Lists may stand in the items of other lists, such as blocks in blocks, all in one group. A press on an item of an inner list
+takes only that item, and an item never goes into a list inside itself, by pointer or by keys. An inner list that does not
+take the press (`data-locked`, or beside its `data-handle`) leaves it to the list around it.
+
 | Attribute | On | What it does |
 |---|---|---|
 | `data-wui="drag"` | list | Makes its items movable |
@@ -225,6 +229,7 @@ Only children with `data-id` can be moved. `aria-label` is read out to people wh
 
 - `wui:drag` when a pointer pull starts, `detail: { id, from }`. `preventDefault()` stops it.
 - `wui:drop` on the list it lands in, `detail: { id, kind, data, from, to, index, before, order, copy, item }`. `preventDefault()` puts it back. In a zone, `index` is -1 and `order` is empty, and the item goes back unless you remove it.
+- `wui:dropfailed` when `data-save` refused it or did not answer, after the item has gone back; the same `detail`, and `error`. Count again here if you counted on `wui:drop`.
 
 **Keyboard.** Space picks up the focused item, arrows move it (Left and Right to another list), Space or Enter lets go, Escape puts it back.
 

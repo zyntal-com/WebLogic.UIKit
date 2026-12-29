@@ -6,6 +6,7 @@
  * While it is pending an old value that comes in late cannot turn it back: only an answer ends the wait.
  * One change of a name is on its way at a time: a newer one is sent when the one before it has been answered, so answers
  * cannot cross and a refusal goes back to what the server really has. Of those still waiting, only the newest is sent.
+ * A refusal of one that was replaced after it was sent is still told (wui:failed with replaced), but puts nothing back.
  *
  *   data-wui-wait="live"       the address only takes the order; it is done when the live value arrives (a real device)
  *   data-wui-timeout="10"      seconds before it counts as failed
@@ -15,6 +16,7 @@
  *
  * From code: await wui.send('lamp', true, { to: '/home' }). Events: wui:pending, wui:done, wui:failed.
  */
+import { h } from './dom.js';
 import { link } from './link.js';
 import { guard, on, read, set, show, truth } from './live.js';
 import { notify } from './notify.js';
@@ -63,13 +65,24 @@ function mark(name, state, elements) {
   }
 }
 
+// A TypeError is what fetch throws when there was no answer: the browser's own words ("Failed to fetch") are not for people.
+const why = (error) => error?.problem?.detail || error?.problem?.title || (error instanceof TypeError ? t('noAnswer') : error?.message) || t('notDone');
+
+/** Fields that are written in: they get no toast, so that they are saved is read out here. */
+const FIELDS = 'textarea, input:not([type]), input:is([type="text"], [type="number"], [type="email"], [type="tel"], [type="url"], [type="search"], [type="password"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"])';
+/** A polite live region that is there before there is anything to say; in the dialog of the field, as the rest of the page is inert then. */
+function teller(element) {
+  const home = element.closest('dialog') || document.body;
+  return [...home.children].find((one) => one.dataset.wuiSaid !== undefined) || home.appendChild(h('p', { class: 'wui-sr', role: 'status', 'data-wui-said': true }));
+}
+
 export const state = (name) => (going.has(name) ? 'pending' : 'idle');
 
 /**
  * Sends a change and resolves with the value that is true afterwards. Asking again for the same name replaces the
  * question before; only the last one counts. With each: true every question is sent at once (presses, not values).
  */
-export async function send(name, value, { to, wait = 'answer', timeout = 10, element = null, before = truth(name), each = false } = {}) {
+export async function send(name, value, { to, wait = 'answer', timeout = 10, element = null, before = truth(name), each = false, refused = null } = {}) {
   const earlier = going.get(name);
   // Every control that asked wears the state and shows the outcome, also the ones asked before this one.
   const elements = new Set(earlier?.elements);
@@ -121,7 +134,12 @@ export async function send(name, value, { to, wait = 'answer', timeout = 10, ele
     if (!answer || mine() || !newer || wait === 'live') return;
     newer.before = answer.value !== undefined ? answer.value : answer.values?.[name] !== undefined ? answer.values[name] : value;
     newer.latest = undefined;
-  }, () => {}).finally(() => !mine() && clearTimeout(timer));
+  }, (error) => {
+    if (mine()) return; // told below, where it is also put back
+    const message = why(error);
+    tell('wui:failed', { message, keep: false, replaced: true });
+    refused?.(message);
+  }).finally(() => !mine() && clearTimeout(timer));
   try {
     const answer = await Promise.race([request, replaced]);
     const now = answer.value !== undefined ? answer.value : answer.values?.[name] !== undefined ? answer.values[name] : wait === 'live' ? await Promise.race([confirmed, ended, replaced]) : value;
@@ -137,7 +155,7 @@ export async function send(name, value, { to, wait = 'answer', timeout = 10, ele
     if (!mine()) throw error; // a newer question took over
     guard(name, null);
     going.delete(name);
-    const message = error?.problem?.detail || error?.problem?.title || error?.message || t('notDone');
+    const message = why(error);
     const keep = element?.dataset.wuiFailed === 'keep';
     const back = own.latest !== undefined ? own.latest : own.before;
     if (!keep) {
@@ -197,9 +215,14 @@ async function ask(element, again) {
     if (element.localName !== 'button' || element.hasAttribute('aria-pressed')) set(name, value, { local: true });
     put(element, name, value);
   }
+  const said = element.matches(FIELDS) ? teller(element) : null;
+  if (said) said.textContent = '';
   try {
-    const { value: now, message } = await send(name, value, { to, wait, timeout: Number(wuiTimeout) || undefined, element, before });
+    // No "Try again" for a replaced one: it would put the old value over the newer press.
+    const refused = (message) => notify(`${label()}: ${message}`, { tone: 'danger' });
+    const { value: now, message } = await send(name, value, { to, wait, timeout: Number(wuiTimeout) || undefined, element, before, refused });
     if (message || wuiDone) notify(message || wuiDone.replace('{value}', String(now)), { tone: 'success' });
+    else if (said) said.textContent = `${label()}: ${t('valueSaved')}`;
   } catch (error) {
     if (error?.name === 'AbortError') return;
     notify(`${label()}: ${error.reason || t('notDone')}`, { tone: 'danger', action: { text: t('again'), run: () => ask(element, { value }) } });

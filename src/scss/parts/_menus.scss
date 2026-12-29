@@ -247,6 +247,45 @@
     }
   }
 
+  // data-more: one line, and what has no room is behind the last entry.
+  .wui-menubar.wui-menubar[data-more]:is([data-shown="bar"], [data-shown="mega"]) {
+    flex-wrap: nowrap;
+    min-width: 0;
+    // Until it has been measured again (another theme, say) nothing sticks out of the page.
+    overflow: hidden;
+
+    > li {
+      flex: none;
+    }
+
+    > li > .wui-menu-entry {
+      white-space: nowrap;
+    }
+
+    &.wui-menubar-wraps {
+      flex-wrap: wrap;
+      overflow: visible;
+    }
+  }
+
+  // In a navbar it takes what the other things leave, and a line of its own when that is very little.
+  .wui-navbar > .wui-menubar.wui-menubar[data-more],
+  .wui-navbar > :has(> .wui-menubar[data-more]) {
+    flex: 1 1 0;
+    min-width: min(16rem, 100%);
+  }
+
+  // The sliding menu of a narrow screen takes a line of its own there, once its button has opened it.
+  .wui-navbar > .wui-menubar.wui-menubar[data-shown="drill"]:not([data-folded]),
+  .wui-navbar > :has(> .wui-menubar[data-shown="drill"]:not([data-folded])) {
+    flex-basis: 100%;
+  }
+
+  // One entry under another there too, also with the class of a navbar's links.
+  .wui-navbar .wui-menubar.wui-menubar[data-shown="drill"]:not([data-folded]) {
+    display: block;
+  }
+
   .wui .wui-menubar[data-shown="mega"] > li > [data-level][popover]:popover-open {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));

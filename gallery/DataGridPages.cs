@@ -35,7 +35,8 @@ internal static class DataGridPages
 
     internal static void Contribute(WebContributionBuilder builder, Action<string, string> page, Func<WebRequestContext, object?, object> model)
     {
-        foreach (var name in new[] { "data-json", "data-server", "data-partial", "data-cells" }) page("/" + name, name);
+        foreach (var name in new[] { "data-json", "data-server", "data-partial", "data-cells", "data-tools", "data-edit" }) page("/" + name, name);
+        Stock.Map(builder);
         builder.MapPage("/data", (r, _) => ValueTask.FromResult<WebResult>(WebResult.Page("templates/data", model(r, Orders.Take(64).Select(Row).ToArray())))).AllowAnonymous();
 
         // A page of rows as JSON: { items: [...], pagination: { page, pageSize, totalItems, ... } }.
@@ -43,7 +44,9 @@ internal static class DataGridPages
         {
             var ask = GridRequest.Read(r, Sortable);
             var (rows, pagination) = Find(ask);
-            return ValueTask.FromResult<WebResult>(WebResult.Json(new WebPagedResult<object>([.. rows.Select(o => (object)new { o.Id, o.Customer, o.City, o.Status, o.Amount, Date = o.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) })], pagination)));
+            var page_ = new WebPagedResult<object>([.. rows.Select(o => (object)new { o.Id, o.Customer, o.City, o.Status, o.Amount, Date = o.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) })], pagination);
+            // The totals of every match, not only of this page: a grid shows them in its foot.
+            return ValueTask.FromResult<WebResult>(WebResult.Json(new { page_.Items, page_.Pagination, Totals = new { Amount = Matches(ask).Sum(o => o.Amount) } }));
         }).AllowAnonymous();
 
         // The same question, answered with rows the server has written itself. The template encodes every value.
@@ -55,12 +58,24 @@ internal static class DataGridPages
         }).AllowAnonymous();
     }
 
-    private static (IReadOnlyList<Order> Rows, WebPagination Pagination) Find(GridRequest ask)
+    /// <summary>The rows the search and the column filters leave. The server decides what kind of filter each column has.</summary>
+    private static IEnumerable<Order> Matches(GridRequest ask)
     {
         IEnumerable<Order> found = Orders;
         foreach (var word in ask.Search.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             found = found.Where(o => $"{o.Id} {o.Customer} {o.City} {o.Status}".Contains(word, StringComparison.CurrentCultureIgnoreCase));
-        var list = found.ToList();
+        if (ask.Text("customer") is { } customer) found = found.Where(o => o.Customer.Contains(customer, StringComparison.CurrentCultureIgnoreCase));
+        if (ask.Text("city") is { } city) found = found.Where(o => o.City.Contains(city, StringComparison.CurrentCultureIgnoreCase));
+        if (ask.Choices("status", Statuses) is { } statuses) found = found.Where(o => statuses.Contains(o.Status));
+        if (ask.Numbers("id") is { } ids) found = found.Where(o => !(o.Id < ids.From) && !(o.Id > ids.To));
+        if (ask.Numbers("amount") is { } amounts) found = found.Where(o => !(o.Amount < amounts.From) && !(o.Amount > amounts.To));
+        if (ask.Dates("date") is { } dates) found = found.Where(o => !(o.Date < dates.From) && !(o.Date > dates.To));
+        return found;
+    }
+
+    private static (IReadOnlyList<Order> Rows, WebPagination Pagination) Find(GridRequest ask)
+    {
+        var list = Matches(ask).ToList();
         IOrderedEnumerable<Order>? sorted = null;
         foreach (var (column, descending) in ask.Sort)
         {

@@ -40,6 +40,11 @@ builder.AddCodeLogicWebLogic(web => web
     .AddUiKit(Path.GetFullPath(Path.Combine(root, "../kit/ui-kits/weblogic-ui.uikit.json")))
     .AddForm<OrderForm>()
     .AddForm<SetupForm>()
+    .AddForm<StoryForm>()
+    .AddForm<KitFieldsForm>()
+    .ConfigureForm<KitFieldsForm, KitFieldsSetup>()
+    .AddForm<KitPicturesForm>()
+    .ConfigureForm<KitPicturesForm, KitPicturesSetup>()
     .AddFormOptions("customers", [.. new[] { "Aarhus Cykler", "Birk & Søn", "Café Nord", "Delta Print", "Fjord Outdoor", "Havnens Fisk", "Lund Møbler", "Nordlys Energi", "Skovgaard", "Vestkysten Brød" }.Select(n => new WebFieldOption(n, n))])
     .AddContributor(new Pages(), new WebContributorDescriptor { Id = "gallery", Name = "Gallery" }));
 

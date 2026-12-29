@@ -3,11 +3,17 @@
  * from a server a page at a time (as JSON or as <tr> HTML). Without the script it stays the table it is. See docs/guide/data.md.
  */
 import { askServer, calm } from '../shared/ask.js';
+import { gridEdit } from '../shared/gridedit.js';
+import { gridMove } from '../shared/gridmove.js';
+import { gridNav } from '../shared/gridnav.js';
+import { gridRows } from '../shared/gridrows.js';
 import { anchor, h, id as newId, rove } from '../shared/dom.js';
 import { cell, fill, pairs, words } from '../shared/gridcells.js';
 import { get, pageList, plain, readSort, store as makeStore, writeSort } from '../shared/griddata.js';
+import { firstLayout, writeLayout } from '../shared/gridfilter.js';
+import { gridTools } from '../shared/gridtools.js';
 import { each } from '../shared/live.js';
-import { language, t } from '../shared/text.js';
+import { clock, language, t } from '../shared/text.js';
 import { wrap } from '../shared/wrap.js';
 
 const say = (key, values = {}) => t(key).replace(/\{(\w+)\}/g, (_, name) => (typeof values[name] === 'number' ? values[name].toLocaleString(language()) : String(values[name] ?? '')));
@@ -23,6 +29,16 @@ export function start(element) {
   const paging = ['pages', 'more', 'scroll', 'none'].includes(data.paging) ? data.paging : 'pages';
   const grows = paging === 'more' || paging === 'scroll';
   const keyField = data.key || 'id';
+  // Editing, groups, tree rows and moving need the rows as data: a list, or a server that answers JSON.
+  const records = mode === 'json' || mode === 'server';
+  if (!records && ['edit', 'add', 'delete', 'group', 'grouping', 'tree', 'reorder'].some((one) => one in data)) console.warn('wui: editing, groups, trees and moving rows need a JSON list or data-mode="server".');
+  const editMode = records && 'edit' in data ? (data.edit === 'window' ? 'window' : 'cell') : '';
+  const adds = records && 'add' in data;
+  const deletes = records && 'delete' in data;
+  const parentField = mode === 'json' && data.tree ? data.tree : '';
+  const reorders = records && 'reorder' in data;
+  const navigates = editMode === 'cell' || Boolean(parentField);
+  const cellRole = navigates ? 'gridcell' : 'cell';
   const stop = new AbortController();
   const { signal } = stop;
   const on = (target, type, handler) => target.addEventListener(type, handler, { signal });
@@ -51,6 +67,7 @@ export function start(element) {
       th, index, type, label, chooser, actions,
       field: d.field || String(index - (headCells[0]?.querySelector('input[type="checkbox"]') ? 1 : 0)),
       format: d.format || '',
+      clock: clock(table),
       looks: pairs(d.format),
       sortable: !chooser && !['actions', 'picture'].includes(type) && d.sort !== 'false' && label !== '',
       searchable: !chooser && !['actions', 'picture', 'progress'].includes(type) && d.search !== 'false',
@@ -89,10 +106,18 @@ export function start(element) {
   const store = makeStore(valueOf, wordsOf);
   store.columns = shown;
 
+  const rowTemplate = table.querySelector(':scope > template[data-row-detail]');
+  const expands = detail || Boolean(rowTemplate);
   const chosen = new Set();
+  const picked = new Map(); // key -> the chosen row as it was last seen, for one that a server's other page holds
   const open = new Set();
   const flash = new Set();
-  const state = { q: '', sort: [], page: 1, size: 10, total: 0, phase: 'ready' };
+  const state = { q: '', sort: [], page: 1, size: 10, total: 0, phase: 'ready', matches: 0, group: records && !parentField && fields.has(data.group) ? data.group : '' };
+  const firstGroup = state.group;
+  let drawing = false;
+  let editor = null;
+  let nav = null;
+  let mover = null;
   let serial = 0;
   let items = []; // the ones on the screen
   let added = []; // cells this script added to rows of the page
@@ -110,6 +135,7 @@ export function start(element) {
 
   const storage = data.remember ? `wui-grid-${data.remember}` : null;
   const known = (list) => list.filter((one) => columns.some((column) => column.field === one.field && column.sortable));
+  let keptLayout = null;
   const takeSize = (value) => {
     const size = parseInt(value, 10);
     if (sizes.includes(size) && paging !== 'none') state.size = size;
@@ -120,6 +146,7 @@ export function start(element) {
       if (kept) {
         if (typeof kept.sort === 'string') state.sort = known(readSort(kept.sort));
         takeSize(kept.size);
+        if (typeof kept.cols === 'string') keptLayout = kept.cols;
       }
     } catch { /* no storage, or something else under the name */ }
   }
@@ -131,12 +158,13 @@ export function start(element) {
     state.q = data.search === 'off' ? '' : (query.get(prefix + 'q') || '').slice(0, 200);
     state.page = Math.max(1, parseInt(query.get(prefix + 'page'), 10) || 1);
     if (query.has(prefix + 'size')) takeSize(query.get(prefix + 'size'));
+    tools?.readFilters(query, prefix);
   };
-  if (inAddress) fromAddress();
 
-  function keep(push) {
-    if (storage) {
-      try { localStorage.setItem(storage, JSON.stringify({ sort: writeSort(state.sort), size: state.size })); } catch { /* private window */ }
+  function keep(push, remember = true) {
+    if (storage && remember) {
+      const cols = writeLayout(state.layout);
+      try { localStorage.setItem(storage, JSON.stringify({ sort: writeSort(state.sort), size: state.size, ...(cols !== writeLayout(firstLayout(shown)) && { cols }) })); } catch { /* private window */ }
     }
     if (!inAddress) return;
     const url = new URL(location.href);
@@ -145,6 +173,7 @@ export function start(element) {
     put('sort', writeSort(state.sort), firstSort);
     put('size', String(state.size), String(firstSize));
     put('page', String(grows ? 1 : state.page), '1');
+    for (const column of tools.filterable) put(`f.${column.field}`, state.filters.get(column.field) ?? '', '');
     if (url.href === location.href) return;
     try {
       // What is there already stays: WebLogic's own page changes know their entries by it.
@@ -188,7 +217,7 @@ export function start(element) {
   if (sortButton) anchor(sortButton, sortMenu);
 
   // ── The head ──
-  table.setAttribute('role', 'table');
+  table.setAttribute('role', parentField ? 'treegrid' : navigates ? 'grid' : 'table');
   table.tHead.setAttribute('role', 'rowgroup');
   body.setAttribute('role', 'rowgroup');
   head.setAttribute('role', 'row');
@@ -223,17 +252,93 @@ export function start(element) {
   // On a phone the head shows only this box, so it says what it does.
   const allWords = picks ? h('span', { class: 'wui-data-pickall', 'aria-hidden': 'true' }, t('gridSelectPage')) : null;
   if (allWords) all.after(allWords);
-  if (detail) addHead(h('th', { scope: 'col', class: 'wui-data-toggle', role: 'columnheader' }, h('span', { class: 'wui-sr' }, t('gridDetails'))));
+  if (expands) addHead(h('th', { scope: 'col', class: 'wui-data-toggle', role: 'columnheader' }, h('span', { class: 'wui-sr' }, t('gridDetails'))));
+  if (reorders) addHead(h('th', { scope: 'col', class: 'wui-data-drag', role: 'columnheader' }, h('span', { class: 'wui-sr' }, t('move'))));
+  // Buttons of the grid's own for each row, unless the page's row menu already has them.
+  const offered = (action) => columns.some((column) => column.actions?.content.querySelector(`[data-action="${action}"]`));
+  const rowButtons = [editMode === 'window' && !offered('edit') && 'edit', adds && parentField && !offered('addchild') && 'addchild', deletes && !offered('delete') && 'delete'].filter(Boolean);
+  if (rowButtons.length) {
+    const th = h('th', { scope: 'col', class: 'wui-data-end-cell wui-data-actions', role: 'columnheader' }, h('span', { class: 'wui-sr' }, t('gridActions')));
+    head.append(th);
+    added.push(th);
+    extra++;
+  }
   box.classList.add(detail ? 'wui-data-detailed' : 'wui-data-cards');
-  const width = () => columns.length + extra;
+  box.classList.toggle('wui-data-expands', Boolean(rowTemplate));
+  box.classList.toggle('wui-data-editable', editMode === 'cell');
+  const width = () => columns.length + extra - (tools?.hidden() ?? 0);
+
+  // ── Groups and tree rows ──
+  const shape = gridRows({
+    data, shown, state, say, valueOf, wordsOf, remote, parentField, keyField, navigates,
+    shownValue: (column, value, way) => cell({ ...column, type: way === 'count' ? 'number' : column.type === 'money' ? 'money' : 'number', format: way === 'count' ? '0' : column.format, colors: null, field: 'total' }, { total: value }).textContent
+  });
+  const groupable = records && !parentField ? String(data.grouping || '').split(/[\s,]+/).filter((field) => fields.has(field)) : [];
+  const groupSelect = groupable.length ? h('select', { class: 'wui-input' }, h('option', { value: '' }, t('gridNoGroup')), [...new Set([...groupable, state.group].filter(Boolean))].map((field) => h('option', { value: field }, shown.find((column) => column.field === field).label))) : null;
+  if (groupSelect) {
+    groupSelect.value = state.group;
+    bar.append(h('label', { class: 'wui-data-groupby' }, h('span', {}, t('gridGroupBy')), groupSelect));
+  }
+
+  // ── Filters, columns, totals, export and views ──
+  let tools = null;
+  tools = gridTools({
+    element, data, box, table, head, body, bar, scroller, sortButton, shown, columns, state, signal, icon, say, remote, prefix, name, caption,
+    // The arrows of a tree live in its title column, so that one is never hidden.
+    must: parentField ? title.field : null,
+    valueOf, wordsOf, width, gather,
+    items: () => store.all,
+    itemOf: (tr) => byRow.get(tr),
+    ask: () => ask(),
+    keep: () => keep(false),
+    // Another layout: the rows under their row are written anew, in the new order.
+    rearranged: () => {
+      for (const item of store.all) item.detail = null;
+      draw();
+      keep(false);
+    },
+    // A saved view starts from what the page itself says.
+    restore: (view) => {
+      state.q = data.search === 'off' ? '' : (view.get('q') || '').slice(0, 200);
+      state.sort = view.has('sort') ? known(readSort(view.get('sort'))) : readSort(firstSort);
+      state.size = firstSize;
+      if (view.has('size')) takeSize(view.get('size'));
+      const group = view.get('group') || '';
+      state.group = groupable.includes(group) ? group : firstGroup;
+      if (groupSelect) groupSelect.value = state.group;
+    },
+    show: () => {
+      for (const item of store.all) item.detail = null;
+      if (search) search.value = state.q;
+      if (sizeSelect) sizeSelect.value = String(state.size);
+      ask({ push: true });
+    }
+  });
+  if (keptLayout !== null) tools.readKept(keptLayout);
+  if (inAddress) fromAddress();
+  // A link to a view: it wins over what this browser remembered and over the rest of the address.
+  const linked = (inAddress || 'views' in data) && new URLSearchParams(location.search).get(prefix + 'view');
+  if (linked) {
+    tools.readView(linked);
+    if (inAddress) {
+      const url = new URL(location.href);
+      url.searchParams.delete(prefix + 'view');
+      try { history.replaceState(history.state, '', url); } catch { /* from disk */ }
+      keep(false, false);
+    }
+  }
+  if (search) search.value = state.q;
+  if (sizeSelect) sizeSelect.value = String(state.size);
 
   // ── Rows ──
   const classOf = (column) => [column.less && 'wui-data-less', ['number', 'money'].includes(column.type) && 'wui-end', column.type === 'actions' && 'wui-data-actions', column === title && 'wui-data-title', `wui-data-is-${column.type || 'text'}`].filter(Boolean).join(' ');
   const actionButton = (column, item) => cell({ ...column, type: 'actions', first: title }, item.record || { [title.field]: wordsOf(item, title) });
   const rowName = (item) => wordsOf(item, title) || item.key;
 
+  // The field somebody is typing in is never written over: the cell gets the row's value when the field is closed.
+  const typing_ = (td) => Boolean(td?.firstElementChild?.classList.contains('wui-data-edit'));
   function fillCell(td, column, record) {
-    td.replaceChildren(cell(column, record));
+    if (!typing_(td)) td.replaceChildren(cell(column, record));
   }
 
   /** The row of an item, made the first time it is shown. */
@@ -244,6 +349,7 @@ export function start(element) {
       tr = h('tr', { 'data-key': item.key }, columns.filter((column) => !column.chooser).map((column) => {
         const td = h('td', { class: classOf(column) });
         fillCell(td, column, item.record);
+        if (editMode === 'cell') td.toggleAttribute('data-editable', Boolean(editor?.editable(column)) && !editor.locked(item));
         return td;
       }));
       item.cells = [];
@@ -261,7 +367,11 @@ export function start(element) {
     for (const column of shown) {
       const td = item.cells[column.index];
       if (!td) continue;
-      td.setAttribute('role', 'cell');
+      td.setAttribute('role', cellRole);
+      if (editMode === 'cell') {
+        if (td.hasAttribute('data-editable')) td.removeAttribute('aria-readonly');
+        else td.setAttribute('aria-readonly', 'true');
+      }
       if (column.label && column.type !== 'actions') td.dataset.label = column.label;
       if (!item.record) {
         for (const one of classOf(column).split(' ')) if (one !== 'wui-data-is-text' && !td.classList.contains(one)) { td.classList.add(one); (item.marked ??= []).push([td, one]); }
@@ -276,11 +386,11 @@ export function start(element) {
       item.box ??= item.cells[chooser.index]?.querySelector('input[type="checkbox"]');
       const td = item.cells[chooser.index];
       td?.classList.add('wui-data-pick');
-      td?.setAttribute('role', 'cell');
+      td?.setAttribute('role', cellRole);
     }
     if (picks && !item.box) {
       item.box = h('input', { type: 'checkbox', class: 'wui-box' });
-      const td = h('td', { class: 'wui-data-pick', role: 'cell' }, item.box);
+      const td = h('td', { class: 'wui-data-pick', role: cellRole }, item.box);
       tr.prepend(td);
       added.push(td);
       item.ownBox = true;
@@ -289,11 +399,28 @@ export function start(element) {
       item.box.setAttribute('aria-label', say('gridSelect', { name: rowName(item) }));
       if (data.name) Object.assign(item.box, { name: data.name, value: item.key });
     }
-    if (detail) {
+    if (expands) {
       item.toggle ??= h('button', { type: 'button', class: `wui-button wui-plain wui-neutral wui-square wui-small wui-icon-${icon('detail', 'chevron')}`, 'data-go': 'detail', 'aria-expanded': 'false' });
       item.toggle.setAttribute('aria-label', `${t('gridDetails')}: ${rowName(item)}`);
-      const td = h('td', { class: 'wui-data-toggle', role: 'cell' }, item.toggle);
+      const td = h('td', { class: 'wui-data-toggle', role: cellRole }, item.toggle);
       tr.prepend(td);
+      added.push(td);
+    }
+    if (reorders) {
+      item.handle ??= h('button', { type: 'button', class: `wui-button wui-plain wui-neutral wui-square wui-small wui-data-handle wui-icon-${icon('move', 'grip')}`, 'aria-pressed': 'false' });
+      item.handle.setAttribute('aria-label', `${t('move')}: ${rowName(item)}`);
+      const td = h('td', { class: 'wui-data-drag', role: cellRole }, item.handle);
+      tr.prepend(td);
+      added.push(td);
+    }
+    if (rowButtons.length && !tr.querySelector(':scope > .wui-data-end-cell') && !editor.locked(item)) {
+      const words_ = { edit: ['gridEdit', 'edit'], addchild: ['gridAddChild', 'plus'], delete: ['gridDelete', 'trash'] };
+      const td = h('td', { class: 'wui-data-end-cell wui-data-actions', role: cellRole }, rowButtons.map((one) => button(`${t(words_[one][0])}: ${rowName(item)}`, icon(words_[one][1], words_[one][1]), { 'data-go': one })));
+      tr.append(td);
+      added.push(td);
+    } else if (rowButtons.length && !tr.querySelector(':scope > .wui-data-end-cell')) {
+      const td = h('td', { class: 'wui-data-end-cell wui-data-actions', role: cellRole });
+      tr.append(td);
       added.push(td);
     }
     byRow.set(tr, item);
@@ -301,10 +428,21 @@ export function start(element) {
     return tr;
   }
 
+  /** What the page wrote for the details of a row, with the row's values put where data-field asks for them. */
+  function ownDetail(item) {
+    const place = h('div', { class: 'wui-data-own' }, rowTemplate.content.cloneNode(true));
+    for (const node of place.querySelectorAll('[data-field]')) {
+      const column = shown.find((one) => one.field === node.dataset.field);
+      if (item.record) node.replaceChildren(column ? cell(column, item.record) : plain(get(item.record, node.dataset.field) ?? ''));
+      else node.textContent = column ? wordsOf(item, column) : '';
+    }
+    return place;
+  }
+
   function detailFor(item) {
     if (item.detail?.firstChild.colSpan === width()) return item.detail;
     const list = h('dl');
-    for (const column of shown) {
+    for (const column of tools.visible()) {
       if (!column.less) continue;
       let content;
       if (item.record) content = cell(column, item.record);
@@ -315,12 +453,14 @@ export function start(element) {
       }
       list.append(h('div', {}, h('dt', {}, column.label), h('dd', {}, content)));
     }
-    item.detail = h('tr', { class: 'wui-data-detail', id: `${table.id}-detail-${serial++}`, role: 'row' }, h('td', { colspan: width(), role: 'cell' }, list));
+    const own = rowTemplate ? ownDetail(item) : null;
+    item.detail = h('tr', { class: 'wui-data-detail', id: `${table.id}-detail-${serial++}`, role: 'row' }, h('td', { colspan: width(), role: cellRole }, list.childElementCount ? list : null, own));
     byRow.set(item.detail, item); // a button down there belongs to the same row
+    if (own) element.dispatchEvent(new CustomEvent('wui:detail', { bubbles: true, detail: { key: item.key, row: item.record ?? item.tr, place: own } }));
     return item.detail;
   }
 
-  const note = (...content) => h('tr', { class: 'wui-data-note', role: 'row' }, h('td', { colspan: width(), role: 'cell' }, h('div', {}, content)));
+  const note = (...content) => h('tr', { class: 'wui-data-note', role: 'row' }, h('td', { colspan: width(), role: cellRole }, h('div', {}, content)));
 
   // ── Drawing ──
   const observer = new MutationObserver(outside);
@@ -334,29 +474,56 @@ export function start(element) {
     observer.takeRecords();
   }
 
+  /** All the rows that match, in order. */
+  const sorted = () => store.view(state.q, shape.sortFor(state.sort.map((one) => ({ column: columns.find((column) => column.field === one.field), desc: one.desc })).filter((one) => one.column)), tools.tests());
+
   function draw() {
+    drawing = true;
+    try {
+      drawNow();
+    } finally {
+      drawing = false;
+    }
+  }
+  /** Rows can only be dragged into an order that is their own: not sorted, searched, filtered or grouped. */
+  const movable = () => !state.sort.length && !state.q && !state.filters.size && !state.group;
+
+  function drawNow() {
     absorb(observer.takeRecords());
     const held = body.contains(document.activeElement) || pager.contains(document.activeElement) ? document.activeElement : null;
     let total = state.total;
     if (state.phase === 'loading' && !items.length) {
       setRows(Array.from({ length: Math.min(state.size || 8, 8) }, () => h('tr', { class: 'wui-data-ghost', 'aria-hidden': 'true' }, Array.from({ length: width() }, () => h('td', {}, h('span', { class: 'wui-skeleton' }))))));
+      tools.draw([]);
       say_(t('loading'));
       pager.replaceChildren();
       if (more) more.hidden = true;
       return;
     }
-    if (remote) items = store.all;
-    else {
-      const view = store.view(state.q, state.sort.map((one) => ({ column: columns.find((column) => column.field === one.field), desc: one.desc })).filter((one) => one.column));
+    if (remote) {
+      items = state.group ? shape.shape(store.all, store.all, false) : store.all;
+      state.matches = state.total;
+    } else {
+      const found = sorted();
+      const view = shape.shape(found, store.all, Boolean(state.q || state.filters.size));
       total = state.total = view.length;
+      state.matches = found.length;
       const pages = state.size ? Math.max(1, Math.ceil(total / state.size)) : 1;
       state.page = Math.min(state.page, pages);
       items = !state.size ? view : grows ? view.slice(0, state.page * state.size) : view.slice((state.page - 1) * state.size, state.page * state.size);
-      state.view = view;
+      state.view = found;
     }
     const list = [];
+    let group = null;
     for (const item of items) {
+      if (state.group && item.group !== group) list.push(shape.headRow((group = item.group), width()));
+      if (item.marker) continue;
       const tr = rowFor(item);
+      if (parentField) shape.treeRow(item, tr, item.cells[title.index], rowName(item));
+      if (item.handle) {
+        item.handle.setAttribute('aria-disabled', String(!movable()));
+        item.handle.title = movable() ? t('move') : t('gridNoMove');
+      }
       if (item.box) item.box.checked = chosen.has(item.key);
       tr.classList.toggle('wui-data-on', chosen.has(item.key));
       if (flash.has(item.key)) tr.classList.add('wui-data-new');
@@ -377,12 +544,14 @@ export function start(element) {
       const message = note(h('span', { class: 'wui-icon-warning' }, t('notLoaded')), retry);
       setRows(items.length ? [...list, message] : [message]);
     } else if (!list.length) {
-      setRows([note(h('span', {}, state.q ? t('nothing') : data.empty || t('noData')), state.q && h('button', { type: 'button', class: 'wui-button wui-line wui-small', 'data-go': 'unsearch' }, t('gridClearSearch')))]);
+      const narrowed = state.q || state.filters.size;
+      setRows([note(h('span', {}, narrowed ? t('nothing') : data.empty || t('noData')), state.q && h('button', { type: 'button', class: 'wui-button wui-line wui-small', 'data-go': 'unsearch' }, t('gridClearSearch')), state.filters.size > 0 && h('button', { type: 'button', class: 'wui-button wui-line wui-small', 'data-go': 'unfilter' }, t('gridClearFilters')))]);
     } else setRows(list);
+    tools.draw(state.view ?? []);
 
     const pages = state.size ? Math.max(1, Math.ceil(total / state.size)) : 1;
     const from = grows || !state.size ? 1 : (state.page - 1) * state.size + 1;
-    say_(state.phase === 'error' ? t('notLoaded') : !total ? (state.q ? t('nothing') : data.empty || t('noData'))
+    say_(state.phase === 'error' ? t('notLoaded') : !total ? (state.q || state.filters.size ? t('nothing') : data.empty || t('noData'))
       : grows ? say('gridShown', { to: items.length, total }) : say('gridRange', { from, to: from + items.length - 1, total }));
     info.classList.toggle('wui-sr', state.phase === 'error' || !total);
     if (paging === 'pages') drawPager(pages);
@@ -394,9 +563,11 @@ export function start(element) {
     drawSort();
     drawChoice();
     // The button that was pressed may have been drawn anew, or have nothing more to do.
+    editor?.mount();
     if (held && held.isConnected && document.activeElement !== held) held.focus({ preventScroll: true });
+    nav?.refresh(false);
     fit();
-    element.dispatchEvent(new CustomEvent('wui:grid', { bubbles: true, detail: { total, page: state.page, size: state.size, shown: items.length, sort: writeSort(state.sort), q: state.q } }));
+    element.dispatchEvent(new CustomEvent('wui:grid', { bubbles: true, detail: { total: state.matches, page: state.page, size: state.size, shown: items.filter((item) => !item.marker).length, sort: writeSort(state.sort), q: state.q, filters: Object.fromEntries(state.filters) } }));
   }
 
   function say_(text) {
@@ -452,6 +623,8 @@ export function start(element) {
   const choosable = () => items.filter((item) => item.box && !item.box.matches(':disabled'));
   function drawChoice() {
     if (!picks) return;
+    for (const item of items) if (chosen.has(item.key)) picked.set(item.key, item);
+    for (const key of picked.keys()) if (!chosen.has(key)) picked.delete(key);
     const page = choosable();
     const here = page.filter((item) => chosen.has(item.key)).length;
     all.disabled = page.length === 0;
@@ -462,8 +635,8 @@ export function start(element) {
     const text = count ? say('gridSelected', { n: count }) : '';
     if (chosenText.textContent !== text) chosenText.textContent = text;
     // All that match can only be chosen when all of them are here.
-    chooseAll.hidden = remote || count >= state.total || state.total <= page.length;
-    chooseAll.textContent = say('gridSelectAll', { n: state.total });
+    chooseAll.hidden = remote || count >= state.matches || state.matches <= page.length;
+    chooseAll.textContent = say('gridSelectAll', { n: state.matches });
     for (const place of document.querySelectorAll(`[data-wui-count="${CSS.escape(name)}"]`)) place.textContent = count.toLocaleString(language());
     // A chosen row on another page still goes with the form it belongs to.
     box.querySelectorAll(':scope > input[type="hidden"][data-kept]').forEach((input) => input.remove());
@@ -520,6 +693,46 @@ export function start(element) {
     return cells;
   }
 
+  /** One page as the server gives it. */
+  async function fetchPage(number, size, stopping) {
+    const values = { page: number, size, sort: writeSort(state.sort), q: state.q };
+    for (const [field, value] of state.filters) values[`f.${field}`] = value;
+    if (state.group) values.group = state.group;
+    const answer = await askServer(data.src, values, { signal: stopping, html: mode === 'html' });
+    if (mode === 'html') {
+      const { holder, rows: list } = parse(answer.html);
+      let totals = null;
+      try { totals = JSON.parse(holder.dataset.totals || 'null'); } catch { /* no totals then */ }
+      return { list, total: Number(holder.dataset.total ?? NaN), page: Number(holder.dataset.page), totals };
+    }
+    const records = Array.isArray(answer) ? answer : answer.items;
+    if (!Array.isArray(records)) throw new Error('wui: a page of rows is { items: [...] }.');
+    const paged = answer.pagination || answer;
+    return { list: records_(records).map(itemFor), total: Number(paged.totalItems ?? paged.total ?? records.length), page: Number(paged.page), size: Number(paged.pageSize), totals: answer.totals, groups: answer.groups };
+  }
+
+  /** Every row that matches, for a file or paper. A server is asked page by page, up to data-export-max rows. */
+  async function gather() {
+    const most = Math.max(1, parseInt(data.exportMax, 10) || 10000);
+    if (!remote) {
+      const view = sorted();
+      return { list: view.slice(0, most), cut: view.length > most };
+    }
+    let list = [];
+    let total = Infinity;
+    const seen = new Set();
+    for (let page = 1; list.length < Math.min(total, most); page++) {
+      const answer = await fetchPage(page, 100, signal);
+      // A server that repeats itself is not asked for ever.
+      const fresh = answer.list.filter((item) => !seen.has(item.key));
+      if (!fresh.length) break;
+      fresh.forEach((item) => seen.add(item.key));
+      list = list.concat(fresh);
+      total = Number.isFinite(answer.total) ? answer.total : list.length;
+    }
+    return { list: list.slice(0, most), cut: total > most };
+  }
+
   async function load({ append = false, quiet = false, push = false } = {}) {
     if (!remote) return;
     asking?.abort();
@@ -535,19 +748,11 @@ export function start(element) {
       // Rows that are reloaded quietly while they grow come back all together.
       const whole = grows && !append && state.page > 1;
       const need = whole ? state.page * state.size : state.size;
-      const once = async (number, size) => {
-        const answer = await askServer(data.src, { page: number, size, sort: writeSort(state.sort), q: state.q }, { signal: asking.signal, html: mode === 'html' });
-        if (mode === 'html') {
-          const { holder, rows: list } = parse(answer.html);
-          return { list, total: Number(holder.dataset.total ?? NaN), page: Number(holder.dataset.page) };
-        }
-        const records = Array.isArray(answer) ? answer : answer.items;
-        if (!Array.isArray(records)) throw new Error('wui: a page of rows is { items: [...] }.');
-        const paged = answer.pagination || answer;
-        return { list: records_(records).map(itemFor), total: Number(paged.totalItems ?? paged.total ?? records.length), page: Number(paged.page), size: Number(paged.pageSize) };
-      };
-      let { list, total, page, size } = await once(whole ? 1 : state.page, need);
+      const once = (number, size) => fetchPage(number, size, asking.signal);
+      let { list, total, page, size, totals, groups } = await once(whole ? 1 : state.page, need);
       if (mine !== turn || signal.aborted) return;
+      state.totals = totals;
+      state.groups = groups;
       total = Number.isFinite(total) && total >= 0 ? total : list.length;
       if (whole) {
         // The server gives no more than its largest page at a time: ask on until all that was shown is here again.
@@ -655,6 +860,154 @@ export function start(element) {
     watcher = new IntersectionObserver((entries) => { if (loaded && entries.some((entry) => entry.isIntersecting) && box.checkVisibility()) next(); }, { rootMargin: '0px 0px 240px 0px' });
   }
 
+  // ── Changing, adding, deleting and moving ──
+  const find = (key) => store.all.find((item) => item.key === key);
+  const chosenRow = (key) => find(key) ?? picked.get(key);
+  function twist(item, yes) {
+    if (!shape.twist(item.key, yes)) return;
+    const held = document.activeElement;
+    draw();
+    if (held?.isConnected) held.focus({ preventScroll: true });
+  }
+  /** "edit", "addchild" and "delete" are the grid's own where it may; any other action is the page's. */
+  function handled(action, list) {
+    const found = list.filter(Boolean);
+    if (action === 'edit' && editMode && found.length === 1) {
+      if (!editor.locked(found[0])) editor.form(found[0]);
+    } else if (action === 'addchild' && adds && parentField && found.length === 1) {
+      twist(found[0], true);
+      editor.form(null, found[0].record[keyField] ?? found[0].key);
+    } else if (action === 'delete' && deletes) editor.remove(found);
+    else return false;
+    return true;
+  }
+  const announcer = h('p', { class: 'wui-data-said', role: 'status' });
+  let hush = 0;
+  /** Said to screen readers; seen too when something went wrong. */
+  function announce(text, wrong = false) {
+    announcer.textContent = text;
+    announcer.classList.toggle('wui-data-wrong', wrong);
+    announcer.classList.toggle('wui-sr', !wrong);
+    clearTimeout(hush);
+    hush = setTimeout(() => { announcer.textContent = ''; announcer.className = 'wui-data-said wui-sr'; }, wrong ? 8000 : 4000);
+  }
+  /** After rows were changed: drawn anew, and a server asked what the page now holds. */
+  function changedRows() {
+    draw();
+    if (remote) load({ quiet: true });
+  }
+  const cellOf = (key, column) => find(key)?.cells?.[column.index];
+  if (editMode || adds || deletes || reorders) {
+    announcer.className = 'wui-data-said wui-sr';
+    selection.after(announcer);
+  }
+  if (editMode || adds || deletes || reorders) {
+    editor = gridEdit({
+      element, data, box, table, shown, signal, say, announce, keyField, title, parentField, rowName, find,
+      cellMode: editMode === 'cell',
+      itemOf: (tr) => byRow.get(tr),
+      all: () => store.all,
+      shownItems: () => items,
+      visible: () => tools.visible(),
+      nav: () => nav?.refresh(false),
+      drawing: () => drawing,
+      fill: (td, column, item) => fillCell(td, column, item.record),
+      newKey: () => `new-${serial++}`,
+      update(key, record) {
+        const item = find(key);
+        item.record = record;
+        item.detail = null;
+        for (const column of shown) if (item.cells?.[column.index]) fillCell(item.cells[column.index], column, record);
+        store.forget();
+      },
+      insert(record, before) {
+        const item = itemFor(record, store.all.length);
+        // No position given is a new row, first; null is a row that had nothing after it.
+        store.place(item, before === undefined ? store.all[0]?.key : before);
+        flash.add(item.key);
+      },
+      remove(key) {
+        // A chosen row on another page of a server is not here, but is chosen no more.
+        picked.delete(key);
+        if (find(key)) store.merge([{ key, remove: true }]);
+        open.delete(key);
+        if (chosen.delete(key)) told();
+      },
+      move(key, before) {
+        const item = find(key);
+        if (item) store.place(item, before);
+      },
+      done: changedRows,
+      after(key) {
+        const at = store.all.findIndex((item) => item.key === key);
+        return at < 0 ? null : store.all[at + 1]?.key ?? null;
+      },
+      neighbour(gone) {
+        const list = items.filter((item) => !item.marker);
+        const at = list.indexOf(gone[0]);
+        return (list.slice(at + 1).find((item) => !gone.includes(item)) ?? list.slice(0, Math.max(0, at)).reverse().find((item) => !gone.includes(item)))?.key;
+      },
+      hasChildren: (item) => shape.hasChildren(item, store.all),
+      parentOf: (item) => shape.parentOf(item),
+      focusCell(key, column) {
+        const td = cellOf(key, column);
+        if (td?.isConnected) nav?.place(td, true);
+        return td?.isConnected ? td : null;
+      },
+      focusRow(key) {
+        const item = find(key);
+        const td = item?.cells?.[title.index];
+        if (!td?.isConnected) return info.focus({ preventScroll: true });
+        if (nav) return nav.place(td, true);
+        (item.tr.querySelector('.wui-data-handle, [data-go="edit"], [data-go="delete"], [data-go="actions"], input, a, button') ?? info).focus({ preventScroll: true });
+      }
+    });
+    const tools_ = [];
+    if (adds) {
+      const add = h('button', { type: 'button', class: `wui-button wui-line wui-icon-${icon('add', 'plus')}`, 'data-edit': 'add' }, h('span', {}, t('gridAdd')));
+      on(add, 'click', () => editor.form(null));
+      tools_.push(add);
+    }
+    if (editor.undo) tools_.push(editor.undo);
+    if (deletes && picks) {
+      const many = h('button', { type: 'button', class: 'wui-button wui-line wui-danger wui-small wui-icon-trash', 'data-edit': 'delete' }, h('span', {}, t('gridDelete')));
+      on(many, 'click', () => editor.remove([...chosen].map(chosenRow)));
+      selection.append(many);
+      added.push(many);
+    }
+    if (tools_.length) {
+      const place = h('div', { class: 'wui-data-changes' }, tools_);
+      bar.append(place);
+      added.push(place);
+    }
+  }
+  if (navigates) {
+    nav = gridNav({ table, signal, itemOf: (tr) => byRow.get(tr), twist, editable: (td) => Boolean(editor?.editableCell(td)), edit: (td) => editor.open(td) });
+  }
+  if (reorders) {
+    mover = gridMove({
+      box, table, signal, say, announce, rowName,
+      itemOf: (tr) => byRow.get(tr),
+      parentOf: (item) => (item ? shape.parentOf(item) : ''),
+      drawing: () => drawing,
+      redraw: draw,
+      moved: (item, { before, after }, handle) => moveRow(item, before, after, handle)
+    });
+  }
+  function moveRow(item, before, after, handle) {
+    const all = store.all;
+    const from = all.indexOf(item);
+    const was = all[from + 1]?.key ?? null;
+    // The row that was above it: what says where it stood when nothing on the page followed it.
+    const prior = all.slice(0, from).reverse().find((one) => shape.parentOf(one) === shape.parentOf(item))?.key ?? null;
+    // Dropped last on the page: before whatever follows the row now above it.
+    const to = before ? before.key : all.slice(all.indexOf(after) + 1).find((one) => one !== item && shape.parentOf(one) === shape.parentOf(item))?.key ?? null;
+    store.place(item, to);
+    draw();
+    handle.focus({ preventScroll: true });
+    editor.moved({ action: 'move', key: item.key, before: to, after: after?.key ?? null, ...(parentField && { parent: shape.parentOf(item) || null }) }, was, prior, rowName(item));
+  }
+
   // ── Rows that change from outside ──
   function changed(record) {
     const key = String(get(record, keyField) ?? '');
@@ -676,7 +1029,7 @@ export function start(element) {
         }
         item.ready = false;
         strip(item);
-        focused?.querySelector('button, a[href], input')?.focus({ preventScroll: true });
+        if (!typing_(focused)) focused?.querySelector('button, a[href], input')?.focus({ preventScroll: true });
         flash.add(key);
       },
       make() {
@@ -687,7 +1040,7 @@ export function start(element) {
   }
   /** Takes the script's own cells off a row, so that it can be put together again. */
   function strip(item) {
-    item.tr?.querySelectorAll(':scope > .wui-data-toggle').forEach((td) => td.remove());
+    item.tr?.querySelectorAll(':scope > .wui-data-toggle, :scope > .wui-data-drag, :scope > .wui-data-end-cell').forEach((td) => td.remove());
     item.tr?.classList.remove('wui-data-new');
   }
   const waiting = [];
@@ -835,6 +1188,11 @@ export function start(element) {
         if (more.hidden) info.focus({ preventScroll: true });
         break;
       case 'unsearch': clearSearch(); break;
+      case 'unfilter':
+        state.filters.clear();
+        ask();
+        info.focus({ preventScroll: true });
+        break;
       case 'unsort':
         state.sort = [];
         ask();
@@ -865,6 +1223,15 @@ export function start(element) {
         break;
       }
       case 'actions': if (item) showActions(go, item); break;
+      case 'edit': case 'addchild': case 'delete': if (item) handled(go.dataset.go, [item]); break;
+      case 'group': {
+        shape.foldGroup(go.dataset.group);
+        draw();
+        const again = body.querySelector(`[data-go="group"][data-group="${CSS.escape(go.dataset.group)}"]`);
+        again?.focus();
+        break;
+      }
+      case 'twist': if (item) twist(item, !item.open); break;
     }
   });
   if (bulk) {
@@ -873,10 +1240,15 @@ export function start(element) {
       if (!target) return;
       const byKey = new Map(store.all.map((item) => [item.key, item]));
       const keys = [...chosen];
+      if (handled(target.dataset.action, keys.map(chosenRow))) return;
       act(target.dataset.action, keys, keys.map((key) => byKey.get(key)).filter(Boolean).map(rowData), true);
     });
   }
   on(box, 'change', ({ target }) => {
+    if (groupSelect && target === groupSelect) {
+      state.group = groupSelect.value;
+      return ask();
+    }
     if (target === sizeSelect) {
       state.size = Number(sizeSelect.value);
       return ask();
@@ -943,6 +1315,7 @@ export function start(element) {
     const { item, opener } = actionFor;
     actionMenu.hidePopover();
     (opener.isConnected ? opener : item.tr?.querySelector('.wui-data-more'))?.focus();
+    if (chosen_.dataset.action && handled(chosen_.dataset.action, [item])) return;
     if (chosen_.dataset.action) act(chosen_.dataset.action, [item.key], [rowData(item)], false);
   });
   // Filled before it shows, so it is never seen (or pressed) empty.
@@ -954,11 +1327,12 @@ export function start(element) {
   on(window, 'popstate', () => {
     if (data.url !== 'history') return;
     // A list that grows keeps no page in the address: a link to a place on the page must not fold it up.
-    const view = () => JSON.stringify([state.q, state.sort, grows ? 0 : state.page, state.size]);
+    const view = () => JSON.stringify([state.q, state.sort, grows ? 0 : state.page, state.size, [...state.filters]]);
     const before = view();
     const had = state.page;
     state.sort = readSort(firstSort);
     state.size = firstSize;
+    state.filters.clear();
     fromAddress();
     if (before === view()) {
       state.page = had;
@@ -991,7 +1365,10 @@ export function start(element) {
       scroller.setAttribute('aria-label', caption || t('gridTable'));
     } else for (const attribute of ['tabindex', 'role', 'aria-label']) scroller.removeAttribute(attribute);
   }
-  const sized = new ResizeObserver(fit);
+  const sized = new ResizeObserver(() => {
+    fit();
+    tools.fit();
+  });
   sized.observe(scroller);
 
   // ── Begin ──
@@ -1014,6 +1391,9 @@ export function start(element) {
   else load();
 
   return () => {
+    editor?.destroy();
+    clearTimeout(hush);
+    announcer.remove();
     stop.abort();
     asking?.abort();
     typed.cancel();
@@ -1030,6 +1410,13 @@ export function start(element) {
     }
     added.forEach((node) => node.remove());
     added = [];
+    for (const item of store.all) {
+      item.tr?.querySelectorAll('.wui-data-twist').forEach((node) => node.remove());
+      item.cells?.forEach((td) => { td?.classList.remove('wui-data-node'); td?.removeAttribute('tabindex'); });
+    }
+    body.querySelectorAll(':scope > .wui-data-group').forEach((tr) => tr.remove());
+    if (navigates) for (const th of headCells) th.removeAttribute('tabindex');
+    tools.destroy(store.all);
     allWords?.remove();
     body.replaceChildren(...original);
     headCells.forEach((th, i) => {
@@ -1043,6 +1430,7 @@ export function start(element) {
       if (sorted) th.setAttribute('aria-sort', sorted);
       else th.removeAttribute('aria-sort');
     });
+    head.append(...headCells);
     if (bulk) {
       bulk.hidden = true;
       bulk.classList.remove('wui-data-bulk');
@@ -1051,7 +1439,8 @@ export function start(element) {
     box.querySelectorAll(':scope > input[type="hidden"][data-kept]').forEach((input) => input.remove());
     scroller.replaceWith(table);
     for (const node of [bar, selection, foot, sentinel, sortMenu, actionMenu]) node.remove();
-    box.classList.remove('wui-data-detailed', 'wui-data-cards');
+    box.classList.remove('wui-data-detailed', 'wui-data-cards', 'wui-data-expands', 'wui-data-editable');
+    groupSelect?.parentElement.remove();
     if (!hadClass) table.classList.remove('wui-table');
     wrapped.unwrap();
   };

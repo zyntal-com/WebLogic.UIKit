@@ -1,6 +1,7 @@
 /**
  * data-wui="knob" on a number field: a wheel without an end. Each notch (15 degrees) is one step; min and max stop it when the
- * field has them. Sends "wui:turn" with detail.what "right" or "left" for things that only care about the direction.
+ * field has them. Sends "wui:turn" with detail.what "right" or "left" for things that only care about the direction, also
+ * for a value changed by the arrow keys or typed.
  */
 import { h, keepDrawn, locked, watchState } from '../shared/dom.js';
 import { report } from '../shared/report.js';
@@ -21,6 +22,8 @@ export function start(element) {
   let from = null;
   let rest = 0;
   let before = '';
+  let said = input.value; // the value the last turn was told about, or the one before somebody's edit
+  let typed = null; // what somebody's edit has made of it, until its "change"
   const show = () => wheel.style.setProperty('transform', `rotate(${turned}deg)`);
   function step(by) {
     const old = input.value;
@@ -28,8 +31,12 @@ export function start(element) {
     else input.stepUp(by);
     if (input.value === old) return false;
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    report(input, 'turn', by > 0 ? 'right' : 'left', { value: Number(input.value) });
+    turn(by);
     return true;
+  }
+  function turn(by) {
+    said = input.value;
+    report(input, 'turn', by > 0 ? 'right' : 'left', { value: Number(input.value) });
   }
   const angle = (event) => {
     const at = view.getBoundingClientRect();
@@ -81,6 +88,23 @@ export function start(element) {
     calm = setTimeout(change, 300);
   }, { passive: false });
   on(input, 'input', draw);
+  // The keys and typing are the browser's own: only its "change" tells of them, and a script's is not a turn.
+  on(input, 'focus', () => (said = input.value));
+  // A script or a form's reset may have set it since: just before a key or a press, that is where a turn starts from.
+  const mark = () => {
+    if (input.value !== typed) said = input.value;
+  };
+  on(input, 'keydown', mark);
+  on(input, 'pointerdown', mark);
+  on(input, 'input', (event) => {
+    if (event.isTrusted) typed = input.value;
+  });
+  on(input, 'change', (event) => {
+    typed = null;
+    if (!event.isTrusted || input.value === '') return;
+    const by = Number(input.value) - Number(said);
+    if (by) turn(by);
+  });
   watchState(input, draw, stop.signal);
   keepDrawn(element, input, draw, stop.signal);
   return () => {

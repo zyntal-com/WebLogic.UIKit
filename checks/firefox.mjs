@@ -49,6 +49,8 @@ try {
       await send('browsingContext.navigate', { context, url: `${site.url}/${path}`, wait: 'complete' });
       await until('!!window.wui && !document.querySelector("[data-wui]:not([data-wui-ready]):not([data-wui=none])")');
       await body();
+      // Rows still on their way belong to this page: left behind, Firefox reports the broken fetch on the next one.
+      await until('!document.querySelector("table[aria-busy]")');
       assert.deepEqual(complaints, []);
       console.log(`ok    ${name}`);
     } catch (error) {

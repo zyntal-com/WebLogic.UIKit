@@ -66,7 +66,7 @@ function date(column, value) {
   if (!dated(at)) return null;
   // A day without a clock is that day everywhere.
   const day = /^\d{4}-\d\d-\d\d$/.test(String(value));
-  return { iso: day ? String(value) : new Date(at).toISOString(), words: formatter('DateTimeFormat', { ...(DATES[column.format] || DATES.date), ...(day && { timeZone: 'UTC' }) }).format(at) };
+  return { iso: day ? String(value) : new Date(at).toISOString(), words: formatter('DateTimeFormat', { ...(DATES[column.format] || DATES.date), ...(day ? { timeZone: 'UTC' } : column.clock) }).format(at) };
 }
 
 /** The value as words: for names of buttons, and for searching what a person can see. */

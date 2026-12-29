@@ -345,10 +345,15 @@ export function start(box) {
   });
   refused.observe(form, { subtree: true, attributes: true, attributeFilter: ['aria-invalid'] });
   let sent = false;
+  // Sent is done with: what the page changes afterwards (a calendar that loads again and finds the time taken, by this very
+  // form) must not be kept anew. Somebody who writes again is.
+  let kept = true;
+  on(form, 'input', (event) => event.isTrusted && (kept = true));
   // Without WebLogic's client the page is simply sent: what was kept has done its work.
   on(form, 'submit', (event) => !event.defaultPrevented && !globalThis.WebLogic && forgetKept());
   on(form, 'wl:form-success', () => {
     sent = true;
+    kept = false;
     forgetKept();
     celebrate(next);
     if (isWindow) setTimeout(() => box.close('sent'), 1200);
@@ -392,7 +397,7 @@ export function start(box) {
 
   // ── Kept until it is sent ──
   function save() {
-    if (!key) return;
+    if (!key || !kept) return;
     const values = {};
     for (const one of form.elements) {
       if (!one.name || one.matches(SECRET) || one.name.startsWith('__')) continue;

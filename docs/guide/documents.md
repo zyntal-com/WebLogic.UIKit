@@ -1,6 +1,6 @@
 # Documents and signature
 
-A PDF file, Markdown text and a signature. The gallery shows all three on `/documents`
+A PDF file, Markdown text, rich text and a signature. The gallery shows all four on `/documents`
 (`gallery/themes/gallery/templates/documents.html`, `gallery/DocumentPages.cs`).
 
 ## PDF
@@ -104,6 +104,71 @@ ends it; Tab leaves the field as always. In the toolbar the arrow keys move and 
 HTML-encoded, as WebLogic's `{model:…}` does, never with a raw tag: `<pre data-wui="markdown">{model:Description}</pre>`. What
 the browser shows safely is not thereby safe for anything else: if the server turns it into HTML itself, or mails it, it has to
 do its own escaping.
+
+## Rich text
+
+An editor for HTML, on a textarea:
+
+```html
+<textarea class="wui-input" data-wui="richtext" name="body" aria-label="Description">&lt;p&gt;Hello&lt;/p&gt;</textarea>
+```
+
+A WebLogic form needs nothing: a property with `[DataType(DataType.Html)]` is written as a textarea with
+`data-wl-richtext`, and every such textarea gets the editor.
+
+```csharp
+[Required, DataType(DataType.Html), StringLength(4000)]
+public string? Story { get; set; }
+```
+
+`data-wui="none"` on the textarea (or another `data-wui`) leaves it as it is. Without the script it is a textarea with HTML
+in it, and posts the same.
+
+The toolbar has the text style (paragraph, three headings, quote, code block), bold, italic, underline, struck through,
+inline code, highlight, subscript, superscript, bulleted and numbered lists, indent and outdent, link and remove link,
+horizontal line, clear formatting, undo, redo and the HTML source. There is no alignment, colour or font: WebLogic removes
+`style`. Pictures, tables, `details` and the like that are already in a text are kept and their words can be changed; the
+editor does not insert them.
+
+**The value.** The textarea stays where it is, out of sight, and holds the HTML. It is written only after somebody has
+edited: a text that is only looked at is posted exactly as it came. It fires `input` on each change and `change` when the
+focus leaves the editor. An empty text is `""`, so `required` works. `minlength` and `maxlength` are counted on the HTML, as
+the server counts them, and reported as the field's validity message. The field follows `disabled`, `readonly`,
+`aria-invalid`, the class `is-invalid`, `aria-describedby`, a form reset and `wui.refresh()`. Its `dir` and `lang` are
+also those of the editor, so `dir="auto"` follows what is written.
+
+**What is dropped.** The editor knows what WebLogic's sanitiser keeps by default: paragraphs, headings, quotes, code,
+lists, tables, links, pictures, `details` and simple inline elements, with `title`, `lang`, `dir` and the few attributes of
+links, pictures, cells and lists; addresses with `http`, `https`, `mailto`, `tel` or none; classes only as `language-…`.
+A text with anything else (another class, `style`, `id`, a frame, an entity it does not know) opens as HTML source with a
+note that says what would go, and is only shown visually when asked twice. If your site allows more in
+`WebHtmlSanitizerOptions`, such texts are therefore edited as source. `rel` on links is not counted: the server writes its
+own. The editor writes none.
+
+**Paste and drop** bring the words and their meaning only: no classes, styles, ids, event attributes or `data:` and `file:`
+pictures. Bold and italic said by a style (word processors do that) become `<strong>` and `<em>`. `Ctrl+Shift+V` pastes
+plain text. List items, table rows and cells copied without their list or table get one around them. Files are ignored, and after 200,000 characters the rest is left out, with a note. Text cannot be dragged about
+inside the editor; cut and paste it.
+
+Keyboard: `Ctrl`/`Cmd` with `B`, `I`, `U`, `K` (link), `Z`, `Y` and `Shift+Z`; `Ctrl+Shift+7` numbered and `Ctrl+Shift+8`
+bulleted list; `Enter` new paragraph or item (an empty item leaves the list, an empty last line leaves a code block),
+`Shift+Enter` new line; `Tab` and `Shift+Tab` indent and outdent in a list where that is possible, otherwise they leave as
+everywhere, and `Escape` then `Tab` always leaves. In a list where `Tab` would indent, that `Escape` stays in the editor,
+so a dialog around it is not closed; a second one closes it. `Alt+F10` goes to the toolbar, arrows move in it, `Escape` comes back.
+
+A link's address may be typed short: `example.com` becomes `https://example.com`, an e-mail address `mailto:…`. Other
+schemes are refused.
+
+**Server side.** The editor is a convenience, not a guard: anybody can post anything. WebLogic's form binder runs
+`IWebHtmlSanitizer` over every posted rich text value; if you read the field yourself, do that yourself.
+
+```csharp
+builder.MapPage("/story", async (request, ct) =>
+{
+    var sent = await request.Forms.BindAsync<StoryForm>(ct); // the HTML is sanitised here
+    return sent.IsValid ? FormResult.Success("Saved") : sent.Invalid("Please check the text.", "templates/story");
+}, "POST");
+```
 
 ## Signature
 
