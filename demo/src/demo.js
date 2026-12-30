@@ -61,15 +61,21 @@ function describe() {
 }
 
 /** The new look opens as a circle from where you clicked. */
+let opening = false;
+let pending = null; // the change that an opening circle has not made yet
+const flush = () => { pending?.(); pending = null; };
 function look(change, event) {
   const apply = () => { change(); describe(); };
-  if (!document.startViewTransition || calm.matches) return apply();
+  // A second circle started while one is still opening can freeze Chrome 158: the change is made at once instead.
+  if (!document.startViewTransition || calm.matches || opening) { flush(); return apply(); }
   const box = event?.target?.getBoundingClientRect?.();
   const [x, y] = event?.clientX ? [event.clientX, event.clientY] : box ? [box.x + box.width / 2, box.y + box.height / 2] : [innerWidth / 2, 0];
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const transition = document.startViewTransition(apply);
+  opening = true;
+  pending = apply;
+  const transition = document.startViewTransition(flush);
   transition.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 420, easing: 'ease-out', pseudoElement: '::view-transition-new(root)' }), () => {});
-  transition.finished.catch(() => {});
+  transition.finished.catch(() => {}).then(() => { opening = false; });
 }
 function theme(name, event) {
   if (!names.includes(name)) return;

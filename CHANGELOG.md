@@ -9,6 +9,7 @@
   a marked word inside a link are easier to read.
 - **Fixed, navbar:** the current link in a row of links is marked under the word, not at its side, and links in a
   drawer on a phone stand one under another.
+- **Fixed, demo:** switching themes quickly no longer freezes the tab in Chrome 158.
 - **Docs:** a checklist for testing by hand (Safari, phones, screen readers), the idle warning's events, and gallery
   examples for painting over boxes and the colour ring.
 - **Checks:** drawn contrast and focus rings in all 32 looks, behaviours no check started before, taking every

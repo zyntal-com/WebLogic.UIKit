@@ -9467,9 +9467,9 @@ A **small** lamp for the quay, made to *last*.
     const start_ = (i) => within2(parse3(values2()[i] || values2()[0]) || /* @__PURE__ */ new Date());
     if (!inline2) {
       on2(panel, "beforetoggle", (event) => {
-        const opening = event.newState === "open";
-        if (!fire(element, opening ? "show" : "hide", { kind: "calendar", panel }, opening)) return event.preventDefault();
-        if (!opening) return;
+        const opening2 = event.newState === "open";
+        if (!fire(element, opening2 ? "show" : "hide", { kind: "calendar", panel }, opening2)) return event.preventDefault();
+        if (!opening2) return;
         months = narrow.matches ? 1 : asked;
         const from2 = buttons.indexOf(event.source ?? document.activeElement);
         if (from2 >= 0) opener = from2;
@@ -14865,9 +14865,9 @@ A **small** lamp for the quay, made to *last*.
     const stop = new AbortController();
     const on2 = (target2, type2, handler) => target2.addEventListener(type2, handler, { signal: stop.signal });
     on2(panel, "beforetoggle", (event) => {
-      const opening = event.newState === "open";
-      if (!fire(element, opening ? "show" : "hide", { kind: "pick", panel }, opening)) return event.preventDefault();
-      if (!opening) {
+      const opening2 = event.newState === "open";
+      if (!fire(element, opening2 ? "show" : "hide", { kind: "pick", panel }, opening2)) return event.preventDefault();
+      if (!opening2) {
         if ("createOnBlur" in element.dataset && search.value.trim() && take(search.value)) {
           search.value = "";
           tell2();
@@ -18488,7 +18488,7 @@ A **small** lamp for the quay, made to *last*.
     }
     const changed3 = /* @__PURE__ */ new Set();
     let frame5 = 0;
-    function flush2() {
+    function flush3() {
       frame5 = 0;
       changed3.forEach(cell3);
       changed3.clear();
@@ -18507,7 +18507,7 @@ A **small** lamp for the quay, made to *last*.
       count5[state2]++;
       all3[i] = { state: state2, name: title2 };
       changed3.add(i);
-      frame5 ||= requestAnimationFrame(flush2);
+      frame5 ||= requestAnimationFrame(flush3);
     }
     const on2 = (target2, type2, handler) => target2.addEventListener(type2, handler, { signal: stop.signal });
     const at = (target2) => {
@@ -18986,7 +18986,7 @@ A **small** lamp for the quay, made to *last*.
     const toEnd = () => {
       list6.scrollTop = list6.scrollHeight;
     };
-    function flush2() {
+    function flush3() {
       frame5 = 0;
       if (paused) return say5();
       const more2 = waiting4.slice(-keep4);
@@ -19015,7 +19015,7 @@ A **small** lamp for the quay, made to *last*.
       say5();
     }
     const later4 = () => {
-      frame5 ||= requestAnimationFrame(flush2);
+      frame5 ||= requestAnimationFrame(flush3);
     };
     function add(value) {
       let found;
@@ -19088,7 +19088,7 @@ A **small** lamp for the quay, made to *last*.
       pause.classList.toggle("wui-icon-play", paused);
       status2.textContent = paused ? t("paused") : "";
       if (paused) say5();
-      else flush2();
+      else flush3();
     });
     on2(copy2, "click", async () => {
       const text4 = lines4.filter((line3) => !line3.row.hidden).map((line3) => [line3.time.toISOString(), line3.level.toUpperCase(), line3.from, line3.text].filter(Boolean).join("  ")).join("\n");
@@ -19105,7 +19105,7 @@ A **small** lamp for the quay, made to *last*.
     const off2 = element.dataset.live ? each(element.dataset.live, add) : () => {
     };
     waiting4 = before2.filter((node2) => node2.localName === "li").map(written);
-    flush2();
+    flush3();
     return () => {
       stop.abort();
       off2();
@@ -28102,12 +28102,12 @@ A **small** lamp for the quay, made to *last*.
     for (const found of text4.matchAll(/`+/g)) (ticks.get(found[0].length) || ticks.set(found[0].length, []).get(found[0].length)).push(found.index);
     const used = /* @__PURE__ */ new Map();
     let plain4 = "";
-    const flush2 = () => {
+    const flush3 = () => {
       if (plain4) out.push(plain4);
       plain4 = "";
     };
     const add = (node2) => {
-      flush2();
+      flush3();
       out.push(node2);
     };
     for (let i = 0; i < text4.length; ) {
@@ -28189,7 +28189,7 @@ A **small** lamp for the quay, made to *last*.
         const right = !SPACE.test(before2) && (!PUNCTUATION.test(before2) || SPACE.test(after) || PUNCTUATION.test(after));
         const opens = c === "_" ? left && (!right || PUNCTUATION.test(before2)) : left;
         const closes = c === "_" ? right && (!left || PUNCTUATION.test(after)) : right;
-        flush2();
+        flush3();
         const stack = openers2[c];
         while (closes && stack.length && n2 > 0) {
           const opener = stack[stack.length - 1];
@@ -28213,7 +28213,7 @@ A **small** lamp for the quay, made to *last*.
         i++;
       }
     }
-    flush2();
+    flush3();
     return out.map(node);
   }
   function cells(line3) {
@@ -33547,7 +33547,7 @@ ${a.value.slice(a.selectionStart, a.selectionEnd)}
   function tidy3(nodes, top = true) {
     const out = [];
     let run = [];
-    const flush2 = () => {
+    const flush3 = () => {
       const kept2 = collapse2(run);
       run = [];
       if (!kept2.length) return;
@@ -33557,13 +33557,13 @@ ${a.value.slice(a.selectionStart, a.selectionEnd)}
     for (const node2 of nodes) {
       if (!isBlock(node2)) run.push(node2);
       else {
-        flush2();
+        flush3();
         if (node2.tag !== "pre" && node2.tag !== "hr") node2.children = tidy3(node2.children, false);
         if (node2.tag === "pre" && typeof node2.children[0] === "string") node2.children[0] = node2.children[0].replace(/^\n/, "");
         out.push(node2);
       }
     }
-    flush2();
+    flush3();
     return out;
   }
   function house(nodes, parent = "") {
@@ -33728,19 +33728,19 @@ ${inside2}`;
     const walk = (element) => {
       let group3 = [];
       let blocks2 = false;
-      const flush2 = () => {
+      const flush3 = () => {
         if (group3.length) out.push({ parent: element, nodes: group3 });
         group3 = [];
       };
       for (const child3 of element.childNodes) {
         if (!isBlock2(child3)) group3.push(child3);
         else {
-          flush2();
+          flush3();
           blocks2 = true;
           walk(child3);
         }
       }
-      flush2();
+      flush3();
       if (!blocks2 && !element.firstChild && element !== root2 && HOLDS.test(element.tagName)) out.push({ parent: element, nodes: [] });
     };
     walk(root2);
@@ -34157,14 +34157,14 @@ ${inside2}`;
     write3(line3, [...slice2(old, 0, sel.from.o), ...list6, ...slice2(old, sel.from.o)]);
     return caret(sel.from.i, sel.from.o + length(list6));
   }
-  function type(root2, sel, text4, pending = {}) {
+  function type(root2, sel, text4, pending2 = {}) {
     let marks2 = collapsed(sel) ? marksAt(root2, sel) : pieces(lines2(root2), sel).flatMap(({ list: list6, a, b }) => slice2(list6, a, b))[0]?.m ?? marksAt(root2, sel);
     const at = linkOf(marks2);
     if (at && collapsed(sel)) {
       const list6 = runs(lines2(root2)[sel.from.i]);
       if (!slice2(list6, sel.from.o, sel.from.o + 1)[0]?.m.includes(at)) marks2 = marks2.filter((one3) => one3 !== at);
     }
-    for (const [tag, on2] of Object.entries(pending)) {
+    for (const [tag, on2] of Object.entries(pending2)) {
       if (on2 !== has(marks2, tag)) marks2 = on2 ? [...marks2, make2(tag)] : marks2.filter((one3) => !MARKS[tag].includes(one3.localName));
     }
     if (lines2(root2)[sel.from.i]?.parent.closest("pre")) marks2 = marks2.filter((one3) => one3.localName === "code");
@@ -34495,7 +34495,7 @@ ${inside2}`;
     const undone = [];
     const redone = [];
     let kept2 = null;
-    let pending = {};
+    let pending2 = {};
     let typedAt = 0;
     let typedKind = "";
     let composing = false;
@@ -34618,7 +34618,7 @@ ${inside2}`;
       const { nodes, lost } = parse4(area.value);
       rich.written = area.value;
       undone.length = redone.length = 0;
-      pending = {};
+      pending2 = {};
       kept2 = null;
       if (lost.length) {
         surface.replaceChildren();
@@ -34679,7 +34679,7 @@ ${inside2}`;
       const item = inList(surface, sel);
       for (const button2 of buttons) {
         const does = button2.dataset?.do;
-        if (does in MARKS) button2.setAttribute("aria-pressed", String(pending[does] ?? marks2.includes(does)));
+        if (does in MARKS) button2.setAttribute("aria-pressed", String(pending2[does] ?? marks2.includes(does)));
         else if (does === "ul" || does === "ol") button2.setAttribute("aria-pressed", String(item?.parentElement.localName === does));
         else if (does === "link") button2.setAttribute("aria-pressed", String(Boolean(linkAt(surface, sel))));
       }
@@ -34698,7 +34698,7 @@ ${inside2}`;
       surface.replaceChildren(...entry2.content.cloneNode(true).childNodes);
       kept2 = entry2.sel;
       typedAt = 0;
-      pending = {};
+      pending2 = {};
       if (document.activeElement === surface) select(surface, entry2.sel);
       if (area.value !== entry2.value) {
         area.value = entry2.value;
@@ -34737,7 +34737,7 @@ ${inside2}`;
       if (does in MARKS && collapsed(current2())) {
         if (off2()) return void 0;
         const sel = current2();
-        pending = { ...pending, [does]: !(pending[does] ?? active(surface, sel).includes(does)) };
+        pending2 = { ...pending2, [does]: !(pending2[does] ?? active(surface, sel).includes(does)) };
         kept2 = sel;
         if (document.activeElement === surface) select(surface, sel);
         return draw4();
@@ -34839,10 +34839,10 @@ ${inside2}`;
       const atEnd = link3 && line3 && !slice2(runs(line3), sel.from.o, sel.from.o + 1)[0]?.m.includes(link3);
       const typing = ["insertText", "insertReplacementText", "insertFromYank", "insertTranspose"].includes(kind);
       if (!typing) return stopIt();
-      if (some2 || atEnd || Object.keys(pending).length || getSelection().anchorNode?.nodeType !== 3) {
+      if (some2 || atEnd || Object.keys(pending2).length || getSelection().anchorNode?.nodeType !== 3) {
         stopIt();
-        const wanted2 = pending;
-        pending = {};
+        const wanted2 = pending2;
+        pending2 = {};
         return apply(() => type(surface, sel, data2, wanted2), some2 ? "" : "insert");
       }
       const now2 = performance.now();
@@ -34930,7 +34930,7 @@ ${inside2}`;
       if (rich.view !== "visual" || composing) return;
       const sel = read7();
       if (!sel) return;
-      if (kept2 && (sel.from.i !== kept2.from.i || sel.from.o !== kept2.from.o || !collapsed(sel))) pending = {};
+      if (kept2 && (sel.from.i !== kept2.from.i || sel.from.o !== kept2.from.o || !collapsed(sel))) pending2 = {};
       kept2 = sel;
       draw4();
     });
@@ -36772,19 +36772,32 @@ ${words8}
     tiles.forEach((other2) => $("button", other2).setAttribute("aria-pressed", String(other2 === tile)));
     $$("#picker button").forEach((button2) => button2.dataset.wuiTheme === name ? button2.setAttribute("aria-current", "true") : button2.removeAttribute("aria-current"));
   }
+  var opening = false;
+  var pending = null;
+  var flush2 = () => {
+    pending?.();
+    pending = null;
+  };
   function look2(change4, event) {
     const apply = () => {
       change4();
       describe();
     };
-    if (!document.startViewTransition || calm3.matches) return apply();
+    if (!document.startViewTransition || calm3.matches || opening) {
+      flush2();
+      return apply();
+    }
     const box = event?.target?.getBoundingClientRect?.();
     const [x, y] = event?.clientX ? [event.clientX, event.clientY] : box ? [box.x + box.width / 2, box.y + box.height / 2] : [innerWidth / 2, 0];
     const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const transition = document.startViewTransition(apply);
+    opening = true;
+    pending = apply;
+    const transition = document.startViewTransition(flush2);
     transition.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 420, easing: "ease-out", pseudoElement: "::view-transition-new(root)" }), () => {
     });
     transition.finished.catch(() => {
+    }).then(() => {
+      opening = false;
     });
   }
   function theme(name, event) {

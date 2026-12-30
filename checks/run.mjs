@@ -1157,6 +1157,7 @@ check('menu panels: fetched once, any content, keys, in every look', 'menus', as
   await page.js("document.querySelector('#nav-drill .wui-menu-card').click()");
   assert.equal(await page.js("[...document.querySelectorAll('#nav-drill > li > .wui-menu-entry')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length >= 5"), true);
   // What a server sends as HTML cannot run.
+  const before = page.complaints.length;
   const safe = await page.js(`(async () => {
     window.ran = 0;
     wui.answerFor('/menu/bad', () => new Response('<img src="data:image/png;base64,AA" onerror="ran++"><b onclick="ran++" onerror="ran++">b</b><script>ran++<\\/script><p>text</p>', { headers: { 'Content-Type': 'text/html' } }));
@@ -1171,6 +1172,8 @@ check('menu panels: fetched once, any content, keys, in every look', 'menus', as
     return [ran, list.querySelector('p')?.textContent, list.querySelectorAll('script, [onerror], a').length, list.querySelector('.wui-menu-card strong').textContent];
   })()`);
   assert.deepEqual(safe, [0, 'text', 0, '<b>x</b>']);
+  // Some Chrome versions also report the policy blocking the handlers that were sent on purpose. Only that is let through.
+  page.complaints.push(...page.complaints.splice(before).filter((line) => !line.startsWith('Executing inline event handler violates')));
 });
 
 check('a guide in a window: opens on the question, keeps its answers, and some cannot be left', 'parts', async (page) => {
