@@ -16,9 +16,13 @@ export async function launch({ apart = false } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'wui-'));
   const process_ = spawn(CHROME, ['--headless=new', '--mute-audio', '--hide-scrollbars', '--disable-gpu', MOUSE, '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 200 && !existsSync(portFile); i++) await sleep(50);
-  await sleep(100);
-  const [port, path] = readFileSync(portFile, 'utf8').split('\n');
+  // A machine that starts Chrome for the first time can take well over ten seconds. Both lines must be written.
+  let port, path;
+  for (let i = 0; i < 1200 && !path; i++) {
+    await sleep(50);
+    if (existsSync(portFile)) [port, path] = readFileSync(portFile, 'utf8').split('\n');
+  }
+  if (!path) { process_.kill(); throw new Error('Chrome did not start within a minute.'); }
   const socket = new WebSocket(`ws://127.0.0.1:${port}${path.trim()}`);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   const waiting = new Map();
@@ -28,14 +32,19 @@ export async function launch({ apart = false } = {}) {
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) {
-      const { resolve, reject, method } = waiting.get(message.id);
+      if (!waiting.has(message.id)) return; // answered after its time was up
+      const { resolve, reject, method, timer } = waiting.get(message.id);
       waiting.delete(message.id);
+      clearTimeout(timer);
       message.error ? reject(new Error(`${method}: ${message.error.message}`)) : resolve(message.result);
     } else pages.get(message.sessionId)?.(message);
   };
   const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
-    waiting.set(++next, { resolve, reject, method });
-    socket.send(JSON.stringify({ id: next, method, params, sessionId }));
+    const id = ++next;
+    // A call that is never answered must fail the check, not hang the run.
+    const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`${method}: no answer within two minutes`)); }, 120000);
+    waiting.set(id, { resolve, reject, method, timer });
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
   });
 
   return {

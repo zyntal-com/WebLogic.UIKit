@@ -276,6 +276,8 @@ try {
     }, { width, height, touch: width < 400 })))
   ];
   // A few at a time: the file is large, and fifty copies loading at once say more about the machine than about the demo.
+  // The first one clicks through every look, and a tab behind others may not be drawn: it goes alone.
+  await run(...list.shift());
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let next = list.shift(); next; next = list.shift()) await run(...next);
   }));

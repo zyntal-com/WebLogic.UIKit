@@ -33,22 +33,27 @@ jobs:
 
       # One failing check file does not hide what the others have to say.
       - name: Components
+        timeout-minutes: 20
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node checks/run.mjs
 
       - name: Pages
+        timeout-minutes: 10
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node checks/pages.mjs
 
       - name: Layout
+        timeout-minutes: 5
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node checks/layout.mjs
 
       - name: Demo
+        timeout-minutes: 10
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node checks/demo.mjs
 
       - name: Firefox
+        timeout-minutes: 5
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: node checks/firefox.mjs
 
