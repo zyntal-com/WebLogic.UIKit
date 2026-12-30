@@ -33,8 +33,9 @@ _disableAffix: true
 - [Getting started](guide/getting-started.md): install it and make a first page.
 - [The guide](guide/README.md): every element with a copy-and-paste example.
 - [Component list](components.md): what is in it, and what is not yet.
+- [Testing by hand](testing-by-hand.md): what to try in Safari, on phones and with a screen reader.
 - [Whole pages](guide/README.md#whole-pages): ten dashboards and 25 pages for reading, people and a shop.
 - [Live demo](https://zyntal-com.github.io/WebLogic.UIKit/demo/index.html): point at an example and press **Copy code**.
 
-It is an early preview (0.3.2): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
+It is an early preview (0.3.3): it works and is tested in Chrome and Firefox, but names may still change before 1.0.
 Needs [CL.WebLogic](https://zyntal-com.github.io/CL.WebLogic2/) 5.2.35-preview or newer.

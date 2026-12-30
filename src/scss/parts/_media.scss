@@ -62,6 +62,12 @@
       background-color: var(--wui-tone-hover);
       transform: scale(1.06);
     }
+
+    // It lies on a picture, which can be any colour: a white ring with a dark one around it shows on all of them.
+    &:focus-visible {
+      outline-color: #fff;
+      box-shadow: 0 0 0 calc(var(--wui-focus) * 2 + 4px) rgb(0 0 0 / 0.8);
+    }
   }
 
   // Subtitles: white on a dark plate, whatever the theme, as they lie on a picture.

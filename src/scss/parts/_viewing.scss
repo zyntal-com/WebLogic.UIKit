@@ -848,6 +848,12 @@
         opacity: 1;
       }
     }
+
+    // The one shown has a line already: with the focus it is twice as heavy.
+    &[aria-current]:focus-visible {
+      outline: calc(var(--wui-focus) * 2) solid var(--wui-tone);
+      outline-offset: -1px;
+    }
   }
 
   // stories: tall, with a bar for each at the top

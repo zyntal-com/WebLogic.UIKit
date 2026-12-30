@@ -42,7 +42,7 @@
     a[aria-current] {
       color: var(--wui-tone-text);
       font-weight: 650;
-      box-shadow: inset var(--bar, 3px) 0 0 var(--wui-tone);
+      box-shadow: inset var(--bar, 3px) var(--bar-under, 0px) 0 var(--wui-tone);
 
       &:dir(rtl) {
         --bar: -3px;
@@ -72,6 +72,17 @@
         text-decoration: underline 2px;
         text-underline-offset: 0.35em;
       }
+    }
+  }
+
+  // Links that stand in a row carry the bar under the word; in a column, a drawer too, it stays at their side.
+  .wui-nav:is(.wui-nav-fit, .wui-nav-fill, .wui-navbar .wui-nav):not(.wui-navbar dialog[open] .wui-nav) a[aria-current] {
+    --bar: 0px;
+    --bar-under: -3px;
+
+    @include when(mark, bar) {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
     }
   }
 
@@ -277,6 +288,11 @@
 
         &:dir(rtl) {
           box-shadow: inset -3px 0 0 var(--wui-tone);
+        }
+
+        // Soft here in every theme: the ring of a filled tab would be lost on it.
+        &:focus-visible {
+          outline-color: var(--wui-tone);
         }
       }
     }

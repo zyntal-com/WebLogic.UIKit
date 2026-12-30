@@ -429,6 +429,11 @@
       flex-wrap: wrap;
     }
 
+    // In an open drawer they stand one under another.
+    dialog[open] .wui-nav:not(.wui-nav-fit, .wui-menubar) {
+      display: grid;
+    }
+
     // Narrow: the links are behind a menu button.
     > details {
       flex: 1;
@@ -477,6 +482,13 @@
 
     a:focus-visible {
       outline-offset: calc(var(--wui-focus) * -1);
+    }
+
+    // The ring is drawn inside the link here: on a filled current link it takes the colour of the words.
+    a[aria-current]:focus-visible {
+      @include when(mark, fill) {
+        outline-color: var(--wui-on-tone);
+      }
     }
   }
 
@@ -656,6 +668,11 @@
   .wui :where(mark) {
     background: color-mix(in oklab, var(--wui-warning) 32%, var(--wui-surface));
     color: inherit;
+  }
+
+  // A link's colour is too weak on the marking: what was found is written in ink there.
+  .wui :where(a mark) {
+    color: var(--wui-ink);
   }
 
   .wui-figure {

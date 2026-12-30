@@ -1,8 +1,12 @@
 # Components
 
-What the kit has, what is not there yet, and what each part is called. **Draft** means it is in the gallery and works,
-but is not yet finished in all 16 themes. **Next** is not built yet. The kit takes inspiration from
+What the kit has, what is not there yet, and what each part is called. **Reviewed** means its look has been checked in
+the 16 themes: text contrast and the focus ring are measured by script on gallery pages in light and dark, and screenshots
+from Chrome, desktop and phone width, have been looked at (a sample, not every part in every theme). **Draft** means it is
+in the gallery and works, but has not been through that yet. **Next** is not built yet. The kit takes inspiration from
 [Bootstrap](https://getbootstrap.com) and other UI kits and component libraries; its code, names and artwork are its own.
+
+Not tried by a person: Safari, real phones and screen readers. [Testing by hand](testing-by-hand.md) lists what to try.
 
 ## The everyday parts
 
@@ -10,23 +14,23 @@ but is not yet finished in all 16 themes. **Next** is not built yet. The kit tak
 |---|---|---|
 | Breakpoints, containers, grid, columns, gutters, CSS grid | `wui-container`, `wui-cols`, `wui-col-*`, `wui-g-*`, `wui-cssgrid` ([Layout](guide/layout.md)); also `wui-app`, `wui-stack`, `wui-row`, `wui-grid`, `wui-split` | Draft |
 | Utilities, helpers, z-index | Classes in every group, spacing and colour from the theme ([Utilities](guide/utilities.md)); one z-index scale | Draft |
-| Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure`, `wui-thumbnail`, text and list classes ([guide](guide/content.md)) | Draft |
-| Tables | `wui-table`: tones, column stripes, plain, framed, groups, footer, stacked or scrolling by breakpoint ([guide](guide/content.md#tables)) | Draft |
+| Reboot, typography, images, prose | Plain HTML in `.wui`, `wui-prose`, `wui-figure`, `wui-thumbnail`, text and list classes ([guide](guide/content.md)) | Reviewed |
+| Tables | `wui-table`: tones, column stripes, plain, framed, groups, footer, stacked or scrolling by breakpoint ([guide](guide/content.md#tables)) | Reviewed |
 | Data tables | `data-wui="grid"`: sorting, search, pages, choosing, cell types, column filters, columns shown, moved, pinned and widened, totals, export and print, saved views, editing in the cell or a window with add, delete and undo, row details, groups with sums, tree rows, rows dragged into order, rows from JSON or a server ([guide](guide/data.md)) | Draft |
-| Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, `wui-form-side`, valid and invalid, tips; errors from WebLogic ([guide](guide/forms.md#layout-valid-and-invalid)) | Draft |
-| Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `data-wui="range"` with value over the thumb and ticks | Draft |
-| Input group, floating labels, form adorn | `wui-group`, `wui-float`, `wui-adorn` | Draft |
+| Field, form control, layout, validation | `wui-field`, `wui-input`, `wui-form`, `wui-form-side`, valid and invalid, tips; errors from WebLogic ([guide](guide/forms.md#layout-valid-and-invalid)) | Reviewed |
+| Checkbox, radio, switch, range | `wui-box`, `wui-switch`, `data-wui="range"` with value over the thumb and ticks | Reviewed |
+| Input group, floating labels, form adorn | `wui-group`, `wui-float`, `wui-adorn` | Reviewed |
 | Combobox, datepicker | `data-wui="pick"` with chips and new values; `data-wui="calendar"` with ranges, several days and months, month and year, inline ([guide](guide/forms.md)) | Draft |
-| OTP input, password strength | `data-wui="code"` with groups and masking, `data-wui="password"` | Draft |
-| Accordion, collapse | `wui-accordion` ([variants](guide/variants.md#accordion)), `data-wui="collapse"` with `wui-collapse` ([guide](guide/windows.md#collapse)) | Draft |
-| Alert, badge, avatar, chips | `wui-alert`, `wui-badge`, `wui-avatar`, `wui-chip`, `data-wui="dismiss"` ([guide](guide/variants.md)) | Draft |
-| Breadcrumb, pagination, stepper, tab | `wui-crumbs`, `wui-pager`, `wui-steps`, `wui-tabs` ([guide](guide/variants.md)) | Draft |
-| Button, button group, close button, toggler | `wui-button`, `wui-join`, `wui-close`, `aria-pressed`, `data-wui="toggler"` | Draft |
-| Card, list group, carousel | `wui-card`, `wui-items`, `wui-carousel` | Draft |
-| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `data-wui="menu"` and `"dropdown"`, `data-wui="popover"` and `"tip"`, `wui.notify()`, `wui-toast` ([guide](guide/windows.md)) | Draft |
+| OTP input, password strength | `data-wui="code"` with groups and masking, `data-wui="password"` | Reviewed |
+| Accordion, collapse | `wui-accordion` ([variants](guide/variants.md#accordion)), `data-wui="collapse"` with `wui-collapse` ([guide](guide/windows.md#collapse)) | Reviewed |
+| Alert, badge, avatar, chips | `wui-alert`, `wui-badge`, `wui-avatar`, `wui-chip`, `data-wui="dismiss"` ([guide](guide/variants.md)) | Reviewed |
+| Breadcrumb, pagination, stepper, tab | `wui-crumbs`, `wui-pager`, `wui-steps`, `wui-tabs` ([guide](guide/variants.md)) | Reviewed |
+| Button, button group, close button, toggler | `wui-button`, `wui-join`, `wui-close`, `aria-pressed`, `data-wui="toggler"` | Reviewed |
+| Card, list group, carousel | `wui-card`, `wui-items`, `wui-carousel` | Reviewed |
+| Dialog, drawer, menu, popover, tooltip, toasts | `wui-dialog`, `wui-drawer`, `data-wui="menu"` and `"dropdown"`, `data-wui="popover"` and `"tip"`, `wui.notify()`, `wui-toast` ([guide](guide/windows.md)) | Reviewed |
 | JavaScript: instances, methods, events before and after | `wui.use`, `wui.get`, `wui:show`, `wui:shown`, `wui:hide`, `wui:hidden` for all of the above ([guide](guide/windows.md#methods-and-events)) | Draft |
-| Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar` with `wui-drawer`, `data-wui="spy"` ([guide](guide/variants.md)) | Draft |
-| Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` ([guide](guide/variants.md#placeholder-spinner-and-progress)) | Draft |
+| Nav, nav overflow, navbar, scrollspy | `wui-nav`, `data-wui="fit"`, `wui-navbar` with `wui-drawer`, `data-wui="spy"` ([guide](guide/variants.md)) | Reviewed |
+| Placeholder, progress, spinner | `wui-skeleton`, `wui-progress`, `wui-spinner` ([guide](guide/variants.md#placeholder-spinner-and-progress)) | Reviewed |
 
 ## Not there yet
 

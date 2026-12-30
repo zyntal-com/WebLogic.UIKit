@@ -7,6 +7,8 @@
   homepage: guide/README.md
 - name: Components
   href: components.md
+- name: Testing by hand
+  href: testing-by-hand.md
 - name: Live demo
   href: https://zyntal-com.github.io/WebLogic.UIKit/demo/index.html
 - name: GitHub

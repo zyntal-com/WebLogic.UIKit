@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CodeLogic.WebLogic" Version="5.2.38-preview" />
+    <PackageReference Include="CodeLogic.WebLogic" Version="5.2.39-preview" />
     <Content Remove="data/**;themes/weblogic-ui/**" />
     <Compile Remove="data/**" />
   </ItemGroup>

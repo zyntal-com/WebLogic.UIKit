@@ -1,0 +1,72 @@
+name: Checks
+
+# The kit's checks in real browsers, against the gallery.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHROME_PATH: /usr/bin/google-chrome
+  FIREFOX_PATH: /usr/bin/firefox
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Prepare
+        id: prepare
+        uses: ./.github/actions/prepare
+
+      # One failing check file does not hide what the others have to say.
+      - name: Components
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node checks/run.mjs
+
+      - name: Pages
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node checks/pages.mjs
+
+      - name: Layout
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node checks/layout.mjs
+
+      - name: Demo
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node checks/demo.mjs
+
+      - name: Firefox
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: node checks/firefox.mjs
+
+  sizes:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Prepare
+        uses: ./.github/actions/prepare
+
+      - name: Every page at every size, part ${{ matrix.part }} of ${{ strategy.job-total }}
+        run: node checks/sizes.mjs
+        env:
+          SHARE: ${{ matrix.part }}/${{ strategy.job-total }}

@@ -38,9 +38,11 @@ $places: (
 
 // Heading and buttons stay; what is between them scrolls.
 @mixin fixed-ends {
+  // Not only while open: a window that is leaving is still a flex box, and would lay its parts side by side.
+  flex-direction: column;
+
   &[open] {
     display: flex;
-    flex-direction: column;
     overflow: hidden;
   }
 

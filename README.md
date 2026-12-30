@@ -3,7 +3,7 @@
 Our own UI kit for [CL.WebLogic](https://github.com/zyntal-com/CL.WebLogic2): one stylesheet and one script, 16 themes that
 really look different, each in light and dark, in five sizes, and 764 icons of its own.
 
-**Status: 0.3.2, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
+**Status: 0.3.3, an early preview.** It works and is tested in Chrome and Firefox, but names may still change before 1.0.
 
 - **Whole pages** to copy from: ten dashboards, and 25 pages for reading, people and a shop.
 - **Full-screen pages:** signing in in several layouts, error pages with their own drawings, offline, maintenance and more.
@@ -39,7 +39,7 @@ Download `demo/index.html` and open it in a browser: everything is in that one f
 ## Use it in a site
 
 Needs CL.WebLogic 5.2.35-preview or newer. It is a preview, so name the version
-(`dotnet add package CodeLogic.WebLogic --version 5.2.38-preview`); without it NuGet installs 5.1. Copy the kit into the site,
+(`dotnet add package CodeLogic.WebLogic --version 5.2.39-preview`); without it NuGet installs 5.1. Copy the kit into the site,
 then turn it on:
 
 ```

@@ -1,0 +1,61 @@
+# What every job of checks.yml does first: build the kit, make sure what is committed is what the
+# build gives, and build the gallery the checks run against.
+name: Prepare the kit
+description: Tools, fonts, the kit, the gallery and the one-file demo
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Setup .NET 11
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '11.0.x'
+
+    # The checks measure text: name the fonts and say which the generic names mean (checks/fonts.conf),
+    # whatever the runner image happens to carry.
+    - name: Fonts
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu-core fonts-noto-color-emoji
+        mkdir -p ~/.config/fontconfig
+        cp checks/fonts.conf ~/.config/fontconfig/fonts.conf
+
+    - name: Install
+      shell: bash
+      run: npm ci
+
+    - name: Build the kit
+      shell: bash
+      run: npm run build
+
+    - name: Put the kit into the gallery
+      shell: bash
+      run: node tools/put.mjs gallery
+
+    - name: Build the gallery
+      shell: bash
+      run: dotnet build gallery
+
+    - name: Build the demo
+      shell: bash
+      run: npm run demo
+
+    # Built files that are committed have to be what a fresh build gives. A new version folder that
+    # was never added counts too.
+    - name: Committed build output is up to date
+      shell: bash
+      run: |
+        built="kit demo/index.html gallery/themes/gallery/templates/icons.html"
+        changed=$(git status --porcelain --untracked-files=all -- $built)
+        if [ -n "$changed" ]; then
+          echo "$changed"
+          git diff --stat -- $built
+          echo "::error::Built files differ from a fresh build. Run 'npm run build' and 'npm run demo', and commit the result."
+          exit 1
+        fi

@@ -45,6 +45,95 @@ check('contrast of text and controls in all 32 looks', 'sheet', async (page) => 
   assert.equal(bad.length, 0, `${bad.length} too weak:\n${bad.join('\n')}`);
 });
 
+// The check above reads the themes' values. These two read what is drawn: every run of words and every kind of control,
+// on the gallery's own pages, in all 32 looks. Words on pictures, gradients and inside drawings are not measured.
+const LOOKS = `for (const theme of ${JSON.stringify(THEMES)}) for (const scheme of ['light', 'dark']) {
+  document.documentElement.dataset.wuiTheme = theme; document.documentElement.dataset.wuiScheme = scheme;
+  const look = theme + ' ' + scheme;
+  await new Promise((done) => setTimeout(done, 30));
+  finish();`;
+const MEASURE = `const canvas = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true }), memo = new Map();
+  const rgba = (c) => { if (!memo.has(c)) { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = c; canvas.fillRect(0, 0, 1, 1); const d = canvas.getImageData(0, 0, 1, 1).data; memo.set(c, [d[0], d[1], d[2], d[3] / 255]); } return memo.get(c); };
+  const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+  const light = (c) => [0, 1, 2].map((i) => c[i] / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const ground = (e) => { const layers = []; for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n); if (/url\\(|gradient/.test(s.backgroundImage) && n !== document.body && n !== document.documentElement && s.backgroundRepeat !== 'no-repeat') return null; const c = rgba(s.backgroundColor); if (c[3]) layers.push(c); if (c[3] > 0.99) break; } return layers.reverse().reduce((under, c) => over(c, under), [255, 255, 255]); };
+  const named = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '.' + [...e.classList].join('.'));
+  const finish = () => document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().endTime !== Infinity) a.finish(); });`;
+const settled = "!document.querySelector('[data-wui]:not([data-wui-ready])')";
+
+for (const path of ['parts', 'variants', 'fields', 'network', 'common', 'windows', 'albums', 'shop/search', 'content', 'forms']) check(`contrast of the words drawn on /${path} in all 32 looks`, path, async (page) => {
+  await page.until(settled, 20000);
+  const bad = await page.js(`(async () => { ${MEASURE}
+    const bad = new Map();
+    // Left out: what is switched off, words that lie on a picture or on a piece that is beside them (the sliding
+    // choice, the free places of a cabinet).
+    const apart = ':disabled, [aria-disabled="true"], [inert], option, svg, .wui-card-overlay, .wui-front-panel, .wui-slide-choice, [data-wui="slide"] + *';
+    ${LOOKS}
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        const e = t.parentElement;
+        if (!/[\\p{L}\\p{N}]/u.test(t.data) || e.closest(apart) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const box = e.getBoundingClientRect(), s = getComputedStyle(e), ink = rgba(s.color);
+        if (box.width < 3 || box.height < 3 || s.clipPath !== 'none' || !ink[3]) continue;
+        let opacity = 1; for (let n = e; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+        const under = ground(e);
+        if (!under || opacity < 0.9) continue;
+        const size = parseFloat(s.fontSize), least = size >= 24 || (size >= 18.6 && Number(s.fontWeight) >= 700) ? 3 : 4.5;
+        const r = ratio(over(ink, under), under);
+        if (r < least) bad.set(named(e.parentElement) + ' > ' + named(e) + ' “' + t.data.trim().slice(0, 30) + '”', look + ' ' + r.toFixed(2) + ' < ' + least);
+      }
+    }
+    return [...bad].map(([at, why]) => at + ': ' + why);
+  })()`);
+  assert.deepEqual(bad.slice(0, 20), [], `${bad.length} too weak`);
+});
+
+// A control that takes the focus gets an outline that stands 3 to 1 from what is behind it; another change of looks
+// is not enough. Not measured: the handles of the two-handle slider, whose ring is on a part a script cannot read.
+for (const path of ['parts', 'common', 'viewing', 'media', 'fields', 'variants', 'content', 'windows', 'forms', 'menus', 'layout']) check(`the focus shows on every kind of control on /${path} in all 32 looks`, path, async (page) => {
+  await page.until(settled, 20000);
+  const bad = await page.js(`(async () => { ${MEASURE}
+    const kinds = new Map(), bad = new Map();
+    for (const e of document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex="0"]')) {
+      if (e.disabled || e.type === 'hidden' || !e.checkVisibility({ visibilityProperty: true })) continue;
+      const key = [e.tagName, e.type, e.className, e.parentElement.className, e.hasAttribute('aria-current')].join('|');
+      if (!kinds.has(key)) kinds.set(key, e);
+    }
+    // The ring may be drawn by the control, by what holds it or by a neighbour.
+    const near = (e) => [e, e.parentElement, e.parentElement.parentElement, e.parentElement.parentElement?.parentElement, e.nextElementSibling, e.nextElementSibling?.firstElementChild, e.firstElementChild, ...e.parentElement.querySelectorAll(':scope > .wui-active, .wui-dial-knob, svg .ring, .wui-bars-row')].filter(Boolean);
+    const PARTS = [null, '::before', '::after'];
+    const drawn = (n, part) => { const s = getComputedStyle(n, part); return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset].join(); };
+    ${LOOKS}
+      for (const e of kinds.values()) {
+        document.activeElement.blur(); finish();
+        const around = near(e), before = around.map((n) => PARTS.map((part) => drawn(n, part)));
+        e.focus({ focusVisible: true, preventScroll: true }); finish();
+        const at = named(e.parentElement) + ' > ' + named(e);
+        if (document.activeElement !== e) {
+          // Only what is out of reach on purpose may refuse: replaced by another control, or in a closed menu.
+          if (!e.closest('[inert], [aria-hidden="true"]') && e.getBoundingClientRect().width) bad.set(at, look + ': does not take the focus');
+          continue;
+        }
+        if (e.matches('.wui-between input')) continue;
+        let rings = 0, best = 0;
+        around.forEach((n, i) => PARTS.forEach((part, k) => {
+          if (before[i][k] === drawn(n, part)) return;
+          const s = getComputedStyle(n, part);
+          if (s.outlineStyle === 'none' || !parseFloat(s.outlineWidth)) return;
+          rings++;
+          const under = ground(parseFloat(s.outlineOffset) < 0 ? n : n.parentElement ?? n);
+          best = Math.max(best, under ? ratio(over(rgba(s.outlineColor), under), under) : 21);
+        }));
+        if (!rings) bad.set(at, look + ': no ring'); else if (best < 3) bad.set(at, look + ': ring ' + best.toFixed(2));
+      }
+      document.activeElement.blur();
+    }
+    return [...bad].map(([at, why]) => at + ' ' + why);
+  })()`);
+  assert.deepEqual(bad.slice(0, 20), [], `${bad.length} without a clear ring`);
+});
+
 check('dates: keys, picking, min of a month and focus back', '', async (page) => {
   await page.until("document.querySelector('#q-date').parentElement.dataset.wuiReady === ''");
   await page.js("addEventListener('change', (e) => { window.changed = [...(window.changed || []), e.target.id]; })");
@@ -416,7 +505,7 @@ check('charts: odd data, CSV, dates, many series and nothing at all', 'charts', 
   assert.equal(await of({ type: 'bar', data: [{ n: '<img src=x onerror=alert(1)>', v: 1 }] }, "(f) => f.querySelectorAll('img').length"), 0);
   const ms = await page.js(`(async () => { const data = Array.from({ length: 5000 }, (_, i) => ({ t: 1.7e12 + i * 6e4, a: Math.sin(i / 50), b: Math.cos(i / 70) })); const [f, c] = await make({ data }); const s = performance.now(); for (let i = 0; i < 5; i++) c.draw(); const took = (performance.now() - s) / 5; f.remove(); return took; })()`);
   assert.ok(ms < 60, `${ms.toFixed(0)} ms for 10,000 points`);
-});
+}, { alone: true });
 
 check('every kind of chart draws what the data says', 'charts', async (page) => {
   await page.js(`(() => {
@@ -534,6 +623,8 @@ const carry = async (page, from, to) => {
   const at = async (selector, share) => page.js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width * ${share[0]}, r.y + r.height * ${share[1]}]; })()`);
   await page.js(`document.querySelector(${JSON.stringify(from)}).scrollIntoView({ block: 'center' })`);
   await sleep(120);
+  // What was moved a moment ago still glides to its place: where it is read on the way, the pointer misses it.
+  await page.until("!document.getAnimations().some((a) => a.playState === 'running' && a.effect.getComputedTiming().endTime !== Infinity)");
   const [a, b] = [await at(from, [0.5, 0.5]), await at(to, [0.5, 0.5])];
   const mouse = (type, [x, y]) => page.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
   await mouse('mousePressed', a);
@@ -2030,7 +2121,7 @@ check('very many points: 100,000 are drawn, and drawn again, in a generous time'
     await page.js(`${name}.destroy(); ${name}.figure.remove()`);
   }
   return `ms of work, first + three redraws: ${notes.join(', ')}`;
-});
+}, { alone: true });
 
 check('charts: the examples with very many points in the gallery are filled when they come near', 'charts', async (page) => {
   assert.equal(await page.js("document.querySelectorAll('#many-line .wui-chart-marks path, #many-dots .wui-chart-marks path').length"), 0, 'not before');
@@ -2464,7 +2555,7 @@ check('log: smooth at 200 lines a second, and nothing grows', 'network', async (
   const grown = (await heap()) - start;
   assert.ok(grown < 3e6, `${(grown / 1e6).toFixed(1)} MB more`);
   return `${cost.toFixed(1)} ms of work a frame`;
-});
+}, { alone: true });
 
 check('overviews: taken off the page they leave nothing, and the plain HTML comes back', 'network', async (page) => {
   await page.until(everyStarted);
@@ -2600,12 +2691,19 @@ check('traffic: numbers with units, peak, and a picture with both sides on one s
 check('traffic: stands still under the pointer, reads with keys, goes on by itself, pauses with its button', 'network', async (page) => {
   await page.until(flowReady);
   const at = () => page.js("(() => { const s = document.querySelector('#net-traffic .wui-traffic-moving svg'); return [getComputedStyle(s).transform, document.querySelector('#net-traffic .down .line').getAttribute('d').length].join(); })()");
-  const moves = async () => { const one = await at(); await sleep(500); return one !== await at(); };
+  // Movement is waited for, however late a busy machine draws it; standing still is read from the animation itself.
+  const moves = async () => { const one = await at(); for (let i = 0; i < 100; i++) { await sleep(50); if (one !== await at()) return true; } return false; };
+  const still = async () => {
+    await page.until("document.querySelector('#net-traffic .wui-traffic-moving svg').getAnimations().every((a) => a.playState !== 'running' && !a.pending)");
+    const one = await at();
+    await sleep(500);
+    return one === await at();
+  };
   assert.ok(await moves(), 'it moves');
   await flowPoint(page, '#net-traffic .wui-over-plot', 0.4);
   await page.until("document.querySelector('#net-traffic .wui-over-tip').checkVisibility()");
   await sleep(1300); // a value has come meanwhile
-  assert.equal(await moves(), false);
+  assert.ok(await still(), 'it stands still');
   assert.match(await page.js("document.querySelector('#net-traffic .wui-over-tip').textContent"), /\d:\d\d:\d\d.*Down[\d.]+\sMbit\/s.*Up[\d.]+\sMbit\/s/);
   // The dot stands on the line and under the pointer.
   assert.ok(await page.js("(() => { const p = document.querySelector('#net-traffic .wui-over-plot').getBoundingClientRect(), d = document.querySelector('#net-traffic b.down').getBoundingClientRect(); return Math.abs(d.x + d.width / 2 - p.x - p.width * 0.4) < 12 && d.y < p.y + p.height; })()"));
@@ -2615,15 +2713,13 @@ check('traffic: stands still under the pointer, reads with keys, goes on by itse
   await page.key('ArrowLeft');
   const first = await page.js("document.querySelector('#net-traffic [role=status]').textContent");
   await page.key('ArrowLeft');
-  const second = await page.js("document.querySelector('#net-traffic [role=status]').textContent");
+  await page.until(`document.querySelector('#net-traffic [role=status]').textContent !== ${JSON.stringify(first)}`);
   assert.match(first, /Down .*Mbit/);
-  assert.notEqual(first, second);
   await page.key('Escape');
   assert.equal(await page.js("document.querySelector('#net-traffic .wui-over-tip').checkVisibility()"), false);
   await page.click('#net-traffic .wui-over-head button');
   await page.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
-  await sleep(300);
-  assert.equal(await moves(), false);
+  assert.ok(await still(), 'paused');
   assert.equal(await page.js("document.querySelector('#net-traffic .wui-over-head button').getAttribute('aria-label')"), 'Go on: 203.0.113.24');
   await page.js("document.querySelector('#net-traffic .wui-over-head button').click()");
   assert.ok(await moves());
@@ -2719,7 +2815,7 @@ check('traffic: scrolling costs the page next to nothing', 'network', async (pag
   const spent = ((await busy()) - before) / 2;
   assert.ok(spent < 0.1, `${(spent * 100).toFixed(1)} % of the time`);
   return `${frames.toFixed(0)} frames a second, script ${(spent * 100).toFixed(1)} % of the time`;
-});
+}, { alone: true });
 
 check('values over time: Danish, right to left, and names that are only text', 'network', async (page) => {
   await page.until(flowReady);
@@ -3947,6 +4043,15 @@ check('player: keys, chapters, subtitles, speed and names', 'media', async (page
   await page.until(`document.querySelector('.wui-media-video .wui-media-cue').textContent.startsWith('En havn')`);
   const unnamed = await page.js("[...document.querySelectorAll('.wui-media :is(button, input, select)')].filter((e) => !e.getAttribute('aria-label')).length");
   assert.equal(unnamed, 0);
+  await page.js(`${v}.closest('.wui-media').focus()`);
+  await page.js(`${v}.currentTime = 2`);
+  for (const [key, vk, at] of [['l', 76, 12], ['j', 74, 2], ['End', 35, null], ['Home', 36, 0]]) {
+    await page.key(key, { vk });
+    await page.until(at === null ? `${v}.currentTime > ${v}.duration - 0.2` : `Math.abs(${v}.currentTime - ${at}) < 0.3`);
+  }
+  const muted = await page.js(`${v}.muted`);
+  await page.key('m', { vk: 77 });
+  await page.until(`${v}.muted === ${!muted}`);
 });
 
 check('player: waveform, playlist, one at a time, and it goes away clean', 'media', async (page) => {
@@ -4092,7 +4197,7 @@ check('markdown: tags are text, bad addresses are not links, lists, tables, task
   assert.deepEqual(got, { img: 0, links: [`${origin}/order`, 'https://example.com/(a)', 'https://example.com/p.png'], ids: ['one', 'one-1'], nested: 1, task: 1, start: 3, cell: '|', end: 'end', strong: 1, del: 1, code: '<b>', toc: 2, snake: true });
   await page.js("document.querySelector('#md').remove()");
   await page.js("document.querySelector('#md + .wui-md')?.remove()");
-});
+}, { alone: true });
 
 check('markdown editor: buttons and keys write into the textarea, the preview follows, lists go on', 'documents', async (page) => {
   await page.until(ready);
@@ -5187,7 +5292,7 @@ check('grid: 100,000 rows stay smooth', 'data-json', async (page) => {
   assert.ok(load < 4000, `load ${load} ms`);
   for (const [what, time] of Object.entries(ms)) assert.ok(time < 1500, `${what}: ${time} ms`);
   return `made, read, shown ${load} ms; ` + Object.entries(ms).map(([what, time]) => `${what} ${time} ms`).join(', ');
-});
+}, { alone: true });
 
 // ── Hard cases ──
 const made = (id, attributes, head, rows = '') => `<table class="wui-table" id="${id}" data-wui="grid" ${attributes}><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -6069,6 +6174,13 @@ check('dialogs: outside click and Escape, refusal, static, swap, beside the page
   await page.until(`!${open('d-beside')}`);
 });
 
+check('dialogs: one that scrolls keeps its layout while it leaves', 'windows', async (page) => {
+  await page.until("!!document.querySelector('#d-long') && !document.querySelector('[data-wui]:not([data-wui-ready])')");
+  const widths = await page.js(`(() => { const box = document.querySelector('#d-long'); const read = () => [...box.children].map((part) => part.offsetWidth).join();
+    box.showModal(); for (const a of box.getAnimations({ subtree: true })) a.finish(); const open = read(); box.close(); return [open, read()]; })()`);
+  assert.equal(widths[1], widths[0]);
+});
+
 check('drawers: the four edges in both directions, pushed back by the heading, part of the page when wide', 'windows', async (page) => {
   await listening(page);
   const box = (id) => `(() => { const r = document.querySelector('#${id}').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(innerWidth - r.right), Math.round(innerHeight - r.bottom)]; })()`;
@@ -6313,6 +6425,34 @@ check('navbar: the links are a drawer on a phone and part of the bar when wide',
   await page.until("document.querySelector('#v-nav').matches(':modal')");
   await page.key('Escape');
   await page.until("!document.querySelector('#v-nav').open");
+});
+
+check('navbar: the current link is marked under the word in a row of links, at its side in a drawer', 'variants', async (page) => {
+  await ready(page);
+  // The offsets of the marker's shadow, across and down.
+  const mark = (link) => page.js(`getComputedStyle(document.querySelector('${link}')).boxShadow.match(/-?[\\d.]+px -?[\\d.]+px/)?.[0]`);
+  const [bar, fit, drawer] = ['#v-nav [aria-current]', '#v-navbar .wui-nav-fit [aria-current]', '#v-nav [aria-current]'];
+  for (const theme of ['plainsong', 'planroom', 'switchyard']) {
+    await page.js(`document.documentElement.dataset.wuiTheme = '${theme}'`);
+    await sleep(300);
+    assert.deepEqual([await mark(bar), await mark(fit)], ['0px -3px', '0px -3px'], theme);
+  }
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.until("!document.querySelector('#v-nav').checkVisibility()");
+  await page.click('#v-navbar .wui-navbar-toggle');
+  await page.until("document.querySelector('#v-nav').matches(':modal')");
+  await sleep(300);
+  assert.equal(await mark(drawer), '3px 0px');
+});
+
+check('navbar: in the drawer on a phone the links stand one under another', 'variants', async (page) => {
+  await ready(page);
+  await page.call('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
+  await page.until("!document.querySelector('#v-nav').checkVisibility()");
+  await page.click('#v-navbar .wui-navbar-toggle');
+  await page.until("document.querySelector('#v-nav').matches(':modal')");
+  const tops = await page.js("[...document.querySelectorAll('#v-nav .wui-nav > li')].map((li) => li.offsetTop)");
+  assert.ok(tops.length === 3 && tops[0] < tops[1] && tops[1] < tops[2], `tops ${tops}`);
 });
 
 check('contents that follow: its own box, the link above, the event, smooth without losing the keyboard', 'variants', async (page) => {
@@ -7743,6 +7883,250 @@ check('a filter form hears only of its own selects, and finds the select of a pi
   await page.until(`${focus}.matches('#ff .wui-pick button')`);
 });
 
+// ── Parts that nothing else starts, the calls a page's own code makes, and every behaviour taken away and started again ──
+const qaPut = async (page, html, until) => { await page.html(`<div id="here">${html}</div>`); await page.until(until); };
+const qaStarted = (selector) => `document.querySelector('${selector}')?.dataset.wuiReady === ''`;
+const qaSpot = (page, selector, share = [0.5, 0.5]) => page.js(`(() => { const e = document.querySelector('${selector}'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width * ${share[0]}, r.y + r.height * ${share[1]}]; })()`);
+const qaMouse = (page, type, [x, y], button = 'left') => page.call('Input.dispatchMouseEvent', { type, x, y, button, buttons: type === 'mouseReleased' || (type === 'mouseMoved' && button === 'none') ? 0 : button === 'right' ? 2 : 1, clickCount: 1 });
+const qaPull = async (page, from, to) => {
+  await qaMouse(page, 'mousePressed', from);
+  for (let i = 1; i <= 8; i++) await qaMouse(page, 'mouseMoved', [from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8]);
+  await qaMouse(page, 'mouseReleased', to);
+};
+
+check('paint: pulling over boxes gives them all the same, each tells of its change, and keys still work', '', async (page) => {
+  await qaPut(page, `<fieldset class="wui-paint" data-wui="paint" id="pn">${[1, 2, 3, 4].map((n) => `<label><input type="checkbox" name="hour" value="${n}" id="pn-${n}">${n}</label>`).join('')}</fieldset>`, qaStarted('#pn'));
+  await page.js("window.told = []; document.querySelector('#pn').addEventListener('change', (e) => told.push(e.target.value))");
+  const boxes = () => page.js("[...document.querySelectorAll('#pn input')].map((box) => Number(box.checked)).join('')");
+  const at = (n) => qaSpot(page, `#pn-${n}`);
+  await qaPull(page, await at(1), await at(3));
+  assert.equal(await boxes(), '1110');
+  assert.deepEqual(await page.js('told'), ['1', '2', '3']);
+  await qaPull(page, await at(2), await at(3));
+  assert.equal(await boxes(), '1000', 'from a checked box the others are unchecked');
+  await page.js("document.querySelector('#pn-4').focus()");
+  await page.key(' ', { code: 'Space' });
+  assert.equal(await boxes(), '1001');
+});
+
+check('push to unlock: only all the way counts; the keyboard is asked a second time', '', async (page) => {
+  await qaPut(page, '<button type="button" class="wui-button" data-wui="unlock" id="ul">Open the gate</button>', qaStarted('#ul'));
+  await page.js("document.querySelector('#ul').style.width = '20rem'");
+  await page.js("window.opened = 0; document.querySelector('#ul').addEventListener('click', () => opened++)");
+  await page.click('#ul');
+  assert.equal(await page.js('opened'), 0, 'a plain press does nothing');
+  const handle = await qaSpot(page, '#ul > i');
+  const width = await page.js("document.querySelector('#ul').clientWidth");
+  await qaPull(page, handle, [handle[0] + width / 2, handle[1]]);
+  assert.equal(await page.js('opened'), 0, 'half way is not enough');
+  await sleep(400); // the handle glides back
+  await qaPull(page, handle, [handle[0] + width, handle[1]]);
+  assert.equal(await page.js('opened'), 1);
+  await page.js("document.querySelector('#ul').focus()");
+  await page.key('Enter');
+  assert.equal(await page.js('opened'), 1, 'the first key press asks');
+  assert.notEqual(await page.js("document.querySelector('#ul [role=status]').textContent"), '');
+  await sleep(600);
+  await page.key('Enter');
+  assert.equal(await page.js('opened'), 2);
+});
+
+check('a full-screen page: sent once, the refused field named and focused, waiting for the countdown, the connection', '', async (page) => {
+  await qaPut(page, `<div data-wui="full" id="fs">
+    <div><p class="wui-alert wui-danger" role="alert">The password was not right.</p><form method="post" action="/" id="fs-form"><input class="wui-input" name="user" value="anna" id="fs-user" aria-label="User"><input class="wui-input" name="word" id="fs-word" aria-label="Word"><button type="submit">Sign in</button></form></div>
+    <output data-wui="countdown" data-seconds="2">Wait</output><a href="#later" data-when-ready id="fs-later">Try again</a>
+    <button type="button" data-screen-back id="fs-back">Back</button><p data-offline id="fs-off">No connection</p><p data-online hidden id="fs-on">Back again</p></div>`, qaStarted('#fs'));
+  assert.equal(await page.js('document.activeElement.id'), 'fs-word', 'the first empty field');
+  assert.ok(await page.js("document.querySelector('#fs-word').getAttribute('aria-describedby').split(' ').some((id) => /not right/.test(document.getElementById(id)?.textContent))"));
+  assert.equal(await page.js("document.querySelector('#fs-back').hidden"), await page.js('history.length < 2'));
+  assert.equal(await page.js("document.querySelector('#fs-later').getAttribute('aria-disabled')"), 'true');
+  await page.click('#fs-later');
+  assert.equal(await page.js('location.hash'), '', 'not before the countdown has ended');
+  await page.until("!document.querySelector('#fs-later').hasAttribute('aria-disabled')", 8000);
+  const sent = await page.js(`(() => {
+    const seen = [];
+    const note = (event) => seen.push(event.defaultPrevented);
+    addEventListener('submit', note);
+    const form = document.querySelector('#fs-form');
+    form.requestSubmit();
+    const busy = form.querySelector('button').getAttribute('aria-busy');
+    form.requestSubmit();
+    window.stop(); // the page stays: what is looked at is what was let through
+    removeEventListener('submit', note);
+    return [busy, seen];
+  })()`);
+  assert.deepEqual(sent, ['true', [false, true]]);
+  await page.js("dispatchEvent(new Event('online'))");
+  assert.deepEqual(await page.js("[document.querySelector('#fs-off').hidden, document.querySelector('#fs-on').hidden]"), [true, false]);
+  await page.js("dispatchEvent(new Event('offline'))");
+  assert.deepEqual(await page.js("[document.querySelector('#fs-off').hidden, document.querySelector('#fs-on').hidden]"), [false, true]);
+});
+
+check('idle: warns, counts down, staying closes and tells the server, then signs out unless the page says no', '', async (page) => {
+  await page.js("window.kept = []; const real = window.fetch; window.fetch = (url, options) => String(url).endsWith('/keep') ? (kept.push(options.method), Promise.resolve(new Response(null, { status: 204 }))) : real(url, options)");
+  await qaPut(page, '<div data-wui="idle" data-after="1" data-warn="2" id="id"><dialog class="wui-dialog" data-idle-dialog><strong data-idle-left>?</strong><button type="button" data-idle-stay autofocus>Stay</button></dialog><form method="post" action="/keep" data-idle-keep hidden></form><form method="post" action="/" data-idle-leave hidden></form></div>', qaStarted('#id'));
+  await page.js("window.events = []; window.left = 0; document.addEventListener('wui:idle', () => events.push('idle')); document.addEventListener('wui:idle-out', (e) => { events.push('out'); e.preventDefault(); }); document.querySelector('[data-idle-leave]').addEventListener('submit', (e) => { e.preventDefault(); left++; })");
+  const open = "document.querySelector('#id dialog').open";
+  await page.until(open);
+  assert.match(await page.js("document.querySelector('#id [data-idle-left]').textContent"), /^[12]$/);
+  await page.click('#id [data-idle-stay]');
+  assert.equal(await page.js(open), false);
+  assert.deepEqual(await page.js('kept'), ['POST']);
+  await page.until(open);
+  await page.until("events.includes('out')", 8000);
+  assert.deepEqual(await page.js('[events, left]'), [['idle', 'idle', 'out'], 0], 'the page said no');
+});
+
+check('context menu: opens where pressed, arrows move, choosing closes it and gives the focus back', '', async (page) => {
+  await qaPut(page, '<button type="button" data-wui="context" data-menu="cx-menu" id="cx">A file on the server, long enough to press</button><div id="cx-menu"><button type="button">Open</button><button type="button">Rename</button></div>', qaStarted('#cx'));
+  await page.js("document.querySelector('#cx').focus()");
+  const at = await qaSpot(page, '#cx', [0.25, 0.5]);
+  await qaMouse(page, 'mousePressed', at, 'right');
+  await qaMouse(page, 'mouseReleased', at, 'right');
+  await page.until("document.querySelector('#cx-menu').matches(':popover-open')");
+  const [left, top] = await page.js("(() => { const r = document.querySelector('#cx-menu').getBoundingClientRect(); return [r.left, r.top]; })()");
+  assert.ok(Math.abs(left - at[0]) < 3 && Math.abs(top - at[1]) < 3, `${left},${top} for ${at}`);
+  assert.equal(await page.js(`${focus}.textContent`), 'Open');
+  await page.key('ArrowDown');
+  assert.equal(await page.js(`${focus}.textContent`), 'Rename');
+  await page.key('Enter');
+  await page.until(`!document.querySelector('#cx-menu').matches(':popover-open') && ${focus}.id === 'cx'`);
+});
+
+check('before and after, and two handles on a dial: the line and the span follow, and neither handle passes the other', '', async (page) => {
+  await qaPut(page, '<div data-wui="compare" id="cm"><input type="range" min="0" max="100" value="50" aria-label="Line"></div><div data-wui="limits" data-gap="2" id="lm"><input type="range" name="lo" aria-label="Heat" min="10" max="30" value="20"><input type="range" name="hi" aria-label="Cool" min="10" max="30" value="24"></div><div data-wui="between" id="bw"><input type="range" aria-label="From" min="0" max="100" value="40"><input type="range" aria-label="To" min="0" max="100" value="42"><output></output><output></output></div>', `${qaStarted('#cm')} && ${qaStarted('#lm')} && ${qaStarted('#bw')}`);
+  await page.js("document.querySelector('#bw input').focus()");
+  for (let i = 0; i < 4; i++) await page.key('ArrowRight');
+  assert.deepEqual(await page.js("[...document.querySelectorAll('#bw input, #bw output')].map((one) => one.value)"), ['42', '42', '42', '42'], 'the first stops at the second');
+  await page.js("document.querySelector('#cm input').focus()");
+  await page.key('ArrowRight');
+  assert.equal(await page.js("document.querySelector('#cm').style.getPropertyValue('--at')"), '51%');
+  const values = () => page.js("[...document.querySelectorAll('#lm input')].map((i) => Number(i.value))");
+  await page.js("document.querySelector('#lm input').focus()");
+  for (let i = 0; i < 5; i++) await page.key('ArrowRight');
+  assert.deepEqual(await values(), [25, 27], 'the other one is pushed along');
+  // A press on the ring at the top of the dial: the middle of the range, taken by the nearer handle.
+  await page.js("window.told = []; document.querySelector('#lm').addEventListener('change', (e) => told.push(e.target.name))");
+  const top = await qaSpot(page, '#lm svg', [0.5, 0.08]);
+  await qaPull(page, top, top);
+  assert.deepEqual(await values(), [20, 27]);
+  assert.deepEqual(await page.js('told'), ['lo']);
+});
+
+check('charts without axes: pointing at a part tells what it is worth', '', async (page) => {
+  const parts = [{ n: 'A', v: 60 }, { n: 'B', v: 30 }, { n: 'C', v: 10 }];
+  const xy = [{ x: 1, y: 2, size: 9 }, { x: 2, y: 3, size: 4 }, { x: 3, y: 1, size: 6 }];
+  const kinds = { pie: parts, doughnut: parts, polar: parts, radar: parts, treemap: parts, funnel: parts, heat: [{ d: 'Mon', a: 1, b: 2 }, { d: 'Tue', a: 3, b: 4 }], scatter: xy, bubble: xy };
+  const silent = [];
+  for (const [type, data] of Object.entries(kinds)) {
+    await page.js(`(async () => { document.querySelector('#kind')?.remove(); const f = Object.assign(document.createElement('figure'), { id: 'kind' }); document.querySelector('main').prepend(f); await wui.chart(f, { type: '${type}', data: ${JSON.stringify(data)}, animate: 'none', height: 240 }); })()`);
+    let told = '';
+    for (let y = 1; y < 8 && !told; y++) for (let x = 1; x < 12 && !told; x++) {
+      await qaMouse(page, 'mouseMoved', await qaSpot(page, '#kind svg', [x / 12, y / 8]), 'none');
+      told = await page.js("(() => { const tip = document.querySelector('#kind .wui-chart-tip'); return tip?.checkVisibility() ? tip.textContent : ''; })()");
+    }
+    if (!/\d/.test(told)) silent.push(`${type}: '${told}'`);
+  }
+  assert.deepEqual(silent, []);
+});
+
+check('from code: popover switched off and on, content set, taken away', '', async (page) => {
+  await qaPut(page, '<button type="button" data-wui="popover" data-wui-content="First" id="po">About</button>', qaStarted('#po'));
+  const got = await page.js(`(async () => {
+    const one = wui.use('#po', 'popover'); const at = await one;
+    const api = at ?? one;
+    const out = [];
+    await api.toggle(); out.push(api.isShown);
+    api.setContent({ content: 'Second' });
+    out.push(document.querySelector('.wui-popover:popover-open').textContent.includes('Second'));
+    await api.toggle(); out.push(api.isShown);
+    api.disable(); out.push(await api.show());
+    api.enable(); out.push(await api.show());
+    api.toggleEnabled(); out.push(api.isShown, await api.show());
+    api.dispose(); out.push(wui.get('#po', 'popover'), document.querySelectorAll('.wui-popover').length);
+    return out;
+  })()`);
+  assert.deepEqual(got, [true, true, false, false, true, false, false, null, 0]);
+});
+
+check('from code: how strong a password is, and a judge of one\'s own', '', async (page) => {
+  await qaPut(page, '<div data-wui="password" data-strength id="pw"><input class="wui-input" type="password" aria-label="Password" value="abc"></div>', qaStarted('#pw'));
+  const got = await page.js(`(async () => {
+    const api = await wui.use('#pw');
+    const out = [api.getStrength(), api.evaluate('Tr1cky-Harbour-Lantern-9').level];
+    api.scorer = () => 3;
+    out.push(api.getStrength().level, document.querySelector('#pw ~ .wui-strength, .wui-strength').dataset.score);
+    return out;
+  })()`);
+  assert.deepEqual(got, [{ score: 1, level: 'weak' }, 'strong', 'good', '3']);
+});
+
+check('from code: dates set and read, the calendar opened and closed', '', async (page) => {
+  await qaPut(page, '<div class="wui-date" data-wui="calendar" id="cd"><input class="wui-input" type="date" aria-label="Day"></div>', qaStarted('#cd'));
+  const got = await page.js(`(async () => {
+    const api = await wui.use('#cd');
+    api.setSelectedDates(new Date(2027, 1, 5));
+    const out = [document.querySelector('#cd input').value, api.getSelectedDates()];
+    await api.toggle(); out.push(api.isShown);
+    await api.toggle(); out.push(api.isShown);
+    return out;
+  })()`);
+  assert.deepEqual(got, ['2027-02-05', ['2027-02-05'], true, false]);
+});
+
+check('from code: live values from another tab and by asking, the theme, and elements made from data', '', async (page) => {
+  const got = await page.js(`(async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const out = [];
+    const stop = wui.live.from('qa-house', { type: 'tab', map: (data) => ({ 'qa.heat': data.heat }) });
+    const other = new BroadcastChannel('qa-house');
+    other.postMessage({ heat: 21 }); await wait(100); out.push(wui.live.get('qa.heat'));
+    stop(); other.postMessage({ heat: 25 }); await wait(100); out.push(wui.live.get('qa.heat')); other.close();
+    const real = window.fetch;
+    window.fetch = async () => new Response('{"qa.poll": 7}', { headers: { 'Content-Type': 'application/json' } });
+    const end = wui.live.from('/qa-values', { type: 'poll' }); await wait(50); end(); window.fetch = real;
+    out.push(wui.live.get('qa.poll'));
+    const root = document.documentElement;
+    wui.theme.set('kiln'); wui.theme.scheme('dark'); wui.theme.size('l');
+    out.push(wui.theme.get(), root.dataset.wuiScheme, root.dataset.wuiSize);
+    const card = wui.create({ type: 'widget', label: '<b>Heat</b>', id: 'qa-made', items: [{ type: 'dial', name: 'living', label: 'Room', min: 10, max: 28, value: 20 }] });
+    document.querySelector('main').prepend(card); await wait(800);
+    out.push(card.querySelector('h2').textContent, card.querySelectorAll('b').length, card.querySelector('[data-wui=dial]').dataset.wuiReady);
+    return out;
+  })()`);
+  assert.deepEqual(got, [21, 21, 7, 'kiln', 'dark', 'l', '<b>Heat</b>', 0, '']);
+});
+
+// Every behaviour of every page is taken away and started again, twice: it must start, and must not leave more behind the second time.
+for (const path of ['', 'order', 'setup', 'parts', 'menus', 'charts', 'house', 'common', 'network', 'icons', 'arrange', 'examples', 'sheet', 'editor', 'viewing', 'pictures', 'albums', 'folders', 'media', 'documents', 'codes', 'layout', 'utilities', 'windows', 'variants', 'content', 'fields', 'forms', 'data', 'data-tools', 'data-edit', 'dashboard', 'dashboard/home', 'dashboard/my-day', 'screen/idle', 'screen/sign-in-password']) check(`taken away and started again: /${path}`, path, async (page) => {
+  await sleep(1500);
+  const wrong = await page.js(`(async () => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const wrong = [];
+    // Drawings are redrawn from what they are given, and a live chart from its page's own values: they are not counted.
+    // Nor are the lines of a feed: the dashboards play, and a new one may arrive between the two rounds.
+    const size = (e) => [...e.querySelectorAll('*')].filter((one) => !one.closest('svg, .wui-chart-plot, .wui-chart-table, #t-live, .wui-feed > li')).length;
+    for (const e of [...document.querySelectorAll('[data-wui]:not([data-wui="none"])')]) {
+      if (!e.isConnected || !('wuiReady' in e.dataset)) continue;
+      const name = e.dataset.wui;
+      const sizes = [];
+      for (let round = 0; round < 2; round++) {
+        e.dataset.wui = 'none';
+        await wait(20);
+        sizes.push(size(e));
+        e.dataset.wui = name;
+        for (let i = 0; i < 100 && !('wuiReady' in e.dataset); i++) await wait(30);
+        await wait(60);
+      }
+      const label = name + '#' + (e.id || e.className);
+      if (!('wuiReady' in e.dataset)) wrong.push(label + ' did not start again');
+      if (sizes[0] !== sizes[1]) wrong.push(label + ' leaves ' + (sizes[1] - sizes[0]) + ' more elements behind');
+    }
+    return wrong;
+  })()`);
+  assert.deepEqual(wrong, []);
+});
+
 const last = ['500 controls start quickly', 'many', async (page) => {
   await page.until("document.querySelectorAll('[data-wui]').length > 370 && !document.querySelector('[data-wui]:not([data-wui-ready])')");
   const used = await processor(page);
@@ -7777,9 +8161,13 @@ try {
   const { ONLY, TIMES = 1 } = process.env;
   const list = ONLY ? Array.from({ length: Number(TIMES) }, () => Object.entries(checks).filter(([name]) => name.includes(ONLY))).flat() : Object.entries(checks).filter((_, i) => i % of === share - 1);
   const count = list.length;
+  // Checks that measure time are run one at a time, when the others are done: beside them they measure how busy the machine is.
+  const together = list.filter(([, one]) => !one.options?.alone);
+  const each = ([name, one]) => run(name, one.path, one.run, one.options);
   await Promise.all(Array.from({ length: 5 }, async () => {
-    for (let next = list.shift(); next; next = list.shift()) await run(next[0], next[1].path, next[1].run, next[1].options);
+    for (let next = together.shift(); next; next = together.shift()) await each(next);
   }));
+  for (const next of list.filter(([, one]) => one.options?.alone)) await each(next);
   if (share === of && !ONLY) await run(...last);
   console.log(failed ? `${failed} failed` : `all ${count + Number(share === of && !ONLY)} passed`);
 } finally {

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.3 (preview)
+
+- **Fixed, focus:** the focus ring shows on movable pins, the current slider thumbnail, a filled current link in a
+  folding navbar, the current standing tab and the video play button.
+- **Fixed, dialogs:** a dialog that scrolls, or fills the window, keeps its layout while it closes.
+- **Fixed, contrast:** muted text in the Velvet and Planroom light themes, the small text on a chosen switch port, and
+  a marked word inside a link are easier to read.
+- **Fixed, navbar:** the current link in a row of links is marked under the word, not at its side, and links in a
+  drawer on a phone stand one under another.
+- **Docs:** a checklist for testing by hand (Safari, phones, screen readers), the idle warning's events, and gallery
+  examples for painting over boxes and the colour ring.
+- **Checks:** drawn contrast and focus rings in all 32 looks, behaviours no check started before, taking every
+  behaviour away and starting it again, steadier timing checks, and a GitHub workflow that runs them on Linux.
+
 ## 0.3.2 (preview)
 
 - **Drag lists inside each other:** only the innermost list takes a press, and lists inside the moving item are never

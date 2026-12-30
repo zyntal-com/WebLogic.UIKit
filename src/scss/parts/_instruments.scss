@@ -981,6 +981,11 @@
       cursor: move;
       touch-action: none;
     }
+
+    // The dashes say "this can be moved"; the pin with the focus has a whole, heavier line.
+    &[data-edit] > [data-x]:focus-visible {
+      outline: calc(var(--wui-focus) + 1px) solid var(--wui-tone);
+    }
   }
 
   // ── A week of hours ──

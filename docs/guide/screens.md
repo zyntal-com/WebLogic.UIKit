@@ -57,6 +57,9 @@ whatever the page does, so keep `data-after` plus `data-warn` shorter than that.
 form is posted now and then, so reading a long page does not end the session. Both routes are yours: one calls
 `request.Auth.SignOutAsync()`, the other only answers `204`. Tabs of one site tell each other about activity.
 
+**Events:** `wui:idle` when the window opens, `wui:idle-out` before signing out (`preventDefault()` keeps the page).
+A `data-idle-try` button inside the element opens the window at once, to show what it looks like.
+
 ## In a WebLogic site: the error pages
 
 WebLogic renders `errors/{status}.html` from the theme, else `errors/error.html`, for a response with a status of 400 or

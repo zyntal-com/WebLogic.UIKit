@@ -215,6 +215,10 @@
       background: var(--wui-tone);
       box-shadow: 0 0 0 0.125rem var(--wui-tone);
       color: var(--wui-on-tone);
+
+      > .text > small {
+        opacity: 1;
+      }
     }
 
     &:focus-visible {

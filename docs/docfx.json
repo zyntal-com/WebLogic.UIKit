@@ -5,6 +5,7 @@
         "files": [
           "index.md",
           "components.md",
+          "testing-by-hand.md",
           "toc.yml",
           "guide/**.md",
           "guide/toc.yml"
